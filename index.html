@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D151C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="رياضيات الثالث ج" />
+  <title>منصة رياضيات الصف الثالث الابتدائي التفاعلية — معلم التربية الخاصة محمد مهدي</title>
+  <link rel="stylesheet" href="shared/core.css" />
+  <style>
+    /* ضبط شريط التنقل السفلي للبوابة الرئيسية لأربعة تبويبات */
+    .bottom-nav {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, rgba(63, 169, 245, 0.18), rgba(34, 197, 94, 0.08));
+      border: 2px solid var(--border-color);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-box-wrap {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-box-wrap input {
+      flex: 1 1 240px;
+    }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 9px 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .search-item:hover { border-color: var(--accent-color); }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 13px;
+    }
+
+    .chapter-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-top: 6px solid var(--ch-color, var(--accent-color));
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .chapter-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .chapter-ico-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      background: var(--bg-card-alt);
+      border: 2px solid var(--ch-color, var(--accent-color));
+      flex-shrink: 0;
+    }
+
+    .chapter-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .chapter-num-lbl {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--ch-color, var(--accent-color));
+    }
+    .chapter-title {
+      font-size: 1.04rem;
+      font-weight: 900;
+      margin: 2px 0;
+    }
+    .chapter-summary {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+      font-weight: 600;
+    }
+
+    .lessons-drawer {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .lesson-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .lesson-link:hover { border-color: var(--accent-color); }
+    .lesson-page-tag {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-weight: 800;
+    }
+
+    .arcade-banner {
+      background: linear-gradient(135deg, #1D4ED8, #7C3AED);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .badge-card {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 13px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.62;
+    }
+    .badge-card.earned {
+      opacity: 1;
+      border-color: var(--gold-color);
+      background: rgba(247, 201, 72, 0.12);
+    }
+    .badge-icon-big { font-size: 2.2rem; line-height: 1.1; }
+  </style>
+</head>
+<body data-theme="dark">
+  <script src="shared/core.js"></script>
+  <script>
+    /* =========================================================================
+       منطق البوابة الرئيسية لمنصة رياضيات الصف الثالث الابتدائي (index.html)
+       ========================================================================= */
+    const MC = window.MathCore;
+    let activePortalTab = "map";
+    let searchQuery = "";
+    const openDrawers = new Set();
+
+    const mainEl = MC.mountShell({
+      pageTitle: "📘 رياضيات الصف الثالث الابتدائي",
+      guidePoints: [
+        "اختر أي فصل من الفصول التسعة لفتح مختبره المحسوس ودروسه الستة وألعابه التربوية.",
+        "يمكنك البحث الفوري باسم الدرس أو رقم الصفحة في الكتاب المنهجي للوصول المباشر أثناء الحصة.",
+        "يحفظ التطبيق نجوم التلميذ وأوسمته ونسب الإتقان تلقائياً بين جميع الفصول دون إنترنت."
+      ],
+      tabs: [
+        { id: "map", icon: "🗺️", label: "خريطة الكتاب" },
+        { id: "badges", icon: "🏅", label: "الأوسمة" },
+        { id: "arcade", icon: "🎮", label: "ساحة الألعاب" },
+        { id: "teacher", icon: "👨‍🏫", label: "للمعلم" }
+      ],
+      onTabChange: tab => {
+        activePortalTab = tab;
+        renderPortal();
+      }
+    });
+
+    MC.onUIChange(() => renderPortal());
+
+    function renderPortal() {
+      if (activePortalTab === "map") renderMapTab();
+      else if (activePortalTab === "badges") renderBadgesTab();
+      else if (activePortalTab === "arcade") renderArcadeTab();
+      else if (activePortalTab === "teacher") renderPortalTeacherTab();
+      MC.updateScrollHelper();
+    }
+
+    /* -------- التبويب ١: خريطة الفصول التسعة والبحث الفوري -------- */
+    function renderMapTab() {
+      const g = MC.getGlobalStats();
+      const studentLbl = MC.state.activeStudent ? `أهلاً بالبطل: ${MC.state.activeStudent}!` : "أهلاً بأبطال الصف الثالث ج!";
+
+      mainEl.innerHTML = `
+        <section class="hero-card">
+          <div class="mascot-bar">
+            ${MC.renderMascotSVG("happy")}
+            <div class="mascot-text">
+              <strong>${studentLbl}</strong><br />
+              اختر فصلاً من خريطة كتاب الرياضيات لتتعلّم باللعب والتجربة، أو ابحث مباشرةً برقم الصفحة أو اسم الدرس.
+            </div>
+            <button class="icon-btn" id="btnWelcomeSpeak" title="استمع للترحيب">🔊</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-val">⭐ ${MC.fmtNum(g.stars)}</div>
+              <div class="stat-lbl">مجموع النجوم</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${MC.fmtNum(g.lessonsDone)} / ${MC.fmtNum(g.totalLessons)}</div>
+              <div class="stat-lbl">الدروس المنجزة</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${MC.fmtNum(g.acc)}%</div>
+              <div class="stat-lbl">نسبة الإتقان</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">🏅 ${MC.fmtNum(g.badges)} / ${MC.fmtNum(9)}</div>
+              <div class="stat-lbl">الأوسمة المفتوحة</div>
+            </div>
+          </div>
+
+          <div class="search-box-wrap">
+            <input class="math-input" id="inPortalSearch" value="${searchQuery}" placeholder="🔎 ابحث باسم الدرس أو رقم الصفحة (مثال: التقريب، الساعة، ٨٢، الكسور...)" />
+            ${searchQuery ? `<button class="icon-btn" id="btnClearSearch">✖ مسح</button>` : ""}
+          </div>
+          <div id="searchResultsHost"></div>
+        </section>
+
+        <section class="arcade-banner">
+          <div>
+            <div style="font-size:1.15rem;font-weight:900;">🏆 ساحة الألعاب الكبرى ومولّد الامتحانات</div>
+            <div style="font-size:0.86rem;opacity:0.92;font-weight:700;margin-top:3px;">
+              تحديات مراجعة شاملة لنصف السنة وآخر السنة، مسابقة صفية ثنائية، ومولّد أوراق امتحان A4 بالأبيض والأسود.
+            </div>
+          </div>
+          <a class="btn btn-gold" href="arcade/grand-arena.html">🚀 افتح ساحة الألعاب</a>
+        </section>
+
+        <section class="chapters-grid" id="chaptersGrid">
+          ${MC.CURRICULUM.map(ch => {
+            const st = MC.getChapterStats(ch.id);
+            const isOpen = openDrawers.has(ch.id);
+            return `
+              <article class="chapter-card" style="--ch-color:${ch.color}">
+                <div class="chapter-head">
+                  <div class="chapter-ico-box">${ch.badgeIcon}</div>
+                  <div class="chapter-meta">
+                    <div class="chapter-num-lbl">الفصل ${MC.fmtNum(ch.num)} • يبدأ ص ${MC.fmtNum(ch.pageStart)}</div>
+                    <div class="chapter-title">${ch.title}</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);font-weight:800;">
+                      ${MC.fmtNum(ch.lessons.length)} دروس • ⭐ ${MC.fmtNum(st.stars)} • إتقان ${MC.fmtNum(st.acc)}%
+                    </div>
+                  </div>
+                </div>
+
+                <div class="chapter-summary">${ch.summary}</div>
+
+                <div class="progress-wrap">
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${st.completionPct}%;background:${ch.color}"></div>
+                  </div>
+                  <span style="font-size:0.8rem;font-weight:900;color:var(--text-muted);">${MC.fmtNum(st.completionPct)}%</span>
+                </div>
+
+                <div class="btn-row">
+                  <a class="btn btn-primary" href="${ch.file}" style="background:${ch.color};color:#081622;">🚀 افتح المختبر</a>
+                  <button class="btn btn-secondary" data-toggle-lessons="${ch.id}">
+                    ${isOpen ? "▲ إخفاء الدروس" : `📖 الدروس (${MC.fmtNum(ch.lessons.length)})`}
+                  </button>
+                </div>
+
+                ${isOpen ? `
+                  <div class="lessons-drawer">
+                    ${ch.lessons.map(ls => {
+                      const done = st.completedLessons.includes(ls.n);
+                      return `
+                        <a class="lesson-link" href="${ch.file}?lesson=${ls.n}">
+                          <span>${done ? "✅" : "🔹"} الدرس ${MC.fmtNum(ls.n)}: ${ls.title}</span>
+                          <span class="lesson-page-tag">ص ${MC.fmtNum(ls.page)}</span>
+                        </a>
+                      `;
+                    }).join("")}
+                  </div>
+                ` : ""}
+              </article>
+            `;
+          }).join("")}
+        </section>
+      `;
+
+      document.getElementById("btnWelcomeSpeak").onclick = () => {
+        MC.speakArabic("أهلاً بكم في منصة رياضيات الصف الثالث الابتدائي التفاعلية. اختر أي فصل للبدء بالتعلم واللعب.", null, true);
+      };
+
+      const searchInput = document.getElementById("inPortalSearch");
+      searchInput.oninput = () => {
+        searchQuery = searchInput.value;
+        renderSearchResults();
+      };
+      const btnClear = document.getElementById("btnClearSearch");
+      if (btnClear) {
+        btnClear.onclick = () => {
+          searchQuery = "";
+          renderMapTab();
+        };
+      }
+      renderSearchResults();
+
+      document.querySelectorAll("[data-toggle-lessons]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.toggleLessons;
+          if (openDrawers.has(id)) openDrawers.delete(id);
+          else openDrawers.add(id);
+          MC.playTick(false);
+          renderMapTab();
+        };
+      });
+    }
+
+    function renderSearchResults() {
+      const host = document.getElementById("searchResultsHost");
+      if (!host) return;
+      const qRaw = searchQuery.trim();
+      if (!qRaw) {
+        host.innerHTML = "";
+        return;
+      }
+      const qNorm = MC.toWesternDigits(qRaw).toLowerCase();
+      const matches = [];
+
+      MC.CURRICULUM.forEach(ch => {
+        if (
+          ch.title.toLowerCase().includes(qNorm) ||
+          String(ch.num) === qNorm ||
+          String(ch.pageStart) === qNorm
+        ) {
+          matches.push({
+            label: `${ch.badgeIcon} الفصل ${MC.fmtNum(ch.num)}: ${ch.title}`,
+            meta: `ص ${MC.fmtNum(ch.pageStart)}`,
+            href: ch.file
+          });
+        }
+        ch.lessons.forEach(ls => {
+          if (
+            ls.title.toLowerCase().includes(qNorm) ||
+            String(ls.page) === qNorm ||
+            `الدرس ${ls.n}` === qNorm
+          ) {
+            matches.push({
+              label: `📖 الفصل ${MC.fmtNum(ch.num)} — الدرس ${MC.fmtNum(ls.n)}: ${ls.title}`,
+              meta: `ص ${MC.fmtNum(ls.page)}`,
+              href: `${ch.file}?lesson=${ls.n}`
+            });
+          }
+        });
+      });
+
+      if (!matches.length) {
+        host.innerHTML = `<div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;padding:6px;">لا توجد نتائج مطابقة لـ «${qRaw}». جرّب كلمة مثل: الألوف، التقريب، الساعة، الزوايا، الكسور، الضرب، القسمة.</div>`;
+        return;
+      }
+
+      host.innerHTML = `
+        <div class="search-results">
+          ${matches.slice(0, 12).map(m => `
+            <a class="search-item" href="${m.href}">
+              <span>${m.label}</span>
+              <span class="brand-pill">${m.meta}</span>
+            </a>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    /* -------- التبويب ٢: محفظة الأوسمة وخريطة الإتقان -------- */
+    function renderBadgesTab() {
+      const g = MC.getGlobalStats();
+      mainEl.innerHTML = `
+        <div class="panel">
+          <h2 class="panel-title">🏅 محفظة الأوسمة والنجوم (${MC.fmtNum(g.badges)} من ${MC.fmtNum(9)})</h2>
+          <div style="font-size:0.88rem;color:var(--text-muted);font-weight:700;">
+            يُفتح وسام كل فصل تلقائياً عند إتمام نصف دروس الفصل أو جمع ${MC.fmtNum(6)} نجوم في تدريباته وألعابه.
+          </div>
+          <div class="badges-grid">
+            ${MC.CURRICULUM.map(ch => {
+              const st = MC.getChapterStats(ch.id);
+              const earned = st.completionPct >= 50 || st.stars >= 6;
+              return `
+                <div class="badge-card ${earned ? "earned" : ""}">
+                  <div class="badge-icon-big">${ch.badgeIcon}</div>
+                  <div style="font-weight:900;font-size:0.96rem;">${ch.badgeName}</div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">الفصل ${MC.fmtNum(ch.num)}: ${ch.shortTitle}</div>
+                  <div style="font-size:0.82rem;font-weight:900;color:${earned ? "var(--gold-color)" : "var(--text-muted)"};">
+                    ${earned ? "✨ وسام مُنجَز" : `⭐ ${MC.fmtNum(st.stars)} / ${MC.fmtNum(6)}`}
+                  </div>
+                  <a class="icon-btn" href="${ch.file}" style="margin-top:4px;">الانتقال للفصل</a>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">📈 خريطة إتقان فصول الكتاب</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${MC.CURRICULUM.map(ch => {
+              const st = MC.getChapterStats(ch.id);
+              return `
+                <div style="display:flex;align-items:center;gap:10px;background:var(--bg-card-alt);padding:9px 12px;border-radius:12px;">
+                  <span style="min-width:125px;font-weight:800;font-size:0.85rem;">${ch.badgeIcon} ف${MC.fmtNum(ch.num)}: ${ch.shortTitle}</span>
+                  <div class="progress-track" style="flex:1;">
+                    <div class="progress-fill" style="width:${st.acc}%;background:${ch.color};"></div>
+                  </div>
+                  <span style="min-width:48px;text-align:left;font-weight:900;font-size:0.85rem;">${MC.fmtNum(st.acc)}%</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------- التبويب ٣: ساحة الألعاب والوصول السريع -------- */
+    function renderArcadeTab() {
+      mainEl.innerHTML = `
+        <div class="arcade-banner">
+          <div>
+            <div style="font-size:1.2rem;font-weight:900;">🏟️ الساحة التربوية الكبرى ومولّد الامتحانات</div>
+            <div style="font-size:0.88rem;opacity:0.93;font-weight:700;margin-top:4px;">
+              تحدي نصف السنة، تحدي آخر السنة، صواب وخطأ من فقرات «أفكر»، مسابقة الفريقين الشاملة، ومولّد أوراق امتحان A4.
+            </div>
+          </div>
+          <a class="btn btn-gold" href="arcade/grand-arena.html">🎮 دخول الساحة الكبرى</a>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">🎯 دخول سريع لألعاب الفصول التسعة</h3>
+          <div class="chapters-grid">
+            ${MC.CURRICULUM.map(ch => `
+              <a class="search-item" href="${ch.file}?tab=game" style="padding:13px;border-right:5px solid ${ch.color};">
+                <div>
+                  <div style="font-size:0.96rem;">${ch.badgeIcon} ألعاب الفصل ${MC.fmtNum(ch.num)}: ${ch.shortTitle}</div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);margin-top:3px;">${ch.summary}</div>
+                </div>
+                <span class="brand-pill">العب ⬅️</span>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------- التبويب ٤: لوحة المعلم الشاملة لكامل الكتاب -------- */
+    function renderPortalTeacherTab() {
+      MC.renderTeacherPanel(mainEl, {
+        chapterId: null,
+        worksheetSectionHTML: `
+          <h3 class="panel-title">٥. مولّد ورقة مراجعة سريعة شاملة للكتاب (أبيض وأسود A4)</h3>
+          <div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;">
+            تولّد ورقة عمل جاهزة للطباعة تضم ٦ أسئلة متنوعة من أبرز مهارات الصف الثالث (الأعداد، الجمع، الطرح، القياس، الضرب، والقسمة).
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-success" id="btnPrintQuickStudent">🖨️ طباعة نسخة التلميذ</button>
+            <button class="btn btn-secondary" id="btnPrintQuickKey">🗝️ طباعة نسخة الحلول للمعلم</button>
+          </div>
+        `,
+        onWorksheetMount: () => {
+          function buildQuickReview(withAnswers) {
+            const n1 = 1000 + Math.floor(Math.random() * 8000);
+            const a1 = 1234 + Math.floor(Math.random() * 3000);
+            const a2 = 1150 + Math.floor(Math.random() * 2500);
+            const s1 = 5000 + Math.floor(Math.random() * 4) * 1000;
+            const s2 = 1250 + Math.floor(Math.random() * 2500);
+            const m1 = 6 + Math.floor(Math.random() * 4);
+            const m2 = 3 + Math.floor(Math.random() * 7);
+            const d2 = 3 + Math.floor(Math.random() * 6);
+            const dAns = 2 + Math.floor(Math.random() * 8);
+            const d1 = d2 * dAns;
+            const km = 2 + Math.floor(Math.random() * 7);
+
+            const qs = [
+              { q: `اكتب العدد ${MC.fmtNum(n1)} بالصورة التحليلية:`, a: `${MC.fmtNum(n1 % 10)} + ${MC.fmtNum(Math.floor((n1 % 100) / 10) * 10)} + ${MC.fmtNum(Math.floor((n1 % 1000) / 100) * 100)} + ${MC.fmtNum(Math.floor(n1 / 1000) * 1000)}` },
+              { q: `جد ناتج الجمع: ${MC.fmtNum(a1)} + ${MC.fmtNum(a2)} =`, a: MC.fmtNum(a1 + a2) },
+              { q: `جد ناتج الطرح: ${MC.fmtNum(s1)} − ${MC.fmtNum(s2)} =`, a: MC.fmtNum(s1 - s2) },
+              { q: `أكمل التحويل: ${MC.fmtNum(km)} كم = .......... م`, a: `${MC.fmtNum(km * 1000)} م` },
+              { q: `جد ناتج الضرب: ${MC.fmtNum(m1)} × ${MC.fmtNum(m2)} =`, a: MC.fmtNum(m1 * m2) },
+              { q: `جد ناتج القسمة: ${MC.fmtNum(d1)} ÷ ${MC.fmtNum(d2)} =`, a: MC.fmtNum(dAns) }
+            ];
+
+            const html = qs.map((item, i) => `
+              <div class="print-item">
+                <div style="font-weight:bold;margin-bottom:8px;">(${MC.fmtNum(i + 1)}) ${item.q}</div>
+                <div class="print-answer">${withAnswers ? item.a : "............................................."}</div>
+              </div>
+            `).join("");
+
+            MC.printWorksheet(
+              withAnswers ? "نموذج الإجابة — مراجعة شاملة لرياضيات الصف الثالث" : "ورقة عمل مراجعة شاملة لرياضيات الصف الثالث الابتدائي",
+              html
+            );
+          }
+
+          document.getElementById("btnPrintQuickStudent").onclick = () => buildQuickReview(false);
+          document.getElementById("btnPrintQuickKey").onclick = () => buildQuickReview(true);
+        }
+      });
+    }
+
+    renderPortal();
+    console.log("تم تشغيل البوابة الرئيسية لمنصة رياضيات الصف الثالث الابتدائي بنجاح.");
+  </script>
+</body>
+</html>

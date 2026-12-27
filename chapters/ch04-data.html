@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D151C" />
+  <title>الفصل ٤: تمثيل البيانات وتفسيرها — رياضيات الصف الثالث</title>
+  <link rel="stylesheet" href="../shared/core.css" />
+  <style>
+    /* =====================================================================
+       أنماط راسم الأعمدة التفاعلي (رأسي وأفقي) وجدول إشارات العدّ والقوائم
+       ===================================================================== */
+    .chart-canvas {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 10px;
+      overflow-x: auto;
+    }
+
+    /* التمثيل بالأعمدة الرأسية التفاعلية (لمس المستطيلات لتلوينها) */
+    .vbars-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      min-height: 290px;
+      padding: 8px 6px 4px;
+    }
+
+    .vaxis-col {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+      padding-bottom: 54px;
+      align-items: center;
+    }
+    .vaxis-tick {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    .vbar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 72px;
+    }
+
+    .vbar-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+      padding: 4px;
+      border-bottom: 3px solid var(--text-muted);
+    }
+
+    .bar-cell {
+      width: 48px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+    .bar-cell:active { transform: scale(0.92); }
+    .bar-cell.filled {
+      background: var(--bar-col, var(--accent-color));
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .vbar-label {
+      font-size: 0.86rem;
+      font-weight: 900;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* التمثيل بالأعمدة الأفقية التفاعلية */
+    .hbars-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 6px 4px;
+    }
+
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+    }
+    @media (max-width: 480px) {
+      .hbar-row { grid-template-columns: 74px 1fr 28px; }
+    }
+
+    .hbar-cells {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      padding-right: 4px;
+      border-right: 3px solid var(--text-muted);
+    }
+    .hbar-cells .bar-cell {
+      width: 100%;
+      height: 30px;
+    }
+
+    .haxis-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 34px;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    @media (max-width: 480px) {
+      .haxis-row { grid-template-columns: 74px 1fr 28px; }
+    }
+    .haxis-nums {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    /* جدول التكرار وإشارات العدّ */
+    .freq-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      text-align: center;
+    }
+    .freq-table th {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--accent-color);
+    }
+    .freq-table td {
+      background: var(--bg-card-alt);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .mini-ctrl-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tiny-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .tiny-btn:active { transform: scale(0.92); background: var(--accent-color); color: var(--accent-text); }
+
+    /* مختبر ولعبة ترتيب البطاقات الثلاث (إنشاء قائمة منظمة) */
+    .cards-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .color-card-btn {
+      min-height: 62px;
+      border-radius: 15px;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .color-card-btn:active { transform: scale(0.95); }
+    .color-card-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .perm-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px;
+      background: var(--bg-card-alt);
+      border: 2px dashed var(--accent-color);
+      border-radius: 14px;
+    }
+    .perm-slot {
+      min-height: 48px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .perm-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .perm-row-pill {
+      background: var(--bg-card-alt);
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .dot-chip {
+      padding: 3px 8px;
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .lesson-card-box {
+      background: var(--bg-card-alt);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .svg-chart-host {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-color);
+      border-radius: 15px;
+      padding: 10px;
+      text-align: center;
+    }
+    .svg-chart-host svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <script src="../shared/core.js"></script>
+  <script>
+    /* =========================================================================
+       الفصل الرابع: تمثيل البيانات وتفسيرها (٣ دروس + مختبر + لعبتان + مسابقة + معلم)
+       ========================================================================= */
+    const MC = window.MathCore;
+    const CHAPTER_ID = "ch04";
+
+    let currentTab = "lab";
+
+    /* قوالب البيانات المأخوذة مباشرةً من أمثلة وتمارين كتاب الصف الثالث */
+    const PRESET_DATASETS = [
+      {
+        id: "birds",
+        title: "الطيور في حديقة سعد",
+        unit: "طائر",
+        items: [
+          { name: "الحمامة", icon: "🕊️", val: 4, color: "#22C55E" },
+          { name: "العصفور", icon: "🐤", val: 6, color: "#3FA9F5" },
+          { name: "البطة", icon: "🦆", val: 2, color: "#EC4899" }
+        ]
+      },
+      {
+        id: "animals",
+        title: "الحيوان المفضل لدى التلاميذ",
+        unit: "تلميذ",
+        items: [
+          { name: "أسد", icon: "🦁", val: 5, color: "#22C55E" },
+          { name: "حصان", icon: "🐴", val: 4, color: "#3FA9F5" },
+          { name: "غزال", icon: "🦌", val: 3, color: "#EC4899" }
+        ]
+      },
+      {
+        id: "fruits",
+        title: "الفاكهة المفضلة",
+        unit: "تلميذ",
+        items: [
+          { name: "التفاح", icon: "🍎", val: 10, color: "#EF4444" },
+          { name: "البرتقال", icon: "🍊", val: 4, color: "#F59E0B" },
+          { name: "العنب", icon: "🍇", val: 8, color: "#A78BFA" }
+        ]
+      },
+      {
+        id: "rides",
+        title: "اللعبة المفضلة في المدينة الترفيهية",
+        unit: "تلميذ",
+        items: [
+          { name: "السيارات", icon: "🚗", val: 2, color: "#B45309" },
+          { name: "الصحن الطائر", icon: "🛸", val: 6, color: "#EF4444" },
+          { name: "دولاب الهواء", icon: "🎡", val: 4, color: "#2563EB" }
+        ]
+      }
+    ];
+
+    /* حالة المختبر الحر */
+    let labState = {
+      presetId: "birds",
+      title: PRESET_DATASETS[0].title,
+      orientation: "vertical", /* vertical | horizontal */
+      showTally: true,
+      hideSummary: false,
+      items: JSON.parse(JSON.stringify(PRESET_DATASETS[0].items))
+    };
+
+    /* حالة مختبر القائمة المنظمة (ترتيب البطاقات الثلاث) */
+    const LAB_CARDS = [
+      { id: "R", name: "حمراء", bg: "#DC2626", icon: "🔴" },
+      { id: "G", name: "خضراء", bg: "#16A34A", icon: "🟢" },
+      { id: "B", name: "زرقاء", bg: "#2563EB", icon: "🔵" }
+    ];
+    let permLab = {
+      draft: [],
+      found: [] /* مصفوفة سلاسل مثل "R-G-B" */
+    };
+
+    /* الدروس الثلاثة الرسمية للفصل الرابع وفق الكتاب المنهجي */
+    const LESSONS = [
+      {
+        n: 1,
+        title: "تمثيل البيانات بالأعمدة",
+        page: 68,
+        learn: "نستعمل التمثيل بالأعمدة لتمثيل البيانات بصرياً، حيث نرسم أعمدةً متساوية العرض ومختلفة الطول (رأسية أو أفقية) ونلوّن مستطيلات بعدد كل نوع من البيانات.",
+        example: "في حديقة سعد ٤ حمامات و ٦ عصافير و ٢ بطتان؛ نلوّن ٤ مربعات فوق الحمامة و ٦ فوق العصفور و ٢ فوق البطة.",
+        checkPrompt: "في جدول الطائر المفضل: يفضّل ٦ تلاميذ الطاووس و ٢ الحمامة و ٧ الهدهد. كم مستطيلاً نلوّن فوق عمود الهدهد؟",
+        checkAnswer: 7,
+        checkHint: "عدد المستطيلات الملوّنة يساوي عدد التلاميذ في الجدول تماماً (٧ مستطيلات).",
+        talk: "أتحدث: كيف أمثّل البيانات بالأعمدة الرأسية وبالأعمدة الأفقية؟ ما الفرق بينهما؟",
+        think: "مسألة مفتوحة: اطرح على ١٥ تلميذاً في الصف سؤالاً عن رياضتهم المفضلة (السباحة، الجري، الملاكمة) ومثّل إجاباتهم بالأعمدة في المختبر.",
+        family: "أتواصل: عُدّ مع طفلك أنواع الفواكه أو الملاعق والأطباق في المطبخ ومثّلوها بالأعمدة الأفقية."
+      },
+      {
+        n: 2,
+        title: "تفسير البيانات الممثلة بالأعمدة",
+        page: 70,
+        learn: "لتفسير البيانات الممثلة بالأعمدة ننظر إلى طول كل عمود ونقرأ العدد المقابل له على المحور؛ لمعرفة الأكثر نختار أطول عمود، ولإيجاد الفرق (كم يزيد) نطرح العددين، ولإيجاد المجموع نجمعهما.",
+        example: "في تمثيل الحيوان المفضل: ٥ تلاميذ يفضلون الأسد و ٤ يفضلون الحصان؛ إذن يزيد عدد محبي الأسد بمقدار ٥ − ٤ = ١ تلميذ.",
+        checkPrompt: "في تمثيل الفاكهة المفضلة: يفضّل ١٠ تلاميذ التفاح و ٤ تلاميذ البرتقال و ٨ تلاميذ العنب. كم يزيد عدد الذين يفضّلون التفاح على الذين يفضّلون البرتقال؟",
+        checkAnswer: 6,
+        checkHint: "نطرح عدد البرتقال من عدد التفاح: ١٠ − ٤ = ٦ تلاميذ.",
+        talk: "أتحدث: كيف نعرف من الرسم البياني بالأعمدة أي الفواكه يفضّلها أكبر عدد من التلاميذ؟",
+        think: "أفكر: في تمثيل العصير المفضل (البطيخ ٨، الليمون ٦، الفراولة ٤): العصير الأقل تفضيلاً هو الفراولة، ويزيد الليمون على الفراولة بمقدار ٦ − ٤ = ٢.",
+        family: "أتواصل: افتح المختبر مع طفلك وبدّل ارتفاع الأعمدة واطلب منه طرح أسئلة (ما الأكثر؟ ما الفرق؟ ما المجموع؟)."
+      },
+      {
+        n: 3,
+        title: "خطة حل المسألة (أنشئ قائمة)",
+        page: 72,
+        learn: "عند البحث عن جميع الترتيبات أو البدائل الممكنة ننشئ «قائمة منظمة» نثبّت فيها العنصر الأول ثم نبدّل البقية حتى لا ننسى أو نكرر أي ترتيب.",
+        example: "لترتيب ٣ بطاقات (حمراء، خضراء، زرقاء) على الطاولة توجد ٦ ترتيبات مختلفة (٢ تبدأ بالحمراء، و٢ بالخضراء، و٢ بالزرقاء).",
+        checkPrompt: "لدى حسين قميصان (أبيض وأزرق)، وبنطالان (أسود ورمادي)، وحذاء بني واحد. بكم طريقة مختلفة يمكن أن يرتدي ملابسه وحذاءه؟",
+        checkAnswer: 4,
+        checkHint: "أبيض+أسود، أبيض+رمادي، أزرق+أسود، أزرق+رمادي (والحذاء واحد دائماً) ← ٤ طرق مختلفة.",
+        talk: "أتحدث: كيف نتأكد عند إنشاء قائمة منظمة أننا لم نكرّر أي ترتيب؟",
+        think: "مسألة: بكم طريقة يمكن للأخوات منيرة وفاطمة وميسون الجلوس متجاورات في الطائرة؟ الجواب: ٦ بدائل ممكنة.",
+        family: "أتواصل: ضع ٣ أشياء مختلفة اللون على الطاولة ودع طفلك يرتبها بجميع الطرق الـ ٦ الممكنة."
+      }
+    ];
+
+    let activeLessonIdx = 0;
+
+    /* حالة التمارين والاختبارات */
+    let drillType = "practice"; /* pre | practice | test */
+    let drillSkillFilter = "all";
+    let drillState = { qIdx: 0, qTotal: 6, stars: 0, wrongTries: 0, answered: false, currentQ: null, startedAt: Date.now() };
+
+    /* حالة لعبتي الفصل */
+    let gameMode = "builder"; /* builder | perm */
+    let builderGame = { title: "", items: [], userVals: [0, 0, 0], score: 0, solved: false, wrong: false };
+    let permGame = {
+      scenarios: [
+        { title: "زهور حديقة جبار 🌸", cards: [{ id: "1", name: "أحمر", bg: "#DC2626", icon: "🌺" }, { id: "2", name: "أبيض", bg: "#475569", icon: "🌼" }, { id: "3", name: "برتقالي", bg: "#EA580C", icon: "🏵️" }] },
+        { title: "سيارات علاء على الرف 🚗", cards: [{ id: "1", name: "أزرق", bg: "#2563EB", icon: "🚙" }, { id: "2", name: "أحمر", bg: "#DC2626", icon: "🚗" }, { id: "3", name: "أخضر", bg: "#16A34A", icon: "🚕" }] },
+        { title: "جلوس الأخوات في الطائرة ✈️", cards: [{ id: "1", name: "منيرة", bg: "#7C3AED", icon: "👧" }, { id: "2", name: "فاطمة", bg: "#0891B2", icon: "👧" }, { id: "3", name: "ميسون", bg: "#DB2777", icon: "👧" }] }
+      ],
+      scIdx: 0,
+      draft: [],
+      found: [],
+      score: 0
+    };
+
+    /* حالة المسابقة الصفية الثنائية */
+    let raceState = { active: false, roundsTotal: 5, round: 1, scoreA: 0, scoreB: 0, q: null, locked: false, timeLeft: 0, timerHandle: null };
+
+    const mainEl = MC.mountShell({
+      pageTitle: "📊 الفصل ٤: تمثيل البيانات وتفسيرها",
+      homeHref: "../index.html",
+      guidePoints: [
+        "في المختبر الحر: المس أي مستطيل داخل العمود لتلوينه حتى ذلك الارتفاع، وبدّل فوراً بين الأعمدة الرأسية والأفقية وإشارات العدّ.",
+        "في أسفل المختبر: رتّب البطاقات الثلاث لاكتشاف جميع الترتيبات الـ ٦ الممكنة دون تكرار.",
+        "في الألعاب: جرّب «إحصائي الحديقة» لبناء الأعمدة من الجدول، و«تحدي ترتيب البطاقات»."
+      ],
+      tabs: [
+        { id: "lab", icon: "🧪", label: "المختبر" },
+        { id: "lessons", icon: "📖", label: "الدروس" },
+        { id: "drill", icon: "🎯", label: "تدرّب" },
+        { id: "game", icon: "🎮", label: "لعبة" },
+        { id: "race", icon: "🏆", label: "مسابقة" },
+        { id: "teacher", icon: "👨‍🏫", label: "للمعلم" }
+      ],
+      onTabChange: tab => {
+        clearRaceTimer();
+        currentTab = tab;
+        if (tab === "drill" && !drillState.currentQ) nextDrillQuestion();
+        renderTab();
+      }
+    });
+
+    MC.onUIChange(() => renderTab());
+
+    /* قراءة معاملات الرابط للانتقال المباشر لدرس أو تبويب */
+    (function handleIncomingQuery() {
+      const lessonParam = MC.getQueryParam("lesson");
+      const tabParam = MC.getQueryParam("tab");
+      if (lessonParam) {
+        const idx = Number(lessonParam) - 1;
+        if (idx >= 0 && idx < LESSONS.length) {
+          activeLessonIdx = idx;
+          currentTab = "lessons";
+          MC.setActiveNav("lessons");
+        }
+      } else if (tabParam && ["lab", "lessons", "drill", "game", "race", "teacher"].includes(tabParam)) {
+        currentTab = tabParam;
+        MC.setActiveNav(tabParam);
+      }
+    })();
+
+    function clearRaceTimer() {
+      if (raceState.timerHandle) {
+        clearInterval(raceState.timerHandle);
+        raceState.timerHandle = null;
+      }
+    }
+
+    /* رسام إشارات العدّ المتجه (حزم من ٥ إشارات مع خط مائل) */
+    function renderTallySVG(count, monochrome = false) {
+      const n = Math.max(0, Math.min(20, Math.floor(count)));
+      if (n === 0) return `<span style="color:${monochrome ? "#000" : "var(--text-muted)"};">${MC.fmtNum(0)}</span>`;
+      const stroke = monochrome ? "#000000" : "var(--accent-color)";
+      const groups = Math.floor(n / 5);
+      const rem = n % 5;
+      const totalWidth = Math.max(26, groups * 34 + rem * 7 + 8);
+      let svgParts = "";
+      let x = 5;
+
+      for (let g = 0; g < groups; g++) {
+        for (let k = 0; k < 4; k++) {
+          svgParts += `<line x1="${x + k * 6}" y1="4" x2="${x + k * 6}" y2="22" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round"/>`;
+        }
+        svgParts += `<line x1="${x - 2}" y1="20" x2="${x + 21}" y2="6" stroke="${monochrome ? "#000000" : "var(--gold-color)"}" stroke-width="2.5" stroke-linecap="round"/>`;
+        x += 34;
+      }
+      for (let k = 0; k < rem; k++) {
+        svgParts += `<line x1="${x + k * 6}" y1="4" x2="${x + k * 6}" y2="22" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round"/>`;
+      }
+      return `<svg width="${totalWidth}" height="26" viewBox="0 0 ${totalWidth} 26" style="vertical-align:middle;">${svgParts}</svg>`;
+    }
+
+    /* رسام مخطط أعمدة SVG متجه للاستعمال داخل الأسئلة والمسابقة وأوراق العمل */
+    function renderBarChartSVG(title, items, opts = {}) {
+      const { horizontal = false, monochrome = false, blank = false, maxVal = 10 } = opts;
+      const textCol = monochrome ? "#000000" : "var(--text-main)";
+      const gridCol = monochrome ? "#999999" : "var(--border-color)";
+      const axisCol = monochrome ? "#000000" : "var(--text-muted)";
+
+      if (!horizontal) {
+        const w = 360, h = 235;
+        const leftPad = 42, rightPad = 20, topPad = 32, botPad = 42;
+        const chartW = w - leftPad - rightPad;
+        const chartH = h - topPad - botPad;
+        const stepY = chartH / maxVal;
+
+        let grid = "";
+        for (let i = 0; i <= maxVal; i++) {
+          const y = topPad + chartH - i * stepY;
+          grid += `<line x1="${leftPad}" y1="${y.toFixed(1)}" x2="${w - rightPad}" y2="${y.toFixed(1)}" stroke="${gridCol}" stroke-width="${i === 0 ? 2 : 0.9}"/>`;
+          if (i % 2 === 0 || maxVal <= 8) {
+            grid += `<text x="${leftPad - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${axisCol}" font-size="11" font-weight="800">${MC.fmtNum(i)}</text>`;
+          }
+        }
+        grid += `<line x1="${leftPad}" y1="${topPad}" x2="${leftPad}" y2="${topPad + chartH}" stroke="${axisCol}" stroke-width="2"/>`;
+
+        const colSpan = chartW / items.length;
+        const barW = Math.min(48, colSpan * 0.56);
+        let bars = "";
+        items.forEach((it, idx) => {
+          const cx = leftPad + colSpan * idx + colSpan / 2;
+          const x = cx - barW / 2;
+          if (blank) {
+            for (let cell = 0; cell < maxVal; cell++) {
+              const cy = topPad + chartH - (cell + 1) * stepY;
+              bars += `<rect x="${x.toFixed(1)}" y="${cy.toFixed(1)}" width="${barW.toFixed(1)}" height="${stepY.toFixed(1)}" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>`;
+            }
+          } else {
+            const bh = it.val * stepY;
+            const by = topPad + chartH - bh;
+            const fill = monochrome ? (idx === 0 ? "#444444" : (idx === 1 ? "#888888" : "#BBBBBB")) : it.color;
+            bars += `<rect x="${x.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${fill}" stroke="${monochrome ? "#000000" : "none"}" stroke-width="${monochrome ? 1.5 : 0}"/>`;
+            for (let s = 1; s < it.val; s++) {
+              const sy = topPad + chartH - s * stepY;
+              bars += `<line x1="${x.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(x + barW).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${monochrome ? "#FFFFFF" : "rgba(0,0,0,0.22)"}" stroke-width="1"/>`;
+            }
+            if (!monochrome) {
+              bars += `<text x="${cx.toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" fill="${textCol}" font-size="12" font-weight="900">${MC.fmtNum(it.val)}</text>`;
+            }
+          }
+          bars += `<text x="${cx.toFixed(1)}" y="${h - 14}" text-anchor="middle" fill="${textCol}" font-size="12.5" font-weight="900">${it.name}</text>`;
+        });
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}">
+            <text x="${w / 2}" y="18" text-anchor="middle" fill="${textCol}" font-size="14" font-weight="900">${title}</text>
+            ${grid}
+            ${bars}
+          </svg>
+        `;
+      }
+
+      /* أعمدة أفقية SVG */
+      const w = 360, h = 195;
+      const leftPad = 24, rightPad = 88, topPad = 30, botPad = 32;
+      const chartW = w - leftPad - rightPad;
+      const chartH = h - topPad - botPad;
+      const stepX = chartW / maxVal;
+
+      let grid = "";
+      for (let i = 0; i <= maxVal; i++) {
+        const x = w - rightPad - i * stepX;
+        grid += `<line x1="${x.toFixed(1)}" y1="${topPad}" x2="${x.toFixed(1)}" y2="${topPad + chartH}" stroke="${gridCol}" stroke-width="${i === 0 ? 2 : 0.9}"/>`;
+        if (i % 2 === 0 || maxVal <= 8) {
+          grid += `<text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="${axisCol}" font-size="11" font-weight="800">${MC.fmtNum(i)}</text>`;
+        }
+      }
+      grid += `<line x1="${leftPad}" y1="${topPad + chartH}" x2="${w - rightPad}" y2="${topPad + chartH}" stroke="${axisCol}" stroke-width="2"/>`;
+
+      const rowSpan = chartH / items.length;
+      const barH = Math.min(28, rowSpan * 0.6);
+      let bars = "";
+      items.forEach((it, idx) => {
+        const cy = topPad + rowSpan * idx + rowSpan / 2;
+        const y = cy - barH / 2;
+        const bw = it.val * stepX;
+        const x = w - rightPad - bw;
+        const fill = monochrome ? (idx === 0 ? "#444444" : (idx === 1 ? "#888888" : "#BBBBBB")) : it.color;
+        bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${fill}" stroke="${monochrome ? "#000000" : "none"}"/>`;
+        bars += `<text x="${w - rightPad + 8}" y="${(cy + 4).toFixed(1)}" text-anchor="start" fill="${textCol}" font-size="12" font-weight="900">${it.name}</text>`;
+      });
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}">
+          <text x="${w / 2}" y="18" text-anchor="middle" fill="${textCol}" font-size="14" font-weight="900">${title}</text>
+          ${grid}
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderTab() {
+      if (currentTab === "lab") renderLabTab();
+      else if (currentTab === "lessons") renderLessonsTab();
+      else if (currentTab === "drill") renderDrillTab();
+      else if (currentTab === "game") renderGameTab();
+      else if (currentTab === "race") renderRaceTab();
+      else if (currentTab === "teacher") renderCh4TeacherTab();
+      MC.updateScrollHelper();
+    }
+
+    /* =========================================================================
+       ١. التبويب الأول: المختبر الحر (راسم الأعمدة التفاعلي + مختبر القائمة المنظمة)
+       ========================================================================= */
+    function renderLabTab() {
+      const items = labState.items;
+      const maxItem = items.reduce((a, b) => (b.val > a.val ? b : a), items[0]);
+      const minItem = items.reduce((a, b) => (b.val < a.val ? b : a), items[0]);
+      const totalVal = items.reduce((s, it) => s + it.val, 0);
+      const diffVal = maxItem.val - minItem.val;
+
+      const chartHTML = labState.orientation === "vertical"
+        ? `
+          <div class="vbars-wrap">
+            <div class="vaxis-col">
+              ${Array.from({ length: 10 }, (_, k) => `<div class="vaxis-tick">${MC.fmtNum(k + 1)}</div>`).join("")}
+            </div>
+            ${items.map((it, idx) => `
+              <div class="vbar-col">
+                <div style="font-weight:900;color:${it.color};font-size:1.05rem;">${MC.fmtNum(it.val)}</div>
+                <div class="vbar-stack">
+                  ${Array.from({ length: 10 }, (_, lvl) => {
+                    const n = lvl + 1;
+                    return `<div class="bar-cell ${n <= it.val ? "filled" : ""}" style="--bar-col:${it.color};" data-set-idx="${idx}" data-set-val="${n}" title="اضغط لتلوين حتى ${MC.fmtNum(n)}"></div>`;
+                  }).join("")}
+                </div>
+                <div class="vbar-label">
+                  <span style="font-size:1.25rem;">${it.icon}</span>
+                  <span>${it.name}</span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `
+        : `
+          <div class="hbars-wrap">
+            ${items.map((it, idx) => `
+              <div class="hbar-row">
+                <div style="font-weight:900;font-size:0.86rem;">${it.icon} ${it.name}</div>
+                <div class="hbar-cells">
+                  ${Array.from({ length: 10 }, (_, lvl) => {
+                    const n = lvl + 1;
+                    return `<div class="bar-cell ${n <= it.val ? "filled" : ""}" style="--bar-col:${it.color};" data-set-idx="${idx}" data-set-val="${n}" title="اضغط لتلوين حتى ${MC.fmtNum(n)}"></div>`;
+                  }).join("")}
+                </div>
+                <div style="font-weight:900;color:${it.color};text-align:center;">${MC.fmtNum(it.val)}</div>
+              </div>
+            `).join("")}
+            <div class="haxis-row">
+              <div></div>
+              <div class="haxis-nums">
+                ${Array.from({ length: 10 }, (_, k) => `<span>${MC.fmtNum(k + 1)}</span>`).join("")}
+              </div>
+              <div></div>
+            </div>
+          </div>
+        `;
+
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 class="panel-title">📊 راسم الأعمدة التفاعلي (المس المستطيلات لتلوينها)</h3>
+            <div class="chip-group">
+              <button class="chip ${labState.orientation === "vertical" ? "active" : ""}" id="btnOriV">📶 أعمدة رأسية</button>
+              <button class="chip ${labState.orientation === "horizontal" ? "active" : ""}" id="btnOriH">📏 أعمدة أفقية</button>
+            </div>
+          </div>
+          <div class="chip-group">
+            ${PRESET_DATASETS.map(ds => `
+              <button class="chip ${labState.presetId === ds.id ? "active" : ""}" data-preset="${ds.id}">${ds.title}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div style="text-align:center;font-weight:900;font-size:1.05rem;color:var(--accent-color);">${labState.title}</div>
+            <div class="chart-canvas">${chartHTML}</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);text-align:center;font-weight:700;">
+              المس أي مربع في العمود لرفعه أو خفضه مباشرة (أو اضغط على المربع الأعلى لتقليله خطوة).
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">📋 جدول البيانات وإشارات العدّ</h3>
+            <table class="freq-table">
+              <thead>
+                <tr>
+                  <th>الصنف</th>
+                  <th>التحكم بالعدد</th>
+                  ${labState.showTally ? `<th>إشارات العدّ</th>` : ""}
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map((it, idx) => `
+                  <tr>
+                    <td>${it.icon} ${it.name}</td>
+                    <td>
+                      <div class="mini-ctrl-row">
+                        <button class="tiny-btn" data-inc="${idx}">+</button>
+                        <span style="min-width:26px;font-size:1.1rem;color:${it.color};">${MC.fmtNum(it.val)}</span>
+                        <button class="tiny-btn" data-dec="${idx}">−</button>
+                      </div>
+                    </td>
+                    ${labState.showTally ? `<td>${renderTallySVG(it.val)}</td>` : ""}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+
+            <div class="stats-grid" id="labSummaryBox">
+              <div class="stat-box">
+                <div class="stat-val" style="font-size:1.15rem;">${labState.hideSummary ? "؟" : `${maxItem.icon} ${maxItem.name}`}</div>
+                <div class="stat-lbl">الأكثر عدداً (${labState.hideSummary ? "؟" : MC.fmtNum(maxItem.val)})</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" style="font-size:1.15rem;">${labState.hideSummary ? "؟" : `${minItem.icon} ${minItem.name}`}</div>
+                <div class="stat-lbl">الأقل عدداً (${labState.hideSummary ? "؟" : MC.fmtNum(minItem.val)})</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">${labState.hideSummary ? "؟" : MC.fmtNum(diffVal)}</div>
+                <div class="stat-lbl">الفرق (الأكثر − الأقل)</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">${labState.hideSummary ? "؟" : MC.fmtNum(totalVal)}</div>
+                <div class="stat-lbl">المجموع الكلي</div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnSpeakData">🔊 اقرأ تفسير البيانات</button>
+              <button class="btn btn-secondary" id="btnRandData">🎲 بيانات عشوائية</button>
+            </div>
+
+            <div class="toggle-list">
+              <div class="toggle-item" id="togTally"><span>إظهار إشارات العدّ</span><div class="switch ${labState.showTally ? "on" : ""}"></div></div>
+              <div class="toggle-item" id="togHideSum"><span>إخفاء التفسير للاختبار</span><div class="switch ${labState.hideSummary ? "on" : ""}"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- مختبر إنشاء القائمة المنظمة للبطاقات الثلاث (الدرس ٣) -->
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 class="panel-title">🗂️ مختبر القائمة المنظمة: رتّب البطاقات الثلاث (الدرس ٣)</h3>
+            <span class="star-badge">الترتيبات المكتشفة: ${MC.fmtNum(permLab.found.length)} / ${MC.fmtNum(6)}</span>
+          </div>
+          <div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;">
+            اضغط على البطاقات الثلاث بالترتيب الذي تختاره لتكوين ترتيب جديد وإضافته إلى القائمة المنظمة دون تكرار:
+          </div>
+
+          <div class="cards-picker">
+            ${LAB_CARDS.map(c => `
+              <button class="color-card-btn" style="background:${c.bg};" data-lab-card="${c.id}" ${permLab.draft.includes(c.id) ? "disabled" : ""}>
+                <span>${c.icon}</span>
+                <span>بطاقة ${c.name}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="perm-slots">
+            ${[0, 1, 2].map(slotIdx => {
+              const cid = permLab.draft[slotIdx];
+              const card = LAB_CARDS.find(x => x.id === cid);
+              return `<div class="perm-slot" style="${card ? `background:${card.bg};color:#FFFFFF;` : ""}">${card ? `${card.icon} ${card.name}` : `المكان ${MC.fmtNum(slotIdx + 1)}`}</div>`;
+            }).join("")}
+          </div>
+
+          <div class="btn-row-3">
+            <button class="btn btn-primary" id="btnAddPermLab" ${permLab.draft.length < 3 ? "disabled" : ""}>➕ أضف للقائمة</button>
+            <button class="btn btn-secondary" id="btnClearDraft">↩️ مسح الاختيار</button>
+            <button class="btn btn-secondary" id="btnShowAllPerms">✨ اعرض الـ ${MC.fmtNum(6)} جميعها</button>
+          </div>
+
+          <div class="perm-list-grid">
+            ${permLab.found.map((seqStr, idx) => {
+              const ids = seqStr.split("-");
+              return `
+                <div class="perm-row-pill">
+                  <span>(${MC.fmtNum(idx + 1)})</span>
+                  <div style="display:flex;gap:4px;">
+                    ${ids.map(id => {
+                      const c = LAB_CARDS.find(x => x.id === id);
+                      return `<span class="dot-chip" style="background:${c.bg};">${c.name}</span>`;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnOriV").onclick = () => { labState.orientation = "vertical"; renderLabTab(); };
+      document.getElementById("btnOriH").onclick = () => { labState.orientation = "horizontal"; renderLabTab(); };
+
+      document.querySelectorAll("[data-preset]").forEach(b => {
+        b.onclick = () => {
+          const ds = PRESET_DATASETS.find(x => x.id === b.dataset.preset);
+          labState.presetId = ds.id;
+          labState.title = ds.title;
+          labState.items = JSON.parse(JSON.stringify(ds.items));
+          MC.playTick(true);
+          renderLabTab();
+        };
+      });
+
+      document.querySelectorAll("[data-set-idx]").forEach(cell => {
+        cell.onclick = () => {
+          const i = Number(cell.dataset.setIdx);
+          const v = Number(cell.dataset.setVal);
+          labState.items[i].val = (labState.items[i].val === v) ? v - 1 : v;
+          MC.playTick(false);
+          renderLabTab();
+        };
+      });
+
+      document.querySelectorAll("[data-inc]").forEach(b => {
+        b.onclick = () => {
+          const i = Number(b.dataset.inc);
+          labState.items[i].val = Math.min(10, labState.items[i].val + 1);
+          MC.playTick(true);
+          renderLabTab();
+        };
+      });
+      document.querySelectorAll("[data-dec]").forEach(b => {
+        b.onclick = () => {
+          const i = Number(b.dataset.dec);
+          labState.items[i].val = Math.max(0, labState.items[i].val - 1);
+          MC.playTick(false);
+          renderLabTab();
+        };
+      });
+
+      document.getElementById("btnSpeakData").onclick = () => {
+        const parts = items.map(it => `${it.name} ${MC.numberToArabicWords(it.val)}`).join("، و");
+        const msg = `${labState.title}: ${parts}. الأكثر عدداً هو ${maxItem.name}، والمجموع الكلي ${MC.numberToArabicWords(totalVal)}.`;
+        MC.speakArabic(msg, document.getElementById("labSummaryBox"), true);
+      };
+
+      document.getElementById("btnRandData").onclick = () => {
+        labState.items.forEach(it => { it.val = 1 + Math.floor(Math.random() * 10); });
+        MC.playTick(true);
+        renderLabTab();
+      };
+
+      document.getElementById("togTally").onclick = () => { labState.showTally = !labState.showTally; renderLabTab(); };
+      document.getElementById("togHideSum").onclick = () => { labState.hideSummary = !labState.hideSummary; renderLabTab(); };
+
+      /* أحداث مختبر القائمة المنظمة */
+      document.querySelectorAll("[data-lab-card]").forEach(b => {
+        b.onclick = () => {
+          if (permLab.draft.length < 3 && !permLab.draft.includes(b.dataset.labCard)) {
+            permLab.draft.push(b.dataset.labCard);
+            MC.playTick(false);
+            renderLabTab();
+          }
+        };
+      });
+      document.getElementById("btnClearDraft").onclick = () => { permLab.draft = []; renderLabTab(); };
+      document.getElementById("btnAddPermLab").onclick = () => {
+        if (permLab.draft.length !== 3) return;
+        const key = permLab.draft.join("-");
+        if (permLab.found.includes(key)) {
+          MC.playError();
+          MC.showToast("هذا الترتيب موجود مسبقاً في القائمة! جرّب ترتيباً مختلفاً.");
+        } else {
+          permLab.found.push(key);
+          MC.playSuccess();
+          if (permLab.found.length === 6) {
+            MC.playFanfare();
+            MC.showToast("🎉 أحسنت! اكتشفت جميع الترتيبات الستة الممكنة دون تكرار.");
+          }
+        }
+        permLab.draft = [];
+        renderLabTab();
+      };
+      document.getElementById("btnShowAllPerms").onclick = () => {
+        permLab.found = ["R-G-B", "R-B-G", "G-R-B", "G-B-R", "B-R-G", "B-G-R"];
+        permLab.draft = [];
+        MC.playSuccess();
+        renderLabTab();
+      };
+    }
+
+    /* =========================================================================
+       ٢. التبويب الثاني: دروس الفصل الثلاثة بفقرات الكتاب المنهجي
+       ========================================================================= */
+    function renderLessonsTab() {
+      const ls = LESSONS[activeLessonIdx];
+      const st = MC.getChapterStats(CHAPTER_ID);
+      const isDone = st.completedLessons.includes(ls.n);
+
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="chip-group">
+            ${LESSONS.map((l, i) => `
+              <button class="chip ${i === activeLessonIdx ? "active" : ""}" data-ls-idx="${i}">
+                ${st.completedLessons.includes(l.n) ? "✅ " : ""}الدرس ${MC.fmtNum(l.n)}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="panel-title">📖 الدرس ${MC.fmtNum(ls.n)}: ${ls.title}</h2>
+            <span class="brand-pill">صفحة الكتاب: ${MC.fmtNum(ls.page)}</span>
+          </div>
+
+          <div class="lesson-card-box">
+            <span class="stage-badge" style="color:var(--primary-blue);">١. أتعلم</span>
+            <div style="font-weight:700;line-height:1.65;">${MC.fmtNum(ls.learn)}</div>
+            <div style="background:var(--bg-card);padding:9px 12px;border-radius:10px;border-right:4px solid var(--purple-color);font-weight:800;">
+              مثال: ${MC.fmtNum(ls.example)}
+            </div>
+            <button class="icon-btn" id="btnSpeakLesson" style="align-self:flex-start;">🔊 استمع للشرح</button>
+          </div>
+
+          <div class="lesson-card-box">
+            <span class="stage-badge" style="color:var(--success-color);">٢. أتأكد (تطبيق تفاعلي)</span>
+            <div style="font-weight:800;font-size:1rem;">${MC.fmtNum(ls.checkPrompt)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input class="math-input" id="inLessonCheck" inputmode="numeric" placeholder="اكتب الإجابة بالأرقام..." style="flex:1;min-width:160px;" />
+              <button class="btn btn-primary" id="btnVerifyLesson">✔️ تحقق</button>
+            </div>
+            <div class="feedback-box ${isDone ? "show ok" : ""}" id="lessonFeedback">
+              <span>${isDone ? "أحسنت! تم إتمام هذا الدرس وإضافة نجمتين لرصيدك." : ""}</span>
+            </div>
+          </div>
+
+          <div class="split-layout">
+            <div class="lesson-card-box">
+              <span class="stage-badge" style="color:var(--gold-color);">٣. أتحدث (نقاش صفي)</span>
+              <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.talk)}</div>
+            </div>
+            <div class="lesson-card-box">
+              <span class="stage-badge" style="color:var(--coral-red);">٤. أفكر</span>
+              <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.think)}</div>
+            </div>
+          </div>
+
+          <div class="lesson-card-box">
+            <span class="stage-badge" style="color:var(--purple-color);">٥. أتواصل (نشاط منزلي مع ولي الأمر)</span>
+            <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.family)}</div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnPrevLs" ${activeLessonIdx === 0 ? "disabled" : ""}>الدرس السابق</button>
+            <button class="btn btn-success" id="btnNextLs">${activeLessonIdx < LESSONS.length - 1 ? "الدرس التالي ⬅️" : "انتقل للتمارين 🎯"}</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-ls-idx]").forEach(b => {
+        b.onclick = () => { activeLessonIdx = Number(b.dataset.lsIdx); renderLessonsTab(); };
+      });
+      document.getElementById("btnSpeakLesson").onclick = () => MC.speakArabic(`${ls.title}. ${ls.learn}`, null, true);
+      document.getElementById("btnVerifyLesson").onclick = () => {
+        const userAns = MC.parseUserNum(document.getElementById("inLessonCheck").value);
+        const fb = document.getElementById("lessonFeedback");
+        if (userAns === ls.checkAnswer) {
+          MC.markLessonDone(CHAPTER_ID, ls.n);
+          MC.recordAttempt(CHAPTER_ID, ls.title, true, 5);
+          MC.playSuccess();
+          MC.speakArabic("أحسنت! إجابة صحيحة.");
+          renderLessonsTab();
+        } else {
+          MC.recordAttempt(CHAPTER_ID, ls.title, false, 5);
+          MC.playError();
+          fb.className = "feedback-box show hint";
+          fb.innerHTML = `<span>تلميح: ${MC.fmtNum(ls.checkHint)}</span>`;
+        }
+      };
+      document.getElementById("btnPrevLs").onclick = () => { if (activeLessonIdx > 0) { activeLessonIdx--; renderLessonsTab(); } };
+      document.getElementById("btnNextLs").onclick = () => {
+        if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderLessonsTab(); }
+        else { currentTab = "drill"; MC.setActiveNav("drill"); nextDrillQuestion(); renderTab(); }
+      };
+    }
+
+    /* =========================================================================
+       ٣. التبويب الثالث: التدرّب والاختبار القبلي واختبار الفصل (مع رسوم SVG حية)
+       ========================================================================= */
+    const QUESTION_THEMES = [
+      { title: "محتويات محل الخضار", items: [{ name: "الخيار", color: "#22C55E" }, { name: "الجزر", color: "#F59E0B" }, { name: "الطماطم", color: "#EF4444" }] },
+      { title: "العصير المفضل", items: [{ name: "البطيخ", color: "#FB923C" }, { name: "الليمون", color: "#EAB308" }, { name: "الفراولة", color: "#EC4899" }] },
+      { title: "الزهور في الحديقة", items: [{ name: "الياسمين", color: "#3FA9F5" }, { name: "القرنفل", color: "#A78BFA" }, { name: "الجوري", color: "#EF4444" }] },
+      { title: "ألوان السيارات في الموقف", items: [{ name: "الحمراء", color: "#EF4444" }, { name: "الزرقاء", color: "#3FA9F5" }, { name: "الرصاصية", color: "#94A3B8" }] },
+      { title: "مبيعات محل ملابس", items: [{ name: "قميص", color: "#22C55E" }, { name: "بنطال", color: "#3FA9F5" }, { name: "معطف", color: "#F59E0B" }] }
+    ];
+
+    function makeSmallNumChoices(ans) {
+      const set = new Set([ans]);
+      const offsets = [1, -1, 2, -2, 3, 4];
+      for (const o of offsets) {
+        if (set.size >= 4) break;
+        if (ans + o >= 0) set.add(ans + o);
+      }
+      while (set.size < 4) set.add(ans + set.size + 2);
+      return Array.from(set).sort(() => Math.random() - 0.5).map(String);
+    }
+
+    function generateRandomChartData() {
+      const theme = QUESTION_THEMES[Math.floor(Math.random() * QUESTION_THEMES.length)];
+      /* ضمان قيم متميزة بين 2 و 10 حتى يكون الأكثر والأقل واضحين دائماً */
+      const vals = [];
+      while (vals.length < 3) {
+        const v = 2 + Math.floor(Math.random() * 9);
+        if (!vals.includes(v)) vals.push(v);
+      }
+      return {
+        title: theme.title,
+        items: theme.items.map((it, idx) => ({ ...it, val: vals[idx] }))
+      };
+    }
+
+    function generateCh4Question(mode, filter) {
+      if (mode === "pre") {
+        const cnt = 6 + Math.floor(Math.random() * 9);
+        return {
+          skill: "اختبار قبلي — إشارات العدّ",
+          visualHTML: `<div class="svg-chart-host" style="padding:18px;">${renderTallySVG(cnt)}</div>`,
+          prompt: "كم العدد الذي تمثّله إشارات العدّ الظاهرة أعلاه؟",
+          correct: String(cnt),
+          hint: "كل حزمة عليها خط مائل تساوي ٥، ثم نضيف الإشارات المفردة المتبقية.",
+          choices: makeSmallNumChoices(cnt)
+        };
+      }
+
+      const pool = filter === "all" ? ["read", "maxmin", "diff", "sum", "list"] : [filter];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+
+      if (pick === "list") {
+        const listQs = [
+          { p: "لدى علاء ٣ سيارات بألوان (أزرق، أحمر، أخضر). بكم طريقة مختلفة يمكنه ترتيبها على الرف؟", a: "6", h: "لترتيب ٣ عناصر مختلفة توجد دائماً ٦ طرق ممكنة." },
+          { p: "أراد صادق ونادر ورياض الجلوس على ٣ كراسٍ متجاورة. بكم طريقة يمكنهم الجلوس؟", a: "6", h: "نثبت الأول (طريقتان) × ٣ أشخاص = ٦ طرق." },
+          { p: "لدى حسين قميصان (أبيض وأزرق) وبنطالان (أسود ورمادي) وحذاء واحد. بكم طريقة يمكنه ارتداء ملابسه؟", a: "4", h: "كل قميص مع بنطالين: ٢ + ٢ = ٤ طرق." },
+          { p: "لدى تلميذ بطاقتان فقط (حمراء وصفراء). بكم طريقة مختلفة يمكنه ترتيبهما بجانب بعضهما؟", a: "2", h: "إما (حمراء ثم صفراء) أو (صفراء ثم حمراء) = طريقتان." }
+        ];
+        const chosen = listQs[Math.floor(Math.random() * listQs.length)];
+        return {
+          skill: "خطة إنشاء قائمة منظمة",
+          visualHTML: "",
+          prompt: chosen.p,
+          correct: chosen.a,
+          hint: chosen.h,
+          choices: ["2", "4", "6", "8"]
+        };
+      }
+
+      const ds = generateRandomChartData();
+      const horiz = Math.random() > 0.65;
+      const chartSVG = `<div class="svg-chart-host">${renderBarChartSVG(ds.title, ds.items, { horizontal: horiz })}</div>`;
+
+      if (pick === "read") {
+        const target = ds.items[Math.floor(Math.random() * 3)];
+        return {
+          skill: "قراءة البيانات بالأعمدة",
+          visualHTML: chartSVG,
+          prompt: `من التمثيل بالأعمدة أعلاه، ما عدد (${target.name})؟`,
+          correct: String(target.val),
+          hint: `انظر إلى نهاية عمود (${target.name}) واقرأ الرقم المقابل له على المحور.`,
+          choices: makeSmallNumChoices(target.val)
+        };
+      }
+
+      if (pick === "maxmin") {
+        const askMax = Math.random() > 0.5;
+        const best = ds.items.reduce((a, b) => (askMax ? (b.val > a.val ? b : a) : (b.val < a.val ? b : a)));
+        return {
+          skill: "تفسير الأكثر والأقل",
+          visualHTML: chartSVG,
+          prompt: askMax ? `ما الصنف الأكثر عدداً في (${ds.title})؟` : `ما الصنف الأقل عدداً في (${ds.title})؟`,
+          correct: best.name,
+          hint: askMax ? "الأكثر عدداً يمثّله أطول عمود في الرسم." : "الأقل عدداً يمثّله أقصر عمود في الرسم.",
+          choices: ds.items.map(it => it.name)
+        };
+      }
+
+      if (pick === "diff") {
+        const sorted = [...ds.items].sort((a, b) => b.val - a.val);
+        const hi = sorted[0], lo = sorted[Math.random() > 0.5 ? 2 : 1];
+        const ans = hi.val - lo.val;
+        return {
+          skill: "إيجاد الفرق (كم يزيد)",
+          visualHTML: chartSVG,
+          prompt: `كم يزيد عدد (${hi.name}) على عدد (${lo.name})؟`,
+          correct: String(ans),
+          hint: `اطرح العددين: ${MC.fmtNum(hi.val)} − ${MC.fmtNum(lo.val)} = ${MC.fmtNum(ans)}.`,
+          choices: makeSmallNumChoices(ans)
+        };
+      }
+
+      const i1 = ds.items[0], i2 = ds.items[2];
+      const askAll = Math.random() > 0.5;
+      const ans = askAll ? ds.items.reduce((s, x) => s + x.val, 0) : (i1.val + i2.val);
+      return {
+        skill: "إيجاد المجموع من الأعمدة",
+        visualHTML: chartSVG,
+        prompt: askAll ? `ما مجموع جميع الأصناف في (${ds.title})؟` : `ما مجموع (${i1.name}) و (${i2.name}) معاً؟`,
+        correct: String(ans),
+        hint: askAll
+          ? `اجمع القيم الثلاث: ${ds.items.map(x => MC.fmtNum(x.val)).join(" + ")}.`
+          : `اجمع القيمتين: ${MC.fmtNum(i1.val)} + ${MC.fmtNum(i2.val)}.`,
+        choices: makeSmallNumChoices(ans)
+      };
+    }
+
+    function nextDrillQuestion() {
+      drillState.wrongTries = 0;
+      drillState.answered = false;
+      drillState.startedAt = Date.now();
+      drillState.currentQ = generateCh4Question(drillType, drillSkillFilter);
+    }
+
+    function renderDrillTab() {
+      if (!drillState.currentQ) nextDrillQuestion();
+      const q = drillState.currentQ;
+      const pct = Math.round((drillState.qIdx / drillState.qTotal) * 100);
+
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="star-badge">⭐ ${MC.fmtNum(drillState.stars)} / ${MC.fmtNum(drillState.qTotal)}</div>
+          </div>
+
+          <div class="chip-group">
+            <button class="chip ${drillType === "pre" ? "active" : ""}" data-dtype="pre">📋 الاختبار القبلي (إشارات العدّ)</button>
+            <button class="chip ${drillType === "practice" ? "active" : ""}" data-dtype="practice">🎯 تدريبات الدروس</button>
+            <button class="chip ${drillType === "test" ? "active" : ""}" data-dtype="test">📝 اختبار الفصل (${MC.fmtNum(10)} أسئلة)</button>
+          </div>
+
+          ${drillType === "practice" ? `
+            <div class="chip-group">
+              ${[
+                ["all", "كل المهارات"],
+                ["read", "قراءة الأعمدة"],
+                ["maxmin", "الأكثر والأقل"],
+                ["diff", "الفرق (كم يزيد)"],
+                ["sum", "المجموع"],
+                ["list", "إنشاء قائمة"]
+              ].map(([k, lbl]) => `<button class="chip ${drillSkillFilter === k ? "active" : ""}" data-dskill="${k}">${lbl}</button>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="split-layout">
+          ${q.visualHTML ? `<div class="panel">${q.visualHTML}</div>` : ""}
+          <div class="panel" style="${!q.visualHTML ? "grid-column:1 / -1;" : ""}">
+            <div class="mascot-bar">
+              ${MC.renderMascotSVG(drillState.answered ? "celebrate" : "thinking")}
+              <div class="mascot-text">
+                <span class="brand-pill">${q.skill}</span>
+                <div style="margin-top:6px;font-size:1.08rem;font-weight:900;">${q.prompt}</div>
+              </div>
+              <button class="icon-btn" id="btnSpeakDrillQ">🔊</button>
+            </div>
+
+            <div class="choice-grid" style="${q.choices.length === 3 ? "grid-template-columns:repeat(3,1fr);" : ""}" id="drillChoices">
+              ${q.choices.map(c => `<button class="choice-btn" data-cval="${c}">${MC.fmtNum(c)}</button>`).join("")}
+            </div>
+
+            <div class="feedback-box" id="drillFb"></div>
+            <button class="btn btn-success hidden" id="btnNextDrill">السؤال التالي ⬅️</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-dtype]").forEach(b => {
+        b.onclick = () => {
+          drillType = b.dataset.dtype;
+          drillState.qTotal = drillType === "test" ? 10 : 6;
+          drillState.qIdx = 0; drillState.stars = 0;
+          nextDrillQuestion(); renderDrillTab();
+        };
+      });
+      document.querySelectorAll("[data-dskill]").forEach(b => {
+        b.onclick = () => { drillSkillFilter = b.dataset.dskill; nextDrillQuestion(); renderDrillTab(); };
+      });
+      document.getElementById("btnSpeakDrillQ").onclick = () => MC.speakArabic(q.prompt, null, true);
+
+      document.querySelectorAll("#drillChoices .choice-btn").forEach(btn => {
+        btn.onclick = () => {
+          if (drillState.answered) return;
+          const fb = document.getElementById("drillFb");
+          const sec = (Date.now() - drillState.startedAt) / 1000;
+          if (btn.dataset.cval === q.correct) {
+            btn.classList.add("correct");
+            drillState.answered = true;
+            drillState.stars += 1;
+            drillState.qIdx = Math.min(drillState.qTotal, drillState.qIdx + 1);
+            MC.recordAttempt(CHAPTER_ID, q.skill, true, sec);
+            MC.addStars(CHAPTER_ID, 1);
+            MC.playSuccess();
+            fb.className = "feedback-box show ok";
+            fb.innerHTML = `<span>أحسنت! الإجابة الصحيحة هي (${MC.fmtNum(q.correct)}).</span>`;
+            document.getElementById("btnNextDrill").classList.remove("hidden");
+          } else {
+            btn.classList.add("wrong");
+            drillState.wrongTries += 1;
+            MC.recordAttempt(CHAPTER_ID, q.skill, false, sec);
+            MC.playError();
+            if (drillState.wrongTries >= 2) {
+              fb.className = "feedback-box show hint";
+              fb.innerHTML = `<span>تلميح مساعد: ${MC.fmtNum(q.hint)}</span>`;
+            } else {
+              fb.className = "feedback-box show err";
+              fb.innerHTML = `<span>انظر إلى ارتفاع الأعمدة بعناية وحاول مجدداً!</span>`;
+            }
+          }
+        };
+      });
+
+      document.getElementById("btnNextDrill").onclick = () => {
+        if (drillState.qIdx >= drillState.qTotal) {
+          MC.playFanfare();
+          MC.showToast(`🎉 أحسنت! أنهيت الجولة وحصلت على ${MC.fmtNum(drillState.stars)} نجوم.`);
+          drillState.qIdx = 0; drillState.stars = 0;
+        }
+        nextDrillQuestion(); renderDrillTab();
+      };
+    }
+
+    /* =========================================================================
+       ٤. التبويب الرابع: لعبتا الفصل (إحصائي الحديقة + تحدي ترتيب البطاقات)
+       ========================================================================= */
+    function nextBuilderRound() {
+      const ds = generateRandomChartData();
+      const icons = ["🦁", "🐻", "🦌", "🍎", "🍊", "🍇", "🕊️", "🐤", "🦆"];
+      builderGame = {
+        title: ds.title,
+        items: ds.items.map((it, i) => ({ ...it, icon: icons[i] })),
+        userVals: [0, 0, 0],
+        score: builderGame.score,
+        solved: false,
+        wrong: false
+      };
+    }
+    nextBuilderRound();
+
+    function renderGameTab() {
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="chip-group">
+            <button class="chip ${gameMode === "builder" ? "active" : ""}" id="btnGameBuilder">🎨 إحصائي الحديقة (لوّن الأعمدة)</button>
+            <button class="chip ${gameMode === "perm" ? "active" : ""}" id="btnGamePerm">🃏 تحدي القائمة المنظمة (٦ طرق)</button>
+          </div>
+        </div>
+        <div id="gameStageHost"></div>
+      `;
+      document.getElementById("btnGameBuilder").onclick = () => { gameMode = "builder"; renderGameTab(); };
+      document.getElementById("btnGamePerm").onclick = () => { gameMode = "perm"; renderGameTab(); };
+
+      const host = document.getElementById("gameStageHost");
+      if (gameMode === "builder") renderBuilderGame(host);
+      else renderPermGame(host);
+    }
+
+    function renderBuilderGame(host) {
+      host.innerHTML = `
+        <div class="panel">
+          <div class="mascot-bar">
+            ${MC.renderMascotSVG(builderGame.solved ? "celebrate" : "happy")}
+            <div class="mascot-text">
+              🎨 انظر إلى الجدول المطلوب لـ <strong>(${builderGame.title})</strong> ثم المس المستطيلات لتلوين كل عمود بالارتفاع الصحيح!
+            </div>
+            <div class="star-badge">⭐ ${MC.fmtNum(builderGame.score)}</div>
+          </div>
+
+          <table class="freq-table">
+            <thead>
+              <tr>${builderGame.items.map(it => `<th>${it.name}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              <tr>${builderGame.items.map(it => `<td style="font-size:1.25rem;color:${it.color};">${MC.fmtNum(it.val)}</td>`).join("")}</tr>
+            </tbody>
+          </table>
+
+          <div class="chart-canvas">
+            <div class="vbars-wrap">
+              <div class="vaxis-col">
+                ${Array.from({ length: 10 }, (_, k) => `<div class="vaxis-tick">${MC.fmtNum(k + 1)}</div>`).join("")}
+              </div>
+              ${builderGame.items.map((it, idx) => `
+                <div class="vbar-col">
+                  <div style="font-weight:900;color:${it.color};">${MC.fmtNum(builderGame.userVals[idx])}</div>
+                  <div class="vbar-stack">
+                    ${Array.from({ length: 10 }, (_, lvl) => {
+                      const n = lvl + 1;
+                      return `<div class="bar-cell ${n <= builderGame.userVals[idx] ? "filled" : ""}" style="--bar-col:${it.color};" data-bcol="${idx}" data-bval="${n}"></div>`;
+                    }).join("")}
+                  </div>
+                  <div class="vbar-label"><span>${it.name}</span></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="feedback-box ${builderGame.solved ? "show ok" : (builderGame.wrong ? "show err" : "")}">
+            <span>${builderGame.solved ? "ممتاز يا بطل! لوّنت جميع الأعمدة بدقة مطابقة للجدول." : (builderGame.wrong ? "بعض الأعمدة لا تطابق الأعداد في الجدول بعد؛ راجع كل عمود وحاول مجدداً!" : "")}</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnCheckBuilder" ${builderGame.solved ? "disabled" : ""}>✔️ تحقق من تلويني</button>
+            <button class="btn btn-success" id="btnNextBuilder">🎨 جدول جديد ⬅️</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-bcol]").forEach(cell => {
+        cell.onclick = () => {
+          if (builderGame.solved) return;
+          const idx = Number(cell.dataset.bcol);
+          const v = Number(cell.dataset.bval);
+          builderGame.userVals[idx] = (builderGame.userVals[idx] === v) ? v - 1 : v;
+          builderGame.wrong = false;
+          MC.playTick(false);
+          renderBuilderGame(host);
+        };
+      });
+
+      document.getElementById("btnCheckBuilder").onclick = () => {
+        const allMatch = builderGame.items.every((it, idx) => builderGame.userVals[idx] === it.val);
+        if (allMatch) {
+          builderGame.solved = true;
+          builderGame.wrong = false;
+          builderGame.score += 1;
+          MC.addStars(CHAPTER_ID, 1);
+          MC.recordAttempt(CHAPTER_ID, "لعبة إحصائي الحديقة", true, 7);
+          MC.playSuccess();
+          MC.speakArabic("رائع! تمثيل الأعمدة صحيح تماماً.");
+        } else {
+          builderGame.wrong = true;
+          MC.recordAttempt(CHAPTER_ID, "لعبة إحصائي الحديقة", false, 7);
+          MC.playError();
+        }
+        renderBuilderGame(host);
+      };
+
+      document.getElementById("btnNextBuilder").onclick = () => { nextBuilderRound(); renderBuilderGame(host); };
+    }
+
+    function renderPermGame(host) {
+      const sc = permGame.scenarios[permGame.scIdx];
+      const complete = permGame.found.length >= 6;
+
+      host.innerHTML = `
+        <div class="panel">
+          <div class="mascot-bar">
+            ${MC.renderMascotSVG(complete ? "celebrate" : "happy")}
+            <div class="mascot-text">
+              🃏 <strong>${sc.title}</strong>: كوّن جميع الترتيبات الستة الممكنة دون تكرار لتكسب نجمة التحدي!
+            </div>
+            <div class="star-badge">${MC.fmtNum(permGame.found.length)} / ${MC.fmtNum(6)} • ⭐ ${MC.fmtNum(permGame.score)}</div>
+          </div>
+
+          <div class="cards-picker">
+            ${sc.cards.map(c => `
+              <button class="color-card-btn" style="background:${c.bg};" data-gcard="${c.id}" ${permGame.draft.includes(c.id) || complete ? "disabled" : ""}>
+                <span>${c.icon}</span>
+                <span>${c.name}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="perm-slots">
+            ${[0, 1, 2].map(slotIdx => {
+              const cid = permGame.draft[slotIdx];
+              const card = sc.cards.find(x => x.id === cid);
+              return `<div class="perm-slot" style="${card ? `background:${card.bg};color:#FFFFFF;` : ""}">${card ? `${card.icon} ${card.name}` : `الموضع ${MC.fmtNum(slotIdx + 1)}`}</div>`;
+            }).join("")}
+          </div>
+
+          <div class="btn-row-3">
+            <button class="btn btn-primary" id="btnAddPermG" ${permGame.draft.length < 3 || complete ? "disabled" : ""}>➕ سجّل الترتيب</button>
+            <button class="btn btn-secondary" id="btnUndoPermG">↩️ مسح</button>
+            <button class="btn btn-success" id="btnNextScPerm">🔄 تحدٍ آخر ⬅️</button>
+          </div>
+
+          <div class="perm-list-grid">
+            ${permGame.found.map((seqStr, idx) => {
+              const ids = seqStr.split("-");
+              return `
+                <div class="perm-row-pill">
+                  <span>(${MC.fmtNum(idx + 1)})</span>
+                  <div style="display:flex;gap:4px;">
+                    ${ids.map(id => {
+                      const c = sc.cards.find(x => x.id === id);
+                      return `<span class="dot-chip" style="background:${c.bg};">${c.name}</span>`;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-gcard]").forEach(b => {
+        b.onclick = () => {
+          if (permGame.draft.length < 3 && !permGame.draft.includes(b.dataset.gcard)) {
+            permGame.draft.push(b.dataset.gcard);
+            MC.playTick(false);
+            renderPermGame(host);
+          }
+        };
+      });
+      document.getElementById("btnUndoPermG").onclick = () => { permGame.draft = []; renderPermGame(host); };
+      document.getElementById("btnAddPermG").onclick = () => {
+        if (permGame.draft.length !== 3) return;
+        const key = permGame.draft.join("-");
+        if (permGame.found.includes(key)) {
+          MC.playError();
+          MC.showToast("هذا الترتيب مسجّل مسبقاً! جرّب تبديل موضع عنصرين.");
+        } else {
+          permGame.found.push(key);
+          MC.playSuccess();
+          if (permGame.found.length === 6) {
+            permGame.score += 1;
+            MC.addStars(CHAPTER_ID, 2);
+            MC.recordAttempt(CHAPTER_ID, "لعبة القائمة المنظمة", true, 12);
+            MC.playFanfare();
+            MC.showToast("🏆 مذهل! أكملت القائمة المنظمة بجميع الترتيبات الستة!");
+          }
+        }
+        permGame.draft = [];
+        renderPermGame(host);
+      };
+      document.getElementById("btnNextScPerm").onclick = () => {
+        permGame.scIdx = (permGame.scIdx + 1) % permGame.scenarios.length;
+        permGame.draft = [];
+        permGame.found = [];
+        renderPermGame(host);
+      };
+    }
+
+    /* =========================================================================
+       ٥. التبويب الخامس: المسابقة الصفية الثنائية للشاشة التفاعلية
+       ========================================================================= */
+    function setupRaceRound() {
+      raceState.q = generateCh4Question("practice", "all");
+      raceState.locked = false;
+      raceState.timeLeft = MC.state.raceTimerSec;
+    }
+
+    function renderRaceTab() {
+      clearRaceTimer();
+      if (!raceState.active) {
+        mainEl.innerHTML = `
+          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
+            <div style="font-size:2.4rem;">🏆</div>
+            <h2 style="margin:0;">المسابقة الصفية الثنائية — الفصل ٤ (البيانات)</h2>
+            <p style="color:var(--text-muted);font-weight:700;line-height:1.6;">
+              يظهر الرسم البياني بالأعمدة أعلى الشاشة، ويتسابق الفريق الأزرق والبرتقالي في قراءة البيانات وإيجاد الفرق والمجموع.
+            </p>
+            <div class="chip-group" style="justify-content:center;">
+              <button class="chip ${raceState.roundsTotal === 5 ? "active" : ""}" data-rr="5">${MC.fmtNum(5)} جولات</button>
+              <button class="chip ${raceState.roundsTotal === 10 ? "active" : ""}" data-rr="10">${MC.fmtNum(10)} جولات</button>
+            </div>
+            <div class="chip-group" style="justify-content:center;">
+              <button class="chip ${MC.state.raceTimerSec === 0 ? "active" : ""}" data-rt="0">بلا مؤقت</button>
+              <button class="chip ${MC.state.raceTimerSec === 15 ? "active" : ""}" data-rt="15">${MC.fmtNum(15)} ثانية</button>
+              <button class="chip ${MC.state.raceTimerSec === 30 ? "active" : ""}" data-rt="30">${MC.fmtNum(30)} ثانية</button>
+            </div>
+            <button class="btn btn-primary" id="btnStartRace">🚀 ابدأ المسابقة الآن</button>
+          </div>
+        `;
+        document.querySelectorAll("[data-rr]").forEach(b => { b.onclick = () => { raceState.roundsTotal = Number(b.dataset.rr); renderRaceTab(); }; });
+        document.querySelectorAll("[data-rt]").forEach(b => { b.onclick = () => { MC.state.raceTimerSec = Number(b.dataset.rt); MC.saveState(); renderRaceTab(); }; });
+        document.getElementById("btnStartRace").onclick = () => {
+          raceState.active = true; raceState.round = 1; raceState.scoreA = 0; raceState.scoreB = 0;
+          setupRaceRound(); renderRaceTab();
+        };
+        return;
+      }
+
+      if (raceState.round > raceState.roundsTotal) {
+        const win = raceState.scoreA > raceState.scoreB ? "فاز الفريق الأزرق! 🎉" : (raceState.scoreB > raceState.scoreA ? "فاز الفريق البرتقالي! 🎉" : "تعادل رائع بين الفريقين! 🤝");
+        mainEl.innerHTML = `
+          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
+            <div style="font-size:3rem;">🏆</div>
+            <h2 style="margin:0;color:var(--accent-color);">${win}</h2>
+            <div class="stats-grid">
+              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreA)}</div><div class="stat-lbl">الفريق الأزرق</div></div>
+              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreB)}</div><div class="stat-lbl">الفريق البرتقالي</div></div>
+            </div>
+            <button class="btn btn-primary" id="btnRaceAgain">🔄 مسابقة جديدة</button>
+          </div>
+        `;
+        document.getElementById("btnRaceAgain").onclick = () => { raceState.active = false; renderRaceTab(); };
+        return;
+      }
+
+      const q = raceState.q;
+      const optsA = [...q.choices];
+      const optsB = [...q.choices].sort(() => Math.random() - 0.5);
+
+      mainEl.innerHTML = `
+        <div class="panel" style="text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong>الجولة ${MC.fmtNum(raceState.round)} من ${MC.fmtNum(raceState.roundsTotal)}</strong>
+            ${MC.state.raceTimerSec > 0 ? `<strong id="raceTimerLbl" style="color:var(--gold-color);">⏱️ ${MC.fmtNum(raceState.timeLeft)} ث</strong>` : ""}
+            <button class="icon-btn" id="btnStopRace">إنهاء المسابقة</button>
+          </div>
+          ${q.visualHTML || ""}
+          <div style="font-size:1.15rem;font-weight:900;color:var(--accent-color);padding:4px 0;">${q.prompt}</div>
+        </div>
+
+        <div class="versus-grid">
+          <div class="team-card team-a">
+            <div class="team-header"><span style="color:#3FA9F5;">🔵 الفريق الأزرق</span><span>النقاط: ${MC.fmtNum(raceState.scoreA)}</span></div>
+            <div class="choice-grid">
+              ${optsA.map(c => `<button class="choice-btn" data-team="A" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+            </div>
+          </div>
+          <div class="team-card team-b">
+            <div class="team-header"><span style="color:#F59E0B;">🟠 الفريق البرتقالي</span><span>النقاط: ${MC.fmtNum(raceState.scoreB)}</span></div>
+            <div class="choice-grid">
+              ${optsB.map(c => `<button class="choice-btn" data-team="B" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnStopRace").onclick = () => { clearRaceTimer(); raceState.active = false; renderRaceTab(); };
+
+      if (MC.state.raceTimerSec > 0) {
+        raceState.timerHandle = setInterval(() => {
+          if (raceState.locked) return;
+          raceState.timeLeft -= 1;
+          const lbl = document.getElementById("raceTimerLbl");
+          if (lbl) lbl.textContent = `⏱️ ${MC.fmtNum(Math.max(0, raceState.timeLeft))} ث`;
+          if (raceState.timeLeft <= 0) {
+            clearRaceTimer(); MC.playError(); raceState.round += 1;
+            if (raceState.round <= raceState.roundsTotal) setupRaceRound();
+            renderRaceTab();
+          }
+        }, 1000);
+      }
+
+      document.querySelectorAll("[data-team]").forEach(b => {
+        b.onclick = () => {
+          if (raceState.locked) return;
+          if (b.dataset.val === q.correct) {
+            raceState.locked = true;
+            clearRaceTimer();
+            b.classList.add("correct");
+            if (b.dataset.team === "A") raceState.scoreA += 1; else raceState.scoreB += 1;
+            MC.playSuccess();
+            setTimeout(() => {
+              raceState.round += 1;
+              if (raceState.round <= raceState.roundsTotal) setupRaceRound();
+              renderRaceTab();
+            }, 850);
+          } else {
+            b.classList.add("wrong");
+            MC.playError();
+          }
+        };
+      });
+    }
+
+    /* =========================================================================
+       ٦. التبويب السادس: لوحة المعلم ومولّد ورقة العمل A4 للفصل الرابع
+       ========================================================================= */
+    function renderCh4TeacherTab() {
+      MC.renderTeacherPanel(mainEl, {
+        chapterId: CHAPTER_ID,
+        worksheetSectionHTML: `
+          <h3 class="panel-title">٥. مولّد ورقة عمل الفصل الرابع (أبيض وأسود نقي A4)</h3>
+          <div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;">
+            تولّد ورقة عمل عالية الوضوح تتضمن مخطط أعمدة فارغاً للتلوين، ومخططاً مرسوماً لأسئلة التفسير، ومسألة إشارات عدّ، ومسألة إنشاء قائمة منظمة.
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-success" id="btnPrintCh4Student">🖨️ طباعة نسخة التلميذ</button>
+            <button class="btn btn-secondary" id="btnPrintCh4Key">🗝️ طباعة نموذج الحلول</button>
+          </div>
+        `,
+        onWorksheetMount: () => {
+          function printCh4(withKey) {
+            const dsDraw = generateRandomChartData();
+            const dsRead = generateRandomChartData();
+            const sortedR = [...dsRead.items].sort((a, b) => b.val - a.val);
+            const sumR = dsRead.items.reduce((s, x) => s + x.val, 0);
+            const tallyVal = 7 + Math.floor(Math.random() * 7);
+
+            const itemsHTML = `
+              <div class="print-item">
+                <div style="font-weight:bold;margin-bottom:6px;">(${MC.fmtNum(1)}) مثّل البيانات الآتية بالأعمدة (لوّن المربعات):</div>
+                <div style="font-size:11.5pt;margin-bottom:4px;">
+                  ${dsDraw.items.map(it => `${it.name}: ${MC.fmtNum(it.val)}`).join(" • ")}
+                </div>
+                ${renderBarChartSVG(dsDraw.title, dsDraw.items, { monochrome: true, blank: !withKey, maxVal: 10 })}
+              </div>
+
+              <div class="print-item">
+                <div style="font-weight:bold;margin-bottom:6px;">(${MC.fmtNum(2)}) استعمل التمثيل بالأعمدة للإجابة عما يلي:</div>
+                ${renderBarChartSVG(dsRead.title, dsRead.items, { monochrome: true, blank: false, maxVal: 10 })}
+                <div style="font-size:11.5pt;margin-top:6px;text-align:right;line-height:1.6;">
+                  أ. الأكثر عدداً: ${withKey ? `${sortedR[0].name} (${MC.fmtNum(sortedR[0].val)})` : "...................."}<br />
+                  ب. كم يزيد ${sortedR[0].name} على ${sortedR[2].name}؟ ${withKey ? MC.fmtNum(sortedR[0].val - sortedR[2].val) : "............"}<br />
+                  ج. المجموع الكلي: ${withKey ? MC.fmtNum(sumR) : "............"}
+                </div>
+              </div>
+
+              <div class="print-item">
+                <div style="font-weight:bold;margin-bottom:8px;">(${MC.fmtNum(3)}) اكتب العدد الذي تمثّله إشارات العدّ الآتية:</div>
+                <div style="text-align:center;margin:10px 0;">${renderTallySVG(tallyVal, true)}</div>
+                <div class="print-answer">${withKey ? MC.fmtNum(tallyVal) : "العدد = ...................."}</div>
+              </div>
+
+              <div class="print-item">
+                <div style="font-weight:bold;margin-bottom:8px;">(${MC.fmtNum(4)}) أراد صادق ونادر ورياض الجلوس على ٣ كراسٍ متجاورة. أنشئ قائمة منظمة واذكر عدد الطرق الممكنة:</div>
+                <div class="print-answer">${withKey ? `${MC.fmtNum(6)} طرق ممكنة (صادق-نادر-رياض، صادق-رياض-نادر، نادر-صادق-رياض، نادر-رياض-صادق، رياض-صادق-نادر، رياض-نادر-صادق)` : "عدد الطرق = ............"}</div>
+              </div>
+            `;
+
+            MC.printWorksheet(
+              withKey ? "نموذج الإجابة — الفصل ٤: تمثيل البيانات وتفسيرها" : "ورقة عمل الفصل ٤: تمثيل البيانات وتفسيرها",
+              itemsHTML
+            );
+          }
+          document.getElementById("btnPrintCh4Student").onclick = () => printCh4(false);
+          document.getElementById("btnPrintCh4Key").onclick = () => printCh4(true);
+        }
+      });
+    }
+
+    renderTab();
+    console.log("تم تحميل مختبر الفصل الرابع (تمثيل البيانات وتفسيرها) بنجاح.");
+  </script>
+</body>
+</html>
