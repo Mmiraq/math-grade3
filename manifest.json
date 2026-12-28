@@ -1,28 +1,30 @@
 {
-  "id": "./",
   "name": "منصة رياضيات الصف الثالث الابتدائي التفاعلية",
   "short_name": "رياضيات الثالث",
   "description": "مختبرات وألعاب تعليمية تفاعلية شاملة لجميع فصول كتاب الرياضيات للصف الثالث الابتدائي.",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/math-grade3/index.html",
+  "scope": "/math-grade3/",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#0D151C",
-  "theme_color": "#0D151C",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
