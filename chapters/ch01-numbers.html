@@ -72,7 +72,7 @@
       border: 1.5px solid var(--border-color);
       border-radius: 15px;
       padding: 10px;
-      min-height: 200px;
+      min-height: 210px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
@@ -89,26 +89,21 @@
       gap: 6px;
       width: 100%;
     }
-    /* تنظيم عرض المكعبات في مصفوفة شبكية منتظمة لتسهيل العد البصري */
+    /* توحيد تنظيم جميع الأشكال الهندسية في مصفوفة منتظمة من ٣ أعمدة (٣×٣ حتى الرقم ٩) */
     .block-items {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
-      width: 100%;
-      min-height: 124px;
-      justify-items: center;
-      align-items: end;
-      align-content: end;
-      padding: 6px 4px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px dashed rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      direction: rtl;
-    }
-    .block-items-hu,
-    .block-items-th {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      gap: 6px 4px;
+      width: 100%;
+      min-height: 158px;
+      justify-items: center;
+      align-items: center;
+      align-content: end;
+      padding: 8px 5px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      direction: rtl;
     }
     .block-items svg {
       max-width: 100%;
@@ -146,7 +141,7 @@
       unicode-bidi: isolate;
     }
 
-    /* شريط التحكم الدقيق لمختبر التقريب التفاعلي */
+    /* شريط التحكم اللمسي الدقيق لمختبر التقريب التفاعلي */
     .round-slider-row {
       display: flex;
       align-items: center;
@@ -155,11 +150,22 @@
     }
     .round-slider-input {
       flex: 1;
-      min-width: 150px;
+      min-width: 140px;
       height: 36px;
       accent-color: var(--accent-color);
       cursor: pointer;
-      touch-action: pan-y;
+      touch-action: none;
+      direction: ltr;
+    }
+    .round-slider-input::-webkit-slider-thumb {
+      width: 26px;
+      height: 26px;
+      cursor: grab;
+    }
+    .round-slider-input::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      cursor: grab;
     }
     .round-nav-row {
       display: flex;
@@ -448,46 +454,43 @@
        ١. التبويب الأول: المختبر الحر (قطع دينز Base-10 الدقيقة + مستقيم التقريب)
        ========================================================================= */
     function renderBlockSVG(type) {
-      /* مكعب الألوف: مكعب ثلاثي الأبعاد مقسم بدقة إلى ١٠×١٠×١٠ */
+      /* مكعب الألوف: مكعب ثلاثي الأبعاد مقسّم بشبكة ١٠×١٠×١٠ على أوجهه الثلاثة */
       if (type === "th") {
         let gridLines = "";
         for (let i = 1; i < 10; i++) {
           const dx = 5 * i;
           const dy = 2.6 * i;
           const dv = 5.2 * i;
-          /* تقسيمات الوجه العلوي */
-          gridLines += `<line x1="${(60 - dx).toFixed(1)}" y1="${(8 + dy).toFixed(1)}" x2="${(110 - dx).toFixed(1)}" y2="${(34 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="0.9" stroke-opacity="0.72"/>`;
-          gridLines += `<line x1="${(60 + dx).toFixed(1)}" y1="${(8 + dy).toFixed(1)}" x2="${(10 + dx).toFixed(1)}" y2="${(34 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="0.9" stroke-opacity="0.72"/>`;
-          /* تقسيمات الوجه الأيسر */
-          gridLines += `<line x1="${(10 + dx).toFixed(1)}" y1="${(34 + dy).toFixed(1)}" x2="${(10 + dx).toFixed(1)}" y2="${(86 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="0.9" stroke-opacity="0.72"/>`;
-          gridLines += `<line x1="10" y1="${(34 + dv).toFixed(1)}" x2="60" y2="${(60 + dv).toFixed(1)}" stroke="#4C1D95" stroke-width="0.9" stroke-opacity="0.72"/>`;
-          /* تقسيمات الوجه الأيمن */
-          gridLines += `<line x1="${(60 + dx).toFixed(1)}" y1="${(60 - dy).toFixed(1)}" x2="${(60 + dx).toFixed(1)}" y2="${(112 - dy).toFixed(1)}" stroke="#3B0764" stroke-width="0.9" stroke-opacity="0.75"/>`;
-          gridLines += `<line x1="60" y1="${(60 + dv).toFixed(1)}" x2="110" y2="${(34 + dv).toFixed(1)}" stroke="#3B0764" stroke-width="0.9" stroke-opacity="0.75"/>`;
+          /* شبكة الوجه العلوي (١٠×١٠) */
+          gridLines += `<line x1="${(60 - dx).toFixed(1)}" y1="${(8 + dy).toFixed(1)}" x2="${(110 - dx).toFixed(1)}" y2="${(34 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="0.95" stroke-opacity="0.78"/>`;
+          gridLines += `<line x1="${(60 + dx).toFixed(1)}" y1="${(8 + dy).toFixed(1)}" x2="${(10 + dx).toFixed(1)}" y2="${(34 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="0.95" stroke-opacity="0.78"/>`;
+          /* شبكة الوجه الأيسر (١٠×١٠) */
+          gridLines += `<line x1="${(10 + dx).toFixed(1)}" y1="${(34 + dy).toFixed(1)}" x2="${(10 + dx).toFixed(1)}" y2="${(86 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="0.95" stroke-opacity="0.78"/>`;
+          gridLines += `<line x1="10" y1="${(34 + dv).toFixed(1)}" x2="60" y2="${(60 + dv).toFixed(1)}" stroke="#4C1D95" stroke-width="0.95" stroke-opacity="0.78"/>`;
+          /* شبكة الوجه الأيمن (١٠×١٠) */
+          gridLines += `<line x1="${(60 + dx).toFixed(1)}" y1="${(60 - dy).toFixed(1)}" x2="${(60 + dx).toFixed(1)}" y2="${(112 - dy).toFixed(1)}" stroke="#2E1065" stroke-width="0.95" stroke-opacity="0.82"/>`;
+          gridLines += `<line x1="60" y1="${(60 + dv).toFixed(1)}" x2="110" y2="${(34 + dv).toFixed(1)}" stroke="#2E1065" stroke-width="0.95" stroke-opacity="0.82"/>`;
         }
-        return `<svg width="50" height="50" viewBox="0 0 120 120" aria-label="مكعب ألف">
-          <polygon points="10,34 60,8 110,34 60,60" fill="#C4B5FD"/>
+        return `<svg width="48" height="48" viewBox="0 0 120 120" aria-label="مكعب ألف">
+          <polygon points="10,34 60,8 110,34 60,60" fill="#DDD6FE"/>
           <polygon points="10,34 60,60 60,112 10,86" fill="#A78BFA"/>
           <polygon points="110,34 60,60 60,112 110,86" fill="#7C3AED"/>
           ${gridLines}
-          <polygon points="10,34 60,8 110,34 60,60" fill="none" stroke="#4C1D95" stroke-width="2"/>
-          <polygon points="10,34 60,60 60,112 10,86" fill="none" stroke="#4C1D95" stroke-width="2"/>
-          <polygon points="110,34 60,60 60,112 110,86" fill="none" stroke="#3B0764" stroke-width="2"/>
+          <polygon points="10,34 60,8 110,34 60,60" fill="none" stroke="#4C1D95" stroke-width="2.1"/>
+          <polygon points="10,34 60,60 60,112 10,86" fill="none" stroke="#4C1D95" stroke-width="2.1"/>
+          <polygon points="110,34 60,60 60,112 110,86" fill="none" stroke="#2E1065" stroke-width="2.1"/>
         </svg>`;
       }
 
-      /* طبق المئات: مسطح مربع مقسم بوضوح إلى شبكة ١٠×١٠ (١٠٠ وحدة صغيرة) */
+      /* طبق المئات: مسطّح مربع ثلاثي الأبعاد مقسّم بدقة إلى شبكة ١٠×١٠ (١٠٠ وحدة صغيرة) */
       if (type === "hu") {
         let gridLines = "";
         for (let i = 1; i < 10; i++) {
-          const pos = 3 + i * 10;
-          const posY = 7 + i * 10;
-          /* الخطوط العمودية وحافة السُمك العلوية */
-          gridLines += `<line x1="${pos}" y1="7" x2="${pos}" y2="107" stroke="#1E3A8A" stroke-width="1.05" stroke-opacity="0.8"/>`;
-          gridLines += `<line x1="${pos}" y1="7" x2="${pos + 4}" y2="3" stroke="#1E3A8A" stroke-width="0.9" stroke-opacity="0.7"/>`;
-          /* الخطوط الأفقية وحافة السُمك الجانبية */
-          gridLines += `<line x1="3" y1="${posY}" x2="103" y2="${posY}" stroke="#1E3A8A" stroke-width="1.05" stroke-opacity="0.8"/>`;
-          gridLines += `<line x1="103" y1="${posY}" x2="107" y2="${posY - 4}" stroke="#1E3A8A" stroke-width="0.9" stroke-opacity="0.7"/>`;
-        }
-        return `<svg width="44" height="44" viewBox="0 0 110 110" aria-label="طبق مئة">
-          <polygon points="3,7 7,3 107,3 103,7" fill="#7D
+          const x = 2 + i * 10;
+          const y = 8 + i * 10;
+          /* تقسيمات الأعمدة العشرة والوجه العلوي */
+          gridLines += `<line x1="${x}" y1="8" x2="${x}" y2="108" stroke="#0C4A6E" stroke-width="1.35" shape-rendering="crispEdges"/>`;
+          gridLines += `<line x1="${x}" y1="8" x2="${x + 6}" y2="2" stroke="#0C4A6E" stroke-width="1.05" stroke-opacity="0.8"/>`;
+          /* تقسيمات الصفوف العشرة والوجه الجانبي */
+          gridLines += `<line x1="2" y1="${y}" x2="102" y2="${y}" stroke="#0C4A6E" stroke-width="1.35" shape-rendering="crispEdges"/>`;
+          gridLines += `<line x1="102" y1="${y}" x2="108" y2="${y - 6}" stroke="#0C4
