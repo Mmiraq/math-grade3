@@ -4,11 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0D151C" />
-  <!-- PWA & App Icons -->
-  <link rel="manifest" href="../manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="../icons/icon-192.png" />
-  <script src="../shared/pwa-install.js" defer></script>
   <title>الفصل ١: الأعداد حتى ٩٩٩٩ — رياضيات الصف الثالث</title>
   <link rel="stylesheet" href="../shared/core.css" />
   <style>
@@ -25,6 +20,7 @@
       border-collapse: separate;
       border-spacing: 6px;
       text-align: center;
+      direction: rtl;
     }
     .pv-table th {
       padding: 8px 6px;
@@ -46,6 +42,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 7px;
+      direction: rtl;
     }
     .pv-col-box {
       background: var(--bg-card-alt);
@@ -75,11 +72,12 @@
       border: 1.5px solid var(--border-color);
       border-radius: 15px;
       padding: 10px;
-      min-height: 170px;
+      min-height: 210px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       align-items: end;
+      direction: rtl;
     }
     @media (max-width: 560px) {
       .blocks-stage { grid-template-columns: repeat(2, 1fr); }
@@ -88,15 +86,29 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      width: 100%;
     }
+    /* توحيد تنظيم جميع الأشكال الهندسية في مصفوفة منتظمة من ٣ أعمدة (٣×٣ حتى الرقم ٩) */
     .block-items {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 4px;
-      min-height: 82px;
-      align-items: flex-end;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px 4px;
+      width: 100%;
+      min-height: 156px;
+      justify-items: center;
+      align-items: center;
+      align-content: end;
+      padding: 8px 5px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      direction: rtl;
+    }
+    .block-items svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
     }
 
     .number-hero {
@@ -125,8 +137,49 @@
       font-size: 0.96rem;
       font-weight: 800;
       color: var(--text-muted);
+      direction: rtl;
+    }
+    .expanded-terms {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      direction: rtl;
+    }
+
+    /* شريط التحكم اللمسي الدقيق لمختبر التقريب التفاعلي */
+    .round-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       direction: ltr;
-      unicode-bidi: isolate;
+    }
+    .round-slider-input {
+      flex: 1;
+      min-width: 140px;
+      height: 36px;
+      accent-color: var(--accent-color);
+      cursor: pointer;
+      touch-action: none;
+      direction: ltr;
+    }
+    .round-slider-input::-webkit-slider-thumb {
+      width: 26px;
+      height: 26px;
+      cursor: grab;
+    }
+    .round-slider-input::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      cursor: grab;
+    }
+    .round-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* أوراق الدينار العراقي الافتراضية في لعبة السوق */
@@ -201,1116 +254,1335 @@
 <body data-theme="dark">
   <script src="../shared/core.js"></script>
   <script>
-    /* =========================================================================
-       الفصل الأول: الأعداد حتى ٩٩٩٩ (٨ دروس + مختبر + ألعاب + مسابقة + معلم)
-       ========================================================================= */
-    const MC = window.MathCore;
-    const CHAPTER_ID = "ch01";
-    const CHAPTER_META = MC.CURRICULUM.find(c => c.id === CHAPTER_ID);
-
-    let currentTab = "lab";
-    let labDigits = { th: 3, hu: 6, te: 2, on: 4 }; /* ٣٦٢٤ */
-    let hideLabNumber = false;
-    let roundMode = 10; /* 10 أو 100 */
-    let roundVal = 176;
-
-    /* الدروس الثمانية الرسمية للفصل الأول مع فقرات الكتاب الست */
-    const LESSONS = [
-      {
-        n: 1,
-        title: "مفهوم الألف والعد بالألوف",
-        page: 8,
-        learn: "إذا وضعنا ١٠ ألواح من المئات بجانب بعضها نحصل على مكعب الألف (١٠٠٠ آحاد = ١٠ مئات = ١٠٠ عشرة). ونعدّ بالألوف قفزياً: ١٠٠٠، ٢٠٠٠، ٣٠٠٠، ٤٠٠٠...",
-        example: "٣ ألوف = ٣٠ مئة = ٣٠٠ عشرة = ٣٠٠٠ آحاد.",
-        checkPrompt: "في سرب من الطيور ٤٠٠٠ طائر. كم مئة طائر في السرب؟",
-        checkAnswer: 40,
-        checkHint: "في كل ألف توجد ١٠ مئات؛ إذن في ٤ آلاف توجد ٤ × ١٠ = ٤٠ مئة.",
-        talk: "أتحدث: ما عدد المئات في العدد ٣٠٠٠؟ وضّح إجابتك.",
-        think: "أفكر: أكمل النمط: ٤ آلاف = ٤٠ مئة، و ٧٠٠ عشرة = ٧ آلاف.",
-        family: "أتواصل: اطلب من طفلك العدّ قفزياً بالألوف من ١٠٠٠ حتى ٩٠٠٠ باستخدام الأوراق النقدية فئة ألف دينار."
-      },
-      {
-        n: 2,
-        title: "الأعداد من ١٠٠٠ إلى ٩٩٩٩",
-        page: 10,
-        learn: "نستعمل جدول القيمة المكانية (آحاد، عشرات، مئات، ألوف) لكتابة الأعداد حتى ٩٩٩٩ مثل ارتفاع قمة جبل هلكرد في العراق ٣٦٠٠ متراً.",
-        example: "مع مالك ٤ أوراق من فئة ١٠٠٠ دينار و ٥ مئات، فيكون معه ٤٥٠٠ دينار.",
-        checkPrompt: "في مزرعة ١٠٠٠ خروف و ٣٠٠ بقرة. كم حيواناً في المزرعة؟",
-        checkAnswer: 1300,
-        checkHint: "نضع ١ في مرتبة الألوف و٣ في مرتبة المئات و٠ في العشرات والآحاد.",
-        talk: "أتحدث: شاهد مباراة كرة القدم ٦٠٠٠ رجل و٧٠٠ امرأة. كم شخصاً شاهد المباراة؟",
-        think: "اكتشف الخطأ: قال علي إن النموذج الذي يحوي ٢ ألوف و٣ مئات و٤ عشرات و٣ آحاد يمثل ٢٠٠٣. الصواب هو ٢٣٤٣ لأن علي أهمل المئات والعشرات.",
-        family: "أتواصل: كوّن مع طفلك أعداداً من ٤ مراتب باستخدام بطاقات أرقام منزلية."
-      },
-      {
-        n: 3,
-        title: "القيمة المكانية للأعداد حتى ٩٩٩٩",
-        page: 12,
-        learn: "تُحدَّد القيمة المكانية لكل رقم بحسب موقعه في جدول القيمة المكانية، وتُكتب الصورة التحليلية بجمع القيم المكانية لجميع أرقام العدد.",
-        example: "في العدد ٥٧١٣: قيمة ٣ هي ٣، وقيمة ١ هي ١٠، وقيمة ٧ هي ٧٠٠، وقيمة ٥ هي ٥٠٠٠.",
-        checkPrompt: "ما القيمة المكانية للرقم ٧ في العدد ٧٢٥١؟",
-        checkAnswer: 7000,
-        checkHint: "يقع الرقم ٧ في مرتبة الألوف؛ لذا قيمته المكانية ٧٠٠٠.",
-        talk: "أتحدث: ما القيمة المكانية للرقم ٦ في العدد ٦٥١٣؟ وما قيمة الصفر في ٦٠٢٤؟",
-        think: "أفكر: ما أكبر عدد يمكن كتابته باستعمال الأرقام ٧، ٤، ٥، ٠ دون تكرار؟ الجواب: ٧٥٤٠.",
-        family: "أتواصل: اكتب عدداً من ٤ مراتب واطلب من طفلك قراءة القيمة المكانية لكل رقم فيه."
-      },
-      {
-        n: 4,
-        title: "قراءة العدد وكتابته",
-        page: 14,
-        learn: "لقراءة عدد من ٤ مراتب نبدأ بقراءة الألوف ثم المئات ثم الآحاد فالعشرات؛ مثل عدد الوافدين لمعرض بغداد الدولي ٥٦٣٨ (خمسة آلاف وستمئة وثمانية وثلاثون).",
-        example: "ثلاثة آلاف وتسعمئة وثمانون تُكتب بالأرقام: ٣٩٨٠.",
-        checkPrompt: "اكتب العدد (خمسة آلاف وسبعمئة وأربعة عشر) بالأرقام:",
-        checkAnswer: 5714,
-        checkHint: "الألوف ٥، المئات ٧، الآحاد ٤، والعشرات ١ ← ٥٧١٤.",
-        talk: "أتحدث: كيف أكتب العدد ٩٢٧١ في جدول القيمة المكانية وأقرأه بصوت واضح؟",
-        think: "اكتشف الخطأ: وضع علي ٣ في الآحاد و٠ في العشرات للعدد ٢٧٣٠. الصحيح أن ٣ في العشرات و٠ في الآحاد.",
-        family: "أتواصل: اقرأ مع طفلك أعداد المسافات أو أرقام الصفحات أو الأسعار في المتجر."
-      },
-      {
-        n: 5,
-        title: "مقارنة الأعداد",
-        page: 16,
-        learn: "عند مقارنة عددين من ٤ مراتب نبدأ من اليسار (الألوف)؛ فإذا تساوت ننتقل إلى المئات، ثم العشرات، ثم الآحاد، ونستعمل الرموز: > (أكبر من)، < (أصغر من)، = (يساوي).",
-        example: "في ٢٤٥٠ و ٢٤٦٥: الألوف متساوية والمئات متساوية، لكن ٦ عشرات > ٥ عشرات، إذن ٢٤٦٥ > ٢٤٥٠.",
-        checkPrompt: "أيهما أكبر: العدد ٧٢٣٩ أم العدد ٧١٥٠؟ اكتب العدد الأكبر:",
-        checkAnswer: 7239,
-        checkHint: "تساوى رقما الألوف (٧)، لكن في المئات ٢ أكبر من ١.",
-        talk: "أتحدث: كيف أقارن بين العددين ١٦٢٧ و ٢٦٣٧؟ بيّن كيف عرفت ذلك.",
-        think: "مسألة مفتوحة: اكتب عدداً أكبر من ١٦٢٧ وعدداً آخر أصغر منه (مثل ١٦٥٠ و ١٥٠٠).",
-        family: "أتواصل: قارن مع طفلك بين سعرين مختلفين لأغراض منزلية أيهما أغلى."
-      },
-      {
-        n: 6,
-        title: "ترتيب الأعداد",
-        page: 19,
-        learn: "نستعمل جدول القيمة المكانية أو مستقيم الأعداد لترتيب الأعداد من الأصغر إلى الأكبر (تصاعدياً) أو من الأكبر إلى الأصغر (تنازلياً).",
-        example: "ترتيب أطوال الطرق ١٧١٨، ٦٦٥٠، ٢٧٨٠ تصاعدياً هو: ١٧١٨، ٢٧٨٠، ٦٦٥٠.",
-        checkPrompt: "أي الأعداد الآتية هو الأصغر: ٣٤١٥ أم ١٦٨٧ أم ٢٦٧٤؟ اكتب الأصغر:",
-        checkAnswer: 1687,
-        checkHint: "قارن مرتبة الألوف: ١ < ٢ < ٣، إذن ١٦٨٧ هو الأصغر.",
-        talk: "أتحدث: كيف أرتّب الأعداد ٦١٥٣، ٦٢٥٤، ٦١٣٥ من الأصغر إلى الأكبر؟",
-        think: "اكتشف الخطأ: رتّب سعد ٦٥٤٣، ٦٤٣١، ٦٧٩١ تصاعدياً. الصواب أن نبدأ بـ ٦٤٣١ ثم ٦٥٤٣ ثم ٦٧٩١.",
-        family: "أتواصل: اطلب من طفلك ترتيب ٣ أرقام فواتير أو أسعار تصاعدياً وتنازلياً."
-      },
-      {
-        n: 7,
-        title: "التقريب إلى أقرب عشرة وإلى أقرب مئة",
-        page: 21,
-        learn: "للتقريب إلى أقرب عشرة ننظر لرقم الآحاد: إن كان أقل من ٥ نثبت العشرات ونصفر الآحاد، وإن كان ٥ فأكثر نزيد العشرات ١. ولأقرب مئة ننظر لرقم العشرات (انتبه: ١٥٠ ≈ ٢٠٠).",
-        example: "٨٣ ≈ ٨٠ لأقرب عشرة • ١٧٦ ≈ ٢٠٠ لأقرب مئة • ٢٤٨ ≈ ٢٥٠ لأقرب عشرة.",
-        checkPrompt: "زار حديقة الزوراء ١٣٢٦ شخصاً. قرّب العدد إلى أقرب مئة:",
-        checkAnswer: 1300,
-        checkHint: "رقم العشرات هو ٢ (أقل من ٥)، فتبقى المئات ٣ ونضع صفرين ← ١٣٠٠.",
-        talk: "أتحدث: كيف أقرّب العدد ٢٤٨ إلى أقرب عشرة؟ ومتى أقرّب ٢١٨ إلى ٢٢٠ أو إلى ٢٠٠؟",
-        think: "أفكر: جرى باسم ١٨٩ متراً وقال إنه جرى ٢٠٠ متر تقريباً؛ لقد قرّب إلى أقرب مئة (لأن لأقرب عشرة يكون ١٩٠).",
-        family: "أتواصل: درّب طفلك على تقريب أعداد من ٣ و٤ مراتب عند التسوق."
-      },
-      {
-        n: 8,
-        title: "خطة حل المسألة (أنشئ جدولاً)",
-        page: 23,
-        learn: "لحل المسألة نستخدم الخطوات الأربع: أفهم (المعطيات والمطلوب)، أخطط (إنشاء جدول قيمة مكانية)، أحل (المقارنة من اليسار)، وأتحقق.",
-        example: "حقيبة سجى ٥٧٥٠ ديناراً وكرة أيمن ٥٢٥٠ ديناراً ← في المئات ٧٠٠ > ٢٠٠ إذن الحقيبة أغلى.",
-        checkPrompt: "مع أيهم ٨٥٠٠ دينار ومع أخته منتهى ٨٧٥٠ ديناراً. اكتب المبلغ الأكبر:",
-        checkAnswer: 8750,
-        checkHint: "الألوف ٨ في العددين، وفي المئات ٧ أكبر من ٥ ← ٨٧٥٠ هو الأكبر.",
-        talk: "أتحدث: في مزرعة ١٤٢٥ نخلة و١١٤٥ شجرة رمان؛ كيف يساعدنا الجدول على معرفة أيهما أكثر؟",
-        think: "تحدٍ: يبعد منزل جبار ٢٨٢٥ متراً ومنزل ناصر ١٩٣٥ متراً عن المدرسة؛ منزل ناصر هو الأقرب لأن ١٩٣٥ < ٢٨٢٥.",
-        family: "أتواصل: أنشئ جدولاً مع طفلك لمقارنة عدد صفحات كتابين مختلفين في البيت."
+    /* معالج أخطاء وقائي يمنع ظهور شاشة فارغة صامتة في حال تعذر التحميل أو حدوث خطأ */
+    function showFatalDiagnostic(messageText) {
+      let box = document.getElementById("fatalDiagBox");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "fatalDiagBox";
+        box.style.cssText = "margin:16px;padding:16px;border-radius:14px;background:#1E293B;color:#F8FAFC;border:2px solid #EF4444;font-family:sans-serif;direction:rtl;line-height:1.7;";
+        document.body.prepend(box);
       }
-    ];
+      box.innerHTML = `<div style="font-weight:900;color:#FCA5A5;margin-bottom:8px;">تنبيه تشخيصي: تعذّر تشغيل صفحة الفصل الأول</div><pre style="white-space:pre-wrap;direction:ltr;text-align:left;background:#0F172A;padding:10px;border-radius:8px;overflow:auto;user-select:all;">${String(messageText)}</pre>`;
+    }
 
-    let activeLessonIdx = 0;
-
-    /* حالة التمارين والاختبارات */
-    let drillType = "practice"; /* pre | practice | test */
-    let drillSkillFilter = "all";
-    let drillState = { qIdx: 0, qTotal: 6, stars: 0, wrongTries: 0, answered: false, currentQ: null, startedAt: Date.now() };
-
-    /* حالة ألعاب الفصل */
-    let gameMode = "dinar"; /* dinar | croc */
-    let dinarGame = { item: "حقيبة مدرسية 🎒", target: 5750, paid: 0, score: 0, solved: false };
-    let crocGame = { a: 2450, b: 2465, score: 0, streak: 0, showHint: false, answered: false };
-
-    /* حالة المسابقة الصفية الثنائية */
-    let raceState = { active: false, roundsTotal: 5, round: 1, scoreA: 0, scoreB: 0, q: null, locked: false, timeLeft: 0, timerHandle: null };
-
-    const mainEl = MC.mountShell({
-      pageTitle: "🧱 الفصل ١: الأعداد حتى ٩٩٩٩",
-      homeHref: "../index.html",
-      guidePoints: [
-        "في المختبر الحر: أضف أو أنقص مكعبات الألوف والمئات والعشرات والآحاد لتشاهد العدد بالكلمات والصورة التحليلية، أو جرّب مستقيم التقريب.",
-        "في دروس الفصل: استعرض الدروس الـ ٨ بفقرات الكتاب الست وأكمل سؤال «أتأكد» لجمع النجوم.",
-        "في لعبة الفصل: جرّب «سوق الدينار العراقي» أو «تمساح المقارنة»."
-      ],
-      tabs: [
-        { id: "lab", icon: "🧪", label: "المختبر" },
-        { id: "lessons", icon: "📖", label: "الدروس" },
-        { id: "drill", icon: "🎯", label: "تدرّب" },
-        { id: "game", icon: "🎮", label: "لعبة" },
-        { id: "race", icon: "🏆", label: "مسابقة" },
-        { id: "teacher", icon: "👨‍🏫", label: "للمعلم" }
-      ],
-      onTabChange: tab => {
-        clearRaceTimer();
-        currentTab = tab;
-        if (tab === "drill" && !drillState.currentQ) nextDrillQuestion();
-        renderTab();
-      }
+    window.addEventListener("error", function (ev) {
+      showFatalDiagnostic("خطأ برمجي: " + (ev.message || "غير محدد") + " (السطر: " + (ev.lineno || "؟") + ")");
     });
 
-    MC.onUIChange(() => renderTab());
-
-    /* قراءة المعاملات من الرابط للانتقال المباشر لدرس أو تبويب محدد */
-    (function handleIncomingQuery() {
-      const lessonParam = MC.getQueryParam("lesson");
-      const tabParam = MC.getQueryParam("tab");
-      if (lessonParam) {
-        const idx = Number(lessonParam) - 1;
-        if (idx >= 0 && idx < LESSONS.length) {
-          activeLessonIdx = idx;
-          currentTab = "lessons";
-          MC.setActiveNav("lessons");
+    (function initChapter01() {
+      try {
+        /* =========================================================================
+           الفصل الأول: الأعداد حتى ٩٩٩٩ (٨ دروس + مختبر + ألعاب + مسابقة + معلم)
+           ========================================================================= */
+        const MC = window.MathCore;
+        if (!MC || typeof MC.mountShell !== "function") {
+          showFatalDiagnostic("لم يتم تحميل الملف المشترك ../shared/core.js بشكل صحيح. تحقق من مسار الملف وتحديث ذاكرة المتصفح.");
+          return;
         }
-      } else if (tabParam && ["lab", "lessons", "drill", "game", "race", "teacher"].includes(tabParam)) {
-        currentTab = tabParam;
-        MC.setActiveNav(tabParam);
+
+        const CHAPTER_ID = "ch01";
+        const CHAPTER_META = MC.CURRICULUM.find(c => c.id === CHAPTER_ID);
+
+        let currentTab = "lab";
+        let labDigits = { th: 3, hu: 6, te: 2, on: 4 }; /* ٣٦٢٤ */
+        let hideLabNumber = false;
+
+        /* حالة مختبر التقريب التفاعلي مع سجل الأسئلة للتنقل السابق والقادم */
+        let roundMode = 10; /* 10 أو 100 */
+        let roundVal = 176;
+        let roundWindowLow = 170;
+        const ROUND_PRESETS = [83, 248, 150, 218, 189, 1326, 465, 734, 625, 3482];
+        let roundPresetCursor = 0;
+        let roundHistory = [176];
+        let roundHistoryIdx = 0;
+
+        /* الدروس الثمانية الرسمية للفصل الأول مع فقرات الكتاب الست */
+        const LESSONS = [
+          {
+            n: 1,
+            title: "مفهوم الألف والعد بالألوف",
+            page: 8,
+            learn: "إذا وضعنا ١٠ ألواح من المئات بجانب بعضها نحصل على مكعب الألف (١٠٠٠ آحاد = ١٠ مئات = ١٠٠ عشرة). ونعدّ بالألوف قفزياً: ١٠٠٠، ٢٠٠٠، ٣٠٠٠، ٤٠٠٠...",
+            example: "٣ ألوف = ٣٠ مئة = ٣٠٠ عشرة = ٣٠٠٠ آحاد.",
+            checkPrompt: "في سرب من الطيور ٤٠٠٠ طائر. كم مئة طائر في السرب؟",
+            checkAnswer: 40,
+            checkHint: "في كل ألف توجد ١٠ مئات؛ إذن في ٤ آلاف توجد ٤ × ١٠ = ٤٠ مئة.",
+            talk: "أتحدث: ما عدد المئات في العدد ٣٠٠٠؟ وضّح إجابتك.",
+            think: "أفكر: أكمل النمط: ٤ آلاف = ٤٠ مئة، و ٧٠٠ عشرة = ٧ آلاف.",
+            family: "أتواصل: اطلب من طفلك العدّ قفزياً بالألوف من ١٠٠٠ حتى ٩٠٠٠ باستخدام الأوراق النقدية فئة ألف دينار."
+          },
+          {
+            n: 2,
+            title: "الأعداد من ١٠٠٠ إلى ٩٩٩٩",
+            page: 10,
+            learn: "نستعمل جدول القيمة المكانية (آحاد، عشرات، مئات، ألوف) لكتابة الأعداد حتى ٩٩٩٩ مثل ارتفاع قمة جبل هلكرد في العراق ٣٦٠٠ متراً.",
+            example: "مع مالك ٤ أوراق من فئة ١٠٠٠ دينار و ٥ مئات، فيكون معه ٤٥٠٠ دينار.",
+            checkPrompt: "في مزرعة ١٠٠٠ خروف و ٣٠٠ بقرة. كم حيواناً في المزرعة؟",
+            checkAnswer: 1300,
+            checkHint: "نضع ١ في مرتبة الألوف و٣ في مرتبة المئات و٠ في العشرات والآحاد.",
+            talk: "أتحدث: شاهد مباراة كرة القدم ٦٠٠٠ رجل و٧٠٠ امرأة. كم شخصاً شاهد المباراة؟",
+            think: "اكتشف الخطأ: قال علي إن النموذج الذي يحوي ٢ ألوف و٣ مئات و٤ عشرات و٣ آحاد يمثل ٢٠٠٣. الصواب هو ٢٣٤٣ لأن علي أهمل المئات والعشرات.",
+            family: "أتواصل: كوّن مع طفلك أعداداً من ٤ مراتب باستخدام بطاقات أرقام منزلية."
+          },
+          {
+            n: 3,
+            title: "القيمة المكانية للأعداد حتى ٩٩٩٩",
+            page: 12,
+            learn: "تُحدَّد القيمة المكانية لكل رقم بحسب موقعه في جدول القيمة المكانية، وتُكتب الصورة التحليلية بجمع القيم المكانية لجميع أرقام العدد.",
+            example: "في العدد ٥٧١٣: قيمة ٣ هي ٣، وقيمة ١ هي ١٠، وقيمة ٧ هي ٧٠٠، وقيمة ٥ هي ٥٠٠٠.",
+            checkPrompt: "ما القيمة المكانية للرقم ٧ في العدد ٧٢٥١؟",
+            checkAnswer: 7000,
+            checkHint: "يقع الرقم ٧ في مرتبة الألوف؛ لذا قيمته المكانية ٧٠٠٠.",
+            talk: "أتحدث: ما القيمة المكانية للرقم ٦ في العدد ٦٥١٣؟ وما قيمة الصفر في ٦٠٢٤؟",
+            think: "أفكر: ما أكبر عدد يمكن كتابته باستعمال الأرقام ٧، ٤، ٥، ٠ دون تكرار؟ الجواب: ٧٥٤٠.",
+            family: "أتواصل: اكتب عدداً من ٤ مراتب واطلب من طفلك قراءة القيمة المكانية لكل رقم فيه."
+          },
+          {
+            n: 4,
+            title: "قراءة العدد وكتابته",
+            page: 14,
+            learn: "لقراءة عدد من ٤ مراتب نبدأ بقراءة الألوف ثم المئات ثم الآحاد فالعشرات؛ مثل عدد الوافدين لمعرض بغداد الدولي ٥٦٣٨ (خمسة آلاف وستمئة وثمانية وثلاثون).",
+            example: "ثلاثة آلاف وتسعمئة وثمانون تُكتب بالأرقام: ٣٩٨٠.",
+            checkPrompt: "اكتب العدد (خمسة آلاف وسبعمئة وأربعة عشر) بالأرقام:",
+            checkAnswer: 5714,
+            checkHint: "الألوف ٥، المئات ٧، الآحاد ٤، والعشرات ١ ← ٥٧١٤.",
+            talk: "أتحدث: كيف أكتب العدد ٩٢٧١ في جدول القيمة المكانية وأقرأه بصوت واضح؟",
+            think: "اكتشف الخطأ: وضع علي ٣ في الآحاد و٠ في العشرات للعدد ٢٧٣٠. الصحيح أن ٣ في العشرات و٠ في الآحاد.",
+            family: "أتواصل: اقرأ مع طفلك أعداد المسافات أو أرقام الصفحات أو الأسعار في المتجر."
+          },
+          {
+            n: 5,
+            title: "مقارنة الأعداد",
+            page: 16,
+            learn: "عند مقارنة عددين من ٤ مراتب نبدأ من اليسار (الألوف)؛ فإذا تساوت ننتقل إلى المئات، ثم العشرات، ثم الآحاد، ونستعمل الرموز: > (أكبر من)، < (أصغر من)، = (يساوي).",
+            example: "في ٢٤٥٠ و ٢٤٦٥: الألوف متساوية والمئات متساوية، لكن ٦ عشرات > ٥ عشرات، إذن ٢٤٦٥ > ٢٤٥٠.",
+            checkPrompt: "أيهما أكبر: العدد ٧٢٣٩ أم العدد ٧١٥٠؟ اكتب العدد الأكبر:",
+            checkAnswer: 7239,
+            checkHint: "تساوى رقما الألوف (٧)، لكن في المئات ٢ أكبر من ١.",
+            talk: "أتحدث: كيف أقارن بين العددين ١٦٢٧ و ٢٦٣٧؟ بيّن كيف عرفت ذلك.",
+            think: "مسألة مفتوحة: اكتب عدداً أكبر من ١٦٢٧ وعدداً آخر أصغر منه (مثل ١٦٥٠ و ١٥٠٠).",
+            family: "أتواصل: قارن مع طفلك بين سعرين مختلفين لأغراض منزلية أيهما أغلى."
+          },
+          {
+            n: 6,
+            title: "ترتيب الأعداد",
+            page: 19,
+            learn: "نستعمل جدول القيمة المكانية أو مستقيم الأعداد لترتيب الأعداد من الأصغر إلى الأكبر (تصاعدياً) أو من الأكبر إلى الأصغر (تنازلياً).",
+            example: "ترتيب أطوال الطرق ١٧١٨، ٦٦٥٠، ٢٧٨٠ تصاعدياً هو: ١٧١٨، ٢٧٨٠، ٦٦٥٠.",
+            checkPrompt: "أي الأعداد الآتية هو الأصغر: ٣٤١٥ أم ١٦٨٧ أم ٢٦٧٤؟ اكتب الأصغر:",
+            checkAnswer: 1687,
+            checkHint: "قارن مرتبة الألوف: ١ < ٢ < ٣، إذن ١٦٨٧ هو الأصغر.",
+            talk: "أتحدث: كيف أرتّب الأعداد ٦١٥٣، ٦٢٥٤، ٦١٣٥ من الأصغر إلى الأكبر؟",
+            think: "اكتشف الخطأ: رتّب سعد ٦٥٤٣، ٦٤٣١، ٦٧٩١ تصاعدياً. الصواب أن نبدأ بـ ٦٤٣١ ثم ٦٥٤٣ ثم ٦٧٩١.",
+            family: "أتواصل: اطلب من طفلك ترتيب ٣ أرقام فواتير أو أسعار تصاعدياً وتنازلياً."
+          },
+          {
+            n: 7,
+            title: "التقريب إلى أقرب عشرة وإلى أقرب مئة",
+            page: 21,
+            learn: "للتقريب إلى أقرب عشرة ننظر لرقم الآحاد: إن كان أقل من ٥ نثبت العشرات ونصفر الآحاد، وإن كان ٥ فأكثر نزيد العشرات ١. ولأقرب مئة ننظر لرقم العشرات (انتبه: ١٥٠ ≈ ٢٠٠).",
+            example: "٨٣ ≈ ٨٠ لأقرب عشرة • ١٧٦ ≈ ٢٠٠ لأقرب مئة • ٢٤٨ ≈ ٢٥٠ لأقرب عشرة.",
+            checkPrompt: "زار حديقة الزوراء ١٣٢٦ شخصاً. قرّب العدد إلى أقرب مئة:",
+            checkAnswer: 1300,
+            checkHint: "رقم العشرات هو ٢ (أقل من ٥)، فتبقى المئات ٣ ونضع صفرين ← ١٣٠٠.",
+            talk: "أتحدث: كيف أقرّب العدد ٢٤٨ إلى أقرب عشرة؟ ومتى أقرّب ٢١٨ إلى ٢٢٠ أو إلى ٢٠٠؟",
+            think: "أفكر: جرى باسم ١٨٩ متراً وقال إنه جرى ٢٠٠ متر تقريباً؛ لقد قرّب إلى أقرب مئة (لأن لأقرب عشرة يكون ١٩٠).",
+            family: "أتواصل: درّب طفلك على تقريب أعداد من ٣ و٤ مراتب عند التسوق."
+          },
+          {
+            n: 8,
+            title: "خطة حل المسألة (أنشئ جدولاً)",
+            page: 23,
+            learn: "لحل المسألة نستخدم الخطوات الأربع: أفهم (المعطيات والمطلوب)، أخطط (إنشاء جدول قيمة مكانية)، أحل (المقارنة من اليسار)، وأتحقق.",
+            example: "حقيبة سجى ٥٧٥٠ ديناراً وكرة أيمن ٥٢٥٠ ديناراً ← في المئات ٧٠٠ > ٢٠٠ إذن الحقيبة أغلى.",
+            checkPrompt: "مع أيهم ٨٥٠٠ دينار ومع أخته منتهى ٨٧٥٠ ديناراً. اكتب المبلغ الأكبر:",
+            checkAnswer: 8750,
+            checkHint: "الألوف ٨ في العددين، وفي المئات ٧ أكبر من ٥ ← ٨٧٥٠ هو الأكبر.",
+            talk: "أتحدث: في مزرعة ١٤٢٥ نخلة و١١٤٥ شجرة رمان؛ كيف يساعدنا الجدول على معرفة أيهما أكثر؟",
+            think: "تحدٍ: يبعد منزل جبار ٢٨٢٥ متراً ومنزل ناصر ١٩٣٥ متراً عن المدرسة؛ منزل ناصر هو الأقرب لأن ١٩٣٥ < ٢٨٢٥.",
+            family: "أتواصل: أنشئ جدولاً مع طفلك لمقارنة عدد صفحات كتابين مختلفين في البيت."
+          }
+        ];
+
+        const MARKET_ITEMS = [
+          { name: "حقيبة مدرسية 🎒", price: 5750 },
+          { name: "كرة قدم ⚽", price: 5250 },
+          { name: "قميص رياضي 👕", price: 4500 },
+          { name: "حذاء رياضي 👟", price: 5500 },
+          { name: "كتاب قصص 📚", price: 3250 },
+          { name: "علبة ألوان 🎨", price: 2250 },
+          { name: "ساعة يد جميلة ⌚", price: 8750 },
+          { name: "لعبة قطار 🚂", price: 6500 }
+        ];
+
+        let activeLessonIdx = 0;
+
+        /* حالة التمارين والاختبارات */
+        let drillType = "practice"; /* pre | practice | test */
+        let drillSkillFilter = "all";
+        let drillState = { qIdx: 0, qTotal: 6, stars: 0, wrongTries: 0, answered: false, currentQ: null, startedAt: Date.now() };
+
+        /* حالة ألعاب الفصل */
+        let gameMode = "dinar"; /* dinar | croc */
+        let dinarGame = { item: "حقيبة مدرسية 🎒", target: 5750, paid: 0, score: 0, solved: false };
+        let crocGame = { a: 2450, b: 2465, score: 0, streak: 0, showHint: false, answered: false };
+
+        /* حالة المسابقة الصفية الثنائية */
+        let raceState = { active: false, roundsTotal: 5, round: 1, scoreA: 0, scoreB: 0, q: null, locked: false, timeLeft: 0, timerHandle: null };
+
+        const mainEl = MC.mountShell({
+          pageTitle: "🧱 الفصل ١: الأعداد حتى ٩٩٩٩",
+          homeHref: "../index.html",
+          guidePoints: [
+            "في المختبر الحر: أضف أو أنقص مكعبات الألوف والمئات والعشرات والآحاد لتشاهد العدد بالكلمات والصورة التحليلية، أو جرّب مستقيم التقريب.",
+            "في دروس الفصل: استعرض الدروس الـ ٨ بفقرات الكتاب الست وأكمل سؤال «أتأكد» لجمع النجوم.",
+            "في لعبة الفصل: جرّب «سوق الدينار العراقي» أو «تمساح المقارنة»."
+          ],
+          tabs: [
+            { id: "lab", icon: "🧪", label: "المختبر" },
+            { id: "lessons", icon: "📖", label: "الدروس" },
+            { id: "drill", icon: "🎯", label: "تدرّب" },
+            { id: "game", icon: "🎮", label: "لعبة" },
+            { id: "race", icon: "🏆", label: "مسابقة" },
+            { id: "teacher", icon: "👨‍🏫", label: "للمعلم" }
+          ],
+          onTabChange: tab => {
+            clearRaceTimer();
+            currentTab = tab;
+            if (tab === "drill" && !drillState.currentQ) nextDrillQuestion();
+            renderTab();
+          }
+        });
+
+        MC.onUIChange(() => renderTab());
+
+        /* قراءة المعاملات من الرابط للانتقال المباشر لدرس أو تبويب محدد */
+        (function handleIncomingQuery() {
+          const lessonParam = MC.getQueryParam("lesson");
+          const tabParam = MC.getQueryParam("tab");
+          if (lessonParam) {
+            const idx = Number(lessonParam) - 1;
+            if (idx >= 0 && idx < LESSONS.length) {
+              activeLessonIdx = idx;
+              currentTab = "lessons";
+              MC.setActiveNav("lessons");
+            }
+          } else if (tabParam && ["lab", "lessons", "drill", "game", "race", "teacher"].includes(tabParam)) {
+            currentTab = tabParam;
+            MC.setActiveNav(tabParam);
+          }
+        })();
+
+        function clearRaceTimer() {
+          if (raceState.timerHandle) {
+            clearInterval(raceState.timerHandle);
+            raceState.timerHandle = null;
+          }
+        }
+
+        function renderTab() {
+          if (currentTab === "lab") renderLabTab();
+          else if (currentTab === "lessons") renderLessonsTab();
+          else if (currentTab === "drill") renderDrillTab();
+          else if (currentTab === "game") renderGameTab();
+          else if (currentTab === "race") renderRaceTab();
+          else if (currentTab === "teacher") renderCh1TeacherTab();
+          MC.updateScrollHelper();
+        }
+
+        /* =========================================================================
+           ١. التبويب الأول: المختبر الحر (قطع دينز Base-10 الدقيقة + مستقيم التقريب)
+           ========================================================================= */
+        function renderBlockSVG(type) {
+          /* مكعب الألوف: مكعب ثلاثي الأبعاد مقسّم بشبكة ١٠×١٠×١٠ على أوجهه الثلاثة */
+          if (type === "th") {
+            let gridLines = "";
+            for (let i = 1; i < 10; i++) {
+              const dx = 5 * i;
+              const dy = 2.6 * i;
+              const dv = 5.2 * i;
+              const sw = i === 5 ? "1.35" : "0.95";
+              /* شبكة الوجه العلوي (١٠×١٠) */
+              gridLines += `<line x1="${(60 - dx).toFixed(1)}" y1="${(8 + dy).toFixed(1)}" x2="${(110 - dx).toFixed(1)}" y2="${(34 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="${sw}" stroke-opacity="0.82"/>`;
+              gridLines += `<line x1="${(60 + dx).toFixed(1)}" y1="${(8 + dy).toFixed(1)}" x2="${(10 + dx).toFixed(1)}" y2="${(34 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="${sw}" stroke-opacity="0.82"/>`;
+              /* شبكة الوجه الأيسر (١٠×١٠) */
+              gridLines += `<line x1="${(10 + dx).toFixed(1)}" y1="${(34 + dy).toFixed(1)}" x2="${(10 + dx).toFixed(1)}" y2="${(86 + dy).toFixed(1)}" stroke="#4C1D95" stroke-width="${sw}" stroke-opacity="0.82"/>`;
+              gridLines += `<line x1="10" y1="${(34 + dv).toFixed(1)}" x2="60" y2="${(60 + dv).toFixed(1)}" stroke="#4C1D95" stroke-width="${sw}" stroke-opacity="0.82"/>`;
+              /* شبكة الوجه الأيمن (١٠×١٠) */
+              gridLines += `<line x1="${(60 + dx).toFixed(1)}" y1="${(60 - dy).toFixed(1)}" x2="${(60 + dx).toFixed(1)}" y2="${(112 - dy).toFixed(1)}" stroke="#2E1065" stroke-width="${sw}" stroke-opacity="0.85"/>`;
+              gridLines += `<line x1="60" y1="${(60 + dv).toFixed(1)}" x2="110" y2="${(34 + dv).toFixed(1)}" stroke="#2E1065" stroke-width="${sw}" stroke-opacity="0.85"/>`;
+            }
+            return `<svg width="46" height="46" viewBox="0 0 120 120" aria-label="مكعب ألف">
+              <polygon points="10,34 60,8 110,34 60,60" fill="#DDD6FE"/>
+              <polygon points="10,34 60,60 60,112 10,86" fill="#A78BFA"/>
+              <polygon points="110,34 60,60 60,112 110,86" fill="#7C3AED"/>
+              ${gridLines}
+              <polygon points="10,34 60,8 110,34 60,60" fill="none" stroke="#4C1D95" stroke-width="2.1"/>
+              <polygon points="10,34 60,60 60,112 10,86" fill="none" stroke="#4C1D95" stroke-width="2.1"/>
+              <polygon points="110,34 60,60 60,112 110,86" fill="none" stroke="#2E1065" stroke-width="2.1"/>
+            </svg>`;
+          }
+
+          /* طبق المئات: مسطّح مربع ثلاثي الأبعاد مقسّم بدقة إلى شبكة ١٠×١٠ (١٠٠ وحدة صغيرة) */
+          if (type === "hu") {
+            let gridLines = "";
+            for (let i = 1; i < 10; i++) {
+              const x = 2 + i * 10;
+              const y = 8 + i * 10;
+              const sw = i === 5 ? "1.75" : "1.25";
+              /* تقسيمات الأعمدة العشرة وحافة السُمك العلوية */
+              gridLines += `<line x1="${x}" y1="8" x2="${x}" y2="108" stroke="#082F49" stroke-width="${sw}" shape-rendering="crispEdges"/>`;
+              gridLines += `<line x1="${x}" y1="8" x2="${x + 6}" y2="2" stroke="#082F49" stroke-width="1.05" stroke-opacity="0.85"/>`;
+              /* تقسيمات الصفوف العشرة وحافة السُمك الجانبية */
+              gridLines += `<line x1="2" y1="${y}" x2="102" y2="${y}" stroke="#082F49" stroke-width="${sw}" shape-rendering="crispEdges"/>`;
+              gridLines += `<line x1="102" y1="${y}" x2="108" y2="${y - 6}" stroke="#082F49" stroke-width="1.05" stroke-opacity="0.85"/>`;
+            }
+            return `<svg width="45" height="45" viewBox="0 0 110 110" aria-label="طبق مئة">
+              <polygon points="2,8 8,2 108,2 102,8" fill="#BAE6FD" stroke="#0369A1" stroke-width="1.5"/>
+              <polygon points="102,8 108,2 108,102 102,108" fill="#1D4ED8" stroke="#082F49" stroke-width="1.5"/>
+              <rect x="2" y="8" width="100" height="100" fill="#38BDF8" stroke="#082F49" stroke-width="2" shape-rendering="crispEdges"/>
+              ${gridLines}
+            </svg>`;
+          }
+
+          /* عمود العشرات: عمود ثلاثي الأبعاد مقسّم بوضوح إلى ١٠ مربعات وحدة متساوية فوق بعضها */
+          if (type === "te") {
+            let unitsHTML = "";
+            for (let i = 0; i < 10; i++) {
+              const y = 8 + i * 10;
+              const fillCol = i % 2 === 0 ? "#4ADE80" : "#22C55E";
+              unitsHTML += `<rect x="2" y="${y}" width="12" height="10" fill="${fillCol}" stroke="#052E16" stroke-width="1.45" shape-rendering="crispEdges"/>`;
+              if (i > 0) {
+                unitsHTML += `<line x1="14" y1="${y}" x2="20" y2="${y - 6}" stroke="#052E16" stroke-width="1.25"/>`;
+              }
+            }
+            return `<svg width="14" height="56" viewBox="0 0 22 110" aria-label="عمود عشرة">
+              <polygon points="2,8 8,2 20,2 14,8" fill="#BBF7D0" stroke="#14532D" stroke-width="1.35"/>
+              <polygon points="14,8 20,2 20,102 14,108" fill="#15803D" stroke="#052E16" stroke-width="1.35"/>
+              ${unitsHTML}
+            </svg>`;
+          }
+
+          /* مكعب الآحاد الفردي: مكعب وحدة ثلاثي الأبعاد متناسق المنظور مع العشرات والمئات */
+          return `<svg width="20" height="20" viewBox="0 0 24 24" aria-label="مكعب آحاد">
+            <polygon points="3,9 9,3 21,3 15,9" fill="#FEF08A" stroke="#92400E" stroke-width="1.4"/>
+            <polygon points="15,9 21,3 21,15 15,21" fill="#D97706" stroke="#78350F" stroke-width="1.4"/>
+            <rect x="3" y="9" width="12" height="12" fill="#F59E0B" stroke="#78350F" stroke-width="1.5" shape-rendering="crispEdges"/>
+          </svg>`;
+        }
+
+        function computeRounded(val, step, forcedLow) {
+          const low = typeof forcedLow === "number" ? forcedLow : Math.floor(val / step) * step;
+          const high = low + step;
+          return (val - low) >= (step / 2) ? high : low;
+        }
+
+        function renderRoundingLineSVG(val, step, forcedLow) {
+          const low = typeof forcedLow === "number" ? forcedLow : Math.floor(val / step) * step;
+          const high = low + step;
+          const mid = low + step / 2;
+          const rounded = computeRounded(val, step, low);
+          const ratio = Math.max(0, Math.min(1, (val - low) / step));
+          const px = 40 + ratio * 240;
+          const targetX = rounded === high ? 280 : 40;
+
+          return `
+            <svg viewBox="0 0 320 110" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto;">
+              <line x1="40" y1="62" x2="280" y2="62" stroke="var(--text-muted)" stroke-width="4" stroke-linecap="round"/>
+              <line x1="40" y1="50" x2="40" y2="74" stroke="var(--primary-blue)" stroke-width="4"/>
+              <line x1="160" y1="54" x2="160" y2="70" stroke="var(--gold-color)" stroke-width="3"/>
+              <line x1="280" y1="50" x2="280" y2="74" stroke="var(--success-color)" stroke-width="4"/>
+              <path d="M ${px.toFixed(1)} 48 Q ${((px + targetX) / 2).toFixed(1)} 16 ${targetX} 48" fill="none" stroke="var(--coral-red)" stroke-width="2.6" stroke-dasharray="5 4"/>
+              <circle cx="${px.toFixed(1)}" cy="62" r="9" fill="var(--coral-red)" stroke="#FFFFFF" stroke-width="2.5"/>
+              <text x="${px.toFixed(1)}" y="34" text-anchor="middle" fill="var(--coral-red)" font-size="14" font-weight="900">${MC.fmtNum(val)}</text>
+              <text x="40" y="96" text-anchor="middle" fill="var(--primary-blue)" font-size="14" font-weight="900">${MC.fmtNum(low)}</text>
+              <text x="160" y="96" text-anchor="middle" fill="var(--gold-color)" font-size="12.5" font-weight="800">${MC.fmtNum(mid)}</text>
+              <text x="280" y="96" text-anchor="middle" fill="var(--success-color)" font-size="14" font-weight="900">${MC.fmtNum(high)}</text>
+            </svg>
+          `;
+        }
+
+        function syncRoundingWindow(forceRecenter) {
+          if (forceRecenter || roundVal < roundWindowLow || roundVal > roundWindowLow + roundMode) {
+            roundWindowLow = Math.floor(roundVal / roundMode) * roundMode;
+          }
+        }
+
+        function updateRoundingUI(syncSliderBounds) {
+          syncRoundingWindow(false);
+          const rounded = computeRounded(roundVal, roundMode, roundWindowLow);
+          const svgHost = document.getElementById("roundSvgHost");
+          const resEl = document.getElementById("roundResultText");
+          const sliderEl = document.getElementById("inRoundSlider");
+          const prevBtn = document.getElementById("btnRoundPrevQ");
+          const qBadge = document.getElementById("roundQBadge");
+
+          if (svgHost) svgHost.innerHTML = renderRoundingLineSVG(roundVal, roundMode, roundWindowLow);
+          if (resEl) resEl.innerHTML = `${MC.fmtNum(roundVal)} ≈ <span style="color:var(--success-color);">${MC.fmtNum(rounded)}</span>`;
+          if (sliderEl) {
+            if (syncSliderBounds || Number(sliderEl.min) !== roundWindowLow || Number(sliderEl.max) !== roundWindowLow + roundMode) {
+              sliderEl.min = String(roundWindowLow);
+              sliderEl.max = String(roundWindowLow + roundMode);
+              sliderEl.step = "1";
+            }
+            sliderEl.value = String(roundVal);
+          }
+          if (prevBtn) prevBtn.disabled = roundHistoryIdx <= 0;
+          if (qBadge) qBadge.textContent = `السؤال ${MC.fmtNum(roundHistoryIdx + 1)}`;
+        }
+
+        function generateNextRoundQuestionVal() {
+          if (roundPresetCursor < ROUND_PRESETS.length) {
+            return ROUND_PRESETS[roundPresetCursor++];
+          }
+          let candidate = 0;
+          do {
+            candidate = 12 + Math.floor(Math.random() * 9875);
+          } while (candidate % roundMode === 0);
+          return candidate;
+        }
+
+        function renderLabTab() {
+          const val = labDigits.th * 1000 + labDigits.hu * 100 + labDigits.te * 10 + labDigits.on;
+          const words = MC.numberToArabicWords(val);
+          const expandedHTML = `<span class="expanded-terms"><span>${MC.fmtNum(labDigits.on)}</span><span>+</span><span>${MC.fmtNum(labDigits.te * 10)}</span><span>+</span><span>${MC.fmtNum(labDigits.hu * 100)}</span><span>+</span><span>${MC.fmtNum(labDigits.th * 1000)}</span></span>`;
+          syncRoundingWindow(false);
+          const rounded = computeRounded(roundVal, roundMode, roundWindowLow);
+
+          mainEl.innerHTML = `
+            <div class="split-layout">
+              <div class="panel">
+                <h3 class="panel-title">🧱 مختبر مكعبات الأساس العشري (حتى ٩٩٩٩)</h3>
+                <div class="blocks-stage">
+                  <div class="block-lane">
+                    <div class="block-items">${Array.from({ length: labDigits.on }, () => renderBlockSVG("on")).join("")}</div>
+                    <span class="brand-pill" style="border-color:var(--col-on);">آحاد: ${MC.fmtNum(labDigits.on)}</span>
+                  </div>
+                  <div class="block-lane">
+                    <div class="block-items">${Array.from({ length: labDigits.te }, () => renderBlockSVG("te")).join("")}</div>
+                    <span class="brand-pill" style="border-color:var(--col-te);">عشرات: ${MC.fmtNum(labDigits.te)}</span>
+                  </div>
+                  <div class="block-lane">
+                    <div class="block-items">${Array.from({ length: labDigits.hu }, () => renderBlockSVG("hu")).join("")}</div>
+                    <span class="brand-pill" style="border-color:var(--col-hu);">مئات: ${MC.fmtNum(labDigits.hu)}</span>
+                  </div>
+                  <div class="block-lane">
+                    <div class="block-items">${Array.from({ length: labDigits.th }, () => renderBlockSVG("th")).join("")}</div>
+                    <span class="brand-pill" style="border-color:var(--col-th);">ألوف: ${MC.fmtNum(labDigits.th)}</span>
+                  </div>
+                </div>
+
+                <div class="pv-controls">
+                  ${[
+                    { k: "on", lbl: "آحاد", col: "var(--col-on)" },
+                    { k: "te", lbl: "عشرات", col: "var(--col-te)" },
+                    { k: "hu", lbl: "مئات", col: "var(--col-hu)" },
+                    { k: "th", lbl: "ألوف", col: "var(--col-th)" }
+                  ].map(c => `
+                    <div class="pv-col-box" style="border-color:${c.col};">
+                      <div style="font-size:0.82rem;font-weight:900;color:${c.col};">${c.lbl}</div>
+                      <button class="pv-mini-btn" style="background:${c.col};" data-pv-add="${c.k}">+</button>
+                      <div style="font-size:1.4rem;font-weight:900;">${MC.fmtNum(labDigits[c.k])}</div>
+                      <button class="pv-mini-btn" style="background:var(--bg-card);color:var(--text-main);border:1px solid var(--border-color);" data-pv-sub="${c.k}">−</button>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="number-hero" id="labNumberBox">
+                  <div class="number-big">
+                    ${hideLabNumber ? "؟؟؟؟" : `
+                      <span style="color:var(--col-th);">${labDigits.th ? MC.fmtNum(labDigits.th) : ""}</span><span style="color:var(--col-hu);">${(labDigits.th || labDigits.hu) ? MC.fmtNum(labDigits.hu) : ""}</span><span style="color:var(--col-te);">${(labDigits.th || labDigits.hu || labDigits.te) ? MC.fmtNum(labDigits.te) : ""}</span><span style="color:var(--col-on);">${MC.fmtNum(labDigits.on)}</span>
+                    `}
+                  </div>
+                  <div class="number-words">${hideLabNumber ? "اضغط «إخفاء العدد» لكشف القراءة" : words}</div>
+                  <div class="expanded-line">${hideLabNumber ? "الصورة التحليلية مخفية للاختبار الشفهي" : `الصورة التحليلية: ${expandedHTML}`}</div>
+                </div>
+
+                <table class="pv-table">
+                  <thead>
+                    <tr>
+                      <th style="background:var(--col-on);">آحاد</th>
+                      <th style="background:var(--col-te);">عشرات</th>
+                      <th style="background:var(--col-hu);">مئات</th>
+                      <th style="background:var(--col-th);">ألوف</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="color:var(--col-on);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.on)}</td>
+                      <td style="color:var(--col-te);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.te)}</td>
+                      <td style="color:var(--col-hu);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.hu)}</td>
+                      <td style="color:var(--col-th);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.th)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <button class="btn btn-primary" id="btnSpeakLab">🔊 اقرأ العدد بصوت واضح</button>
+                <div class="btn-row">
+                  <button class="btn btn-secondary" id="btnRandLab">🎲 عدد عشوائي</button>
+                  <button class="btn btn-secondary" id="btnToggleHideLab">${hideLabNumber ? "👁️ إظهار العدد" : "🙈 إخفاء للاختبار"}</button>
+                </div>
+                <div style="font-size:0.84rem;color:var(--text-muted);font-weight:700;text-align:center;">
+                  في ${MC.fmtNum(labDigits.th)} ألوف = ${MC.fmtNum(labDigits.th * 10)} مئة = ${MC.fmtNum(labDigits.th * 100)} عشرة
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h3 class="panel-title">📏 مختبر التقريب التفاعلي على مستقيم الأعداد</h3>
+                <div class="chip-group">
+                  <button class="chip ${roundMode === 10 ? "active" : ""}" id="btnRound10">لأقرب عشرة (${MC.fmtNum(10)})</button>
+                  <button class="chip ${roundMode === 100 ? "active" : ""}" id="btnRound100">لأقرب مئة (${MC.fmtNum(100)})</button>
+                </div>
+              </div>
+
+              <div id="roundSvgHost">${renderRoundingLineSVG(roundVal, roundMode, roundWindowLow)}</div>
+
+              <div id="roundResultText" style="text-align:center;font-size:1.25rem;font-weight:900;">
+                ${MC.fmtNum(roundVal)} ≈ <span style="color:var(--success-color);">${MC.fmtNum(rounded)}</span>
+              </div>
+
+              <div class="round-slider-row">
+                <button class="icon-btn" id="btnRoundMinus">− ${MC.fmtNum(1)}</button>
+                <input
+                  type="range"
+                  class="round-slider-input"
+                  id="inRoundSlider"
+                  min="${roundWindowLow}"
+                  max="${roundWindowLow + roundMode}"
+                  step="1"
+                  value="${roundVal}"
+                  aria-label="مزلاج تحريك العدد على مستقيم التقريب"
+                />
+                <button class="icon-btn" id="btnRoundPlus">+ ${MC.fmtNum(1)}</button>
+              </div>
+
+              <div class="round-nav-row">
+                <button class="icon-btn" id="btnRoundPrevQ" ${roundHistoryIdx <= 0 ? "disabled" : ""}>➡️ السؤال السابق</button>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="brand-pill" id="roundQBadge">السؤال ${MC.fmtNum(roundHistoryIdx + 1)}</span>
+                  <button class="icon-btn" id="btnRoundSpeak">🔊 اقرأ التقريب</button>
+                </div>
+                <button class="icon-btn" id="btnRoundNextQ">السؤال القادم ⬅️</button>
+              </div>
+            </div>
+          `;
+
+          document.querySelectorAll("[data-pv-add]").forEach(b => {
+            b.onclick = () => {
+              const k = b.dataset.pvAdd;
+              labDigits[k] = (labDigits[k] + 1) % 10;
+              MC.playTick(true);
+              renderLabTab();
+            };
+          });
+          document.querySelectorAll("[data-pv-sub]").forEach(b => {
+            b.onclick = () => {
+              const k = b.dataset.pvSub;
+              labDigits[k] = (labDigits[k] + 9) % 10;
+              MC.playTick(false);
+              renderLabTab();
+            };
+          });
+          document.getElementById("btnSpeakLab").onclick = () => {
+            MC.speakArabic(`العدد هو ${words}`, document.getElementById("labNumberBox"), true);
+          };
+          document.getElementById("btnRandLab").onclick = () => {
+            labDigits = {
+              th: 1 + Math.floor(Math.random() * 9),
+              hu: Math.floor(Math.random() * 10),
+              te: Math.floor(Math.random() * 10),
+              on: Math.floor(Math.random() * 10)
+            };
+            MC.playTick(true);
+            renderLabTab();
+          };
+          document.getElementById("btnToggleHideLab").onclick = () => { hideLabNumber = !hideLabNumber; renderLabTab(); };
+
+          document.getElementById("btnRound10").onclick = () => {
+            roundMode = 10;
+            syncRoundingWindow(true);
+            renderLabTab();
+          };
+          document.getElementById("btnRound100").onclick = () => {
+            roundMode = 100;
+            syncRoundingWindow(true);
+            renderLabTab();
+          };
+
+          const roundSlider = document.getElementById("inRoundSlider");
+          const handleSliderUpdate = e => {
+            const nextVal = Number(e.target.value);
+            if (nextVal !== roundVal) {
+              roundVal = nextVal;
+              roundHistory[roundHistoryIdx] = roundVal;
+              MC.playTick(false);
+              updateRoundingUI(false);
+            }
+          };
+          roundSlider.oninput = handleSliderUpdate;
+          roundSlider.onchange = handleSliderUpdate;
+
+          document.getElementById("btnRoundMinus").onclick = () => {
+            roundVal = Math.max(0, roundVal - 1);
+            roundHistory[roundHistoryIdx] = roundVal;
+            MC.playTick(false);
+            updateRoundingUI(true);
+          };
+          document.getElementById("btnRoundPlus").onclick = () => {
+            roundVal = Math.min(9999, roundVal + 1);
+            roundHistory[roundHistoryIdx] = roundVal;
+            MC.playTick(false);
+            updateRoundingUI(true);
+          };
+          document.getElementById("btnRoundPrevQ").onclick = () => {
+            if (roundHistoryIdx > 0) {
+              roundHistoryIdx -= 1;
+              roundVal = roundHistory[roundHistoryIdx];
+              syncRoundingWindow(true);
+              MC.playTick(false);
+              updateRoundingUI(true);
+            }
+          };
+          document.getElementById("btnRoundNextQ").onclick = () => {
+            if (roundHistoryIdx < roundHistory.length - 1) {
+              roundHistoryIdx += 1;
+              roundVal = roundHistory[roundHistoryIdx];
+            } else {
+              roundVal = generateNextRoundQuestionVal();
+              roundHistory.push(roundVal);
+              roundHistoryIdx = roundHistory.length - 1;
+            }
+            syncRoundingWindow(true);
+            MC.playTick(true);
+            updateRoundingUI(true);
+          };
+          document.getElementById("btnRoundSpeak").onclick = () => {
+            const curRounded = computeRounded(roundVal, roundMode, roundWindowLow);
+            MC.speakArabic(`تقريب العدد ${MC.numberToArabicWords(roundVal)} إلى أقرب ${roundMode === 10 ? "عشرة" : "مئة"} يساوي ${MC.numberToArabicWords(curRounded)}`, null, true);
+          };
+        }
+
+        /* =========================================================================
+           ٢. التبويب الثاني: دروس الفصل الثمانية بفقرات الكتاب الست
+           ========================================================================= */
+        function renderLessonsTab() {
+          const ls = LESSONS[activeLessonIdx];
+          const st = MC.getChapterStats(CHAPTER_ID);
+          const isDone = st.completedLessons.includes(ls.n);
+
+          mainEl.innerHTML = `
+            <div class="panel">
+              <div class="chip-group">
+                ${LESSONS.map((l, i) => `
+                  <button class="chip ${i === activeLessonIdx ? "active" : ""}" data-ls-idx="${i}">
+                    ${st.completedLessons.includes(l.n) ? "✅ " : ""}${MC.fmtNum(l.n)}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h2 class="panel-title">📖 الدرس ${MC.fmtNum(ls.n)}: ${ls.title}</h2>
+                <span class="brand-pill">صفحة الكتاب: ${MC.fmtNum(ls.page)}</span>
+              </div>
+
+              <div class="lesson-card-box">
+                <span class="stage-badge" style="color:var(--primary-blue);">١. أتعلم</span>
+                <div style="font-weight:700;line-height:1.65;">${MC.fmtNum(ls.learn)}</div>
+                <div style="background:var(--bg-card);padding:9px 12px;border-radius:10px;border-right:4px solid var(--accent-color);font-weight:800;">
+                  مثال: ${MC.fmtNum(ls.example)}
+                </div>
+                <button class="icon-btn" id="btnSpeakLesson" style="align-self:flex-start;">🔊 استمع للشرح</button>
+              </div>
+
+              <div class="lesson-card-box">
+                <span class="stage-badge" style="color:var(--success-color);">٢. أتأكد (تطبيق تفاعلي)</span>
+                <div style="font-weight:800;font-size:1rem;">${MC.fmtNum(ls.checkPrompt)}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input class="math-input" id="inLessonCheck" inputmode="numeric" placeholder="اكتب الإجابة بالأرقام..." style="flex:1;min-width:160px;" />
+                  <button class="btn btn-primary" id="btnVerifyLesson">✔️ تحقق</button>
+                </div>
+                <div class="feedback-box ${isDone ? "show ok" : ""}" id="lessonFeedback">
+                  <span>${isDone ? "أحسنت! تم إتمام هذا الدرس وإضافة نجمتين لرصيدك." : ""}</span>
+                </div>
+              </div>
+
+              <div class="split-layout">
+                <div class="lesson-card-box">
+                  <span class="stage-badge" style="color:var(--gold-color);">٣. أتحدث (نقاش صفي)</span>
+                  <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.talk)}</div>
+                </div>
+                <div class="lesson-card-box">
+                  <span class="stage-badge" style="color:var(--coral-red);">٤. أفكر (تحدٍ / اكتشف الخطأ)</span>
+                  <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.think)}</div>
+                </div>
+              </div>
+
+              <div class="lesson-card-box">
+                <span class="stage-badge" style="color:var(--purple-color);">٥. أتواصل (نشاط منزلي مع ولي الأمر)</span>
+                <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.family)}</div>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="btnPrevLs" ${activeLessonIdx === 0 ? "disabled" : ""}>الدرس السابق</button>
+                <button class="btn btn-success" id="btnNextLs">${activeLessonIdx < LESSONS.length - 1 ? "الدرس التالي ⬅️" : "انتقل للتمارين 🎯"}</button>
+              </div>
+            </div>
+          `;
+
+          document.querySelectorAll("[data-ls-idx]").forEach(b => {
+            b.onclick = () => { activeLessonIdx = Number(b.dataset.lsIdx); renderLessonsTab(); };
+          });
+          document.getElementById("btnSpeakLesson").onclick = () => MC.speakArabic(`${ls.title}. ${ls.learn}`, null, true);
+
+          document.getElementById("btnVerifyLesson").onclick = () => {
+            const userAns = MC.parseUserNum(document.getElementById("inLessonCheck").value);
+            const fb = document.getElementById("lessonFeedback");
+            if (userAns === ls.checkAnswer) {
+              MC.markLessonDone(CHAPTER_ID, ls.n);
+              MC.recordAttempt(CHAPTER_ID, ls.title, true, 5);
+              MC.playSuccess();
+              MC.speakArabic("إجابة صحيحة وممتازة!");
+              renderLessonsTab();
+            } else {
+              MC.recordAttempt(CHAPTER_ID, ls.title, false, 5);
+              MC.playError();
+              fb.className = "feedback-box show hint";
+              fb.innerHTML = `<span>تلميح: ${MC.fmtNum(ls.checkHint)}</span>`;
+            }
+          };
+
+          document.getElementById("btnPrevLs").onclick = () => { if (activeLessonIdx > 0) { activeLessonIdx--; renderLessonsTab(); } };
+          document.getElementById("btnNextLs").onclick = () => {
+            if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderLessonsTab(); }
+            else { currentTab = "drill"; MC.setActiveNav("drill"); nextDrillQuestion(); renderTab(); }
+          };
+        }
+
+        /* =========================================================================
+           ٣. التبويب الثالث: التدرّب والاختبار القبلي واختبار الفصل
+           ========================================================================= */
+        function generateCh1Question(mode, skillFilter) {
+          const skills = mode === "pre"
+            ? ["pv3", "cmp3"]
+            : (skillFilter === "all" ? ["thousands", "pv4", "read", "cmp4", "order", "round10", "round100"] : [skillFilter]);
+          const pick = skills[Math.floor(Math.random() * skills.length)];
+
+          if (pick === "pv3") {
+            const n = 100 + Math.floor(Math.random() * 890);
+            const hu = Math.floor(n / 100) * 100;
+            const opts = Array.from(new Set([hu, Math.floor(n / 100), Math.floor(n / 100) * 10, hu + 100])).slice(0, 4);
+            while (opts.length < 4) opts.push(100 + Math.floor(Math.random() * 8) * 100);
+            return {
+              skill: "اختبار قبلي — القيمة المكانية",
+              prompt: `ما القيمة المكانية للرقم ${MC.fmtNum(Math.floor(n / 100))} في العدد ${MC.fmtNum(n)}؟`,
+              correct: String(hu),
+              hint: "يقع هذا الرقم في مرتبة المئات؛ نضع أمامه صفرين.",
+              choices: opts.sort(() => Math.random() - 0.5).map(String)
+            };
+          }
+
+          if (pick === "cmp3") {
+            const a = 100 + Math.floor(Math.random() * 890);
+            const b = 100 + Math.floor(Math.random() * 890);
+            const ans = a > b ? ">" : (a < b ? "<" : "=");
+            return {
+              skill: "اختبار قبلي — المقارنة",
+              prompt: `اختر الرمز المناسب للمقارنة:  ${MC.fmtNum(a)}  ◯  ${MC.fmtNum(b)}`,
+              correct: ans,
+              hint: "ابدأ بالمقارنة من مرتبة المئات (اليسار) ثم العشرات ثم الآحاد.",
+              choices: [">", "<", "="]
+            };
+          }
+
+          if (pick === "thousands") {
+            const th = 2 + Math.floor(Math.random() * 8);
+            const askHundreds = Math.random() > 0.5;
+            const ans = askHundreds ? th * 10 : th * 100;
+            const opts = Array.from(new Set([ans, th, th * 10, th * 100, th * 1000])).slice(0, 4);
+            return {
+              skill: "الألف والعد بالألوف",
+              prompt: askHundreds ? `${MC.fmtNum(th)} آلاف = كم مئة؟` : `${MC.fmtNum(th)} آلاف = كم عشرة؟`,
+              correct: String(ans),
+              hint: askHundreds ? "كل ألف واحد يساوي ١٠ مئات." : "كل ألف واحد يساوي ١٠٠ عشرة.",
+              choices: opts.sort(() => Math.random() - 0.5).map(String)
+            };
+          }
+
+          if (pick === "pv4") {
+            const d = [1 + Math.floor(Math.random() * 9), Math.floor(Math.random() * 9) + 1, Math.floor(Math.random() * 9) + 1, Math.floor(Math.random() * 9) + 1];
+            const n = d[0] * 1000 + d[1] * 100 + d[2] * 10 + d[3];
+            const pos = Math.floor(Math.random() * 3);
+            const mult = [1000, 100, 10][pos];
+            const ans = d[pos] * mult;
+            const opts = Array.from(new Set([ans, d[pos], d[pos] * 10, d[pos] * 100, d[pos] * 1000])).slice(0, 4);
+            return {
+              skill: "القيمة المكانية حتى ٩٩٩٩",
+              prompt: `ما القيمة المكانية للرقم (${MC.fmtNum(d[pos])}) في العدد ${MC.fmtNum(n)}؟`,
+              correct: String(ans),
+              hint: `يقع الرقم في مرتبة ${["الألوف", "المئات", "العشرات"][pos]}.`,
+              choices: opts.sort(() => Math.random() - 0.5).map(String)
+            };
+          }
+
+          if (pick === "read") {
+            const n = 1020 + Math.floor(Math.random() * 8900);
+            const w = MC.numberToArabicWords(n);
+            const opts = Array.from(new Set([n, n + 10, n + 100, Math.max(1000, n - 100), n + 1000 > 9999 ? n - 1000 : n + 1000])).slice(0, 4);
+            return {
+              skill: "قراءة العدد وكتابته",
+              prompt: `اختر العدد الصحيح بالأرقام: «${w}»`,
+              correct: String(n),
+              hint: "ابدأ بكتابة رقم الألوف على اليسار ثم المئات ثم العشرات فالآحاد.",
+              choices: opts.sort(() => Math.random() - 0.5).map(String)
+            };
+          }
+
+          if (pick === "cmp4") {
+            const base = 1000 + Math.floor(Math.random() * 8) * 1000 + Math.floor(Math.random() * 9) * 100;
+            const a = base + Math.floor(Math.random() * 90);
+            const b = Math.random() < 0.2 ? a : base + Math.floor(Math.random() * 90);
+            const ans = a > b ? ">" : (a < b ? "<" : "=");
+            return {
+              skill: "مقارنة الأعداد",
+              prompt: `قارن بين العددين:  ${MC.fmtNum(a)}  ◯  ${MC.fmtNum(b)}`,
+              correct: ans,
+              hint: "قارن الألوف أولاً، ثم المئات، ثم العشرات، ثم الآحاد.",
+              choices: [">", "<", "="]
+            };
+          }
+
+          if (pick === "order") {
+            const base = 2000 + Math.floor(Math.random() * 6) * 1000;
+            const nums = Array.from(new Set([base + 145, base + 415, base + 154, base + 541])).sort(() => Math.random() - 0.5);
+            const askLargest = Math.random() > 0.5;
+            const ans = askLargest ? Math.max(...nums) : Math.min(...nums);
+            return {
+              skill: "ترتيب الأعداد",
+              prompt: askLargest ? "أي الأعداد الآتية هو الأكبر عند الترتيب التنازلي؟" : "أي الأعداد الآتية هو الأصغر عند الترتيب التصاعدي؟",
+              correct: String(ans),
+              hint: "قارن المراتب من اليسار إلى اليمين.",
+              choices: nums.map(String)
+            };
+          }
+
+          if (pick === "round10") {
+            const n = 112 + Math.floor(Math.random() * 870);
+            const ans = Math.round(n / 10) * 10;
+            const low = Math.floor(n / 10) * 10;
+            const opts = Array.from(new Set([ans, low, low + 10, low + 20, Math.max(10, low - 10)])).slice(0, 4);
+            return {
+              skill: "التقريب لأقرب عشرة",
+              prompt: `قرّب العدد ${MC.fmtNum(n)} إلى أقرب عشرة (≈):`,
+              correct: String(ans),
+              hint: `انظر لرقم الآحاد (${MC.fmtNum(n % 10)}): إن كان ٥ فأكثر نزيد العشرات ١.`,
+              choices: opts.sort(() => Math.random() - 0.5).map(String)
+            };
+          }
+
+          const n = 120 + Math.floor(Math.random() * 2700);
+          const ans = Math.round(n / 100) * 100;
+          const low = Math.floor(n / 100) * 100;
+          const opts = Array.from(new Set([ans, low, low + 100, low + 200, Math.max(100, low - 100)])).slice(0, 4);
+          return {
+            skill: "التقريب لأقرب مئة",
+            prompt: `قرّب العدد ${MC.fmtNum(n)} إلى أقرب مئة (≈):`,
+            correct: String(ans),
+            hint: `انظر لرقم العشرات (${MC.fmtNum(Math.floor((n % 100) / 10))}): إن كان ٥ فأكثر نزيد المئات ١.`,
+            choices: opts.sort(() => Math.random() - 0.5).map(String)
+          };
+        }
+
+        function nextDrillQuestion() {
+          drillState.wrongTries = 0;
+          drillState.answered = false;
+          drillState.startedAt = Date.now();
+          drillState.currentQ = generateCh1Question(drillType, drillSkillFilter);
+        }
+
+        function renderDrillTab() {
+          if (!drillState.currentQ) nextDrillQuestion();
+          const q = drillState.currentQ;
+          const pct = Math.round((drillState.qIdx / drillState.qTotal) * 100);
+
+          mainEl.innerHTML = `
+            <div class="panel">
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div class="star-badge">⭐ ${MC.fmtNum(drillState.stars)} / ${MC.fmtNum(drillState.qTotal)}</div>
+              </div>
+
+              <div class="chip-group">
+                <button class="chip ${drillType === "pre" ? "active" : ""}" data-dtype="pre">📋 الاختبار القبلي</button>
+                <button class="chip ${drillType === "practice" ? "active" : ""}" data-dtype="practice">🎯 تدريبات الدروس</button>
+                <button class="chip ${drillType === "test" ? "active" : ""}" data-dtype="test">📝 اختبار الفصل (${MC.fmtNum(10)} أسئلة)</button>
+              </div>
+
+              ${drillType === "practice" ? `
+                <div class="chip-group">
+                  ${[
+                    ["all", "كل المهارات"],
+                    ["thousands", "الألوف"],
+                    ["pv4", "القيمة المكانية"],
+                    ["read", "القراءة والكتابة"],
+                    ["cmp4", "المقارنة"],
+                    ["order", "الترتيب"],
+                    ["round10", "أقرب ١٠"],
+                    ["round100", "أقرب ١٠٠"]
+                  ].map(([k, lbl]) => `<button class="chip ${drillSkillFilter === k ? "active" : ""}" data-dskill="${k}">${lbl}</button>`).join("")}
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="panel">
+              <div class="mascot-bar">
+                ${MC.renderMascotSVG(drillState.answered ? "celebrate" : "thinking")}
+                <div class="mascot-text">
+                  <span class="brand-pill">${q.skill}</span>
+                  <div style="margin-top:6px;font-size:1.12rem;font-weight:900;">${q.prompt}</div>
+                </div>
+                <button class="icon-btn" id="btnSpeakDrillQ">🔊</button>
+              </div>
+
+              <div class="choice-grid" style="${q.choices.length === 3 ? "grid-template-columns:repeat(3,1fr);" : ""}" id="drillChoices">
+                ${q.choices.map(c => `
+                  <button class="choice-btn" data-cval="${c}">${MC.fmtNum(c)}</button>
+                `).join("")}
+              </div>
+
+              <div class="feedback-box" id="drillFb"></div>
+              <button class="btn btn-success hidden" id="btnNextDrill">السؤال التالي ⬅️</button>
+            </div>
+          `;
+
+          document.querySelectorAll("[data-dtype]").forEach(b => {
+            b.onclick = () => {
+              drillType = b.dataset.dtype;
+              drillState.qTotal = drillType === "test" ? 10 : 6;
+              drillState.qIdx = 0;
+              drillState.stars = 0;
+              nextDrillQuestion();
+              renderDrillTab();
+            };
+          });
+
+          document.querySelectorAll("[data-dskill]").forEach(b => {
+            b.onclick = () => { drillSkillFilter = b.dataset.dskill; nextDrillQuestion(); renderDrillTab(); };
+          });
+
+          document.getElementById("btnSpeakDrillQ").onclick = () => MC.speakArabic(q.prompt.replace(/[◯≈<>]/g, ""), null, true);
+
+          document.querySelectorAll("#drillChoices .choice-btn").forEach(btn => {
+            btn.onclick = () => {
+              if (drillState.answered) return;
+              const val = btn.dataset.cval;
+              const fb = document.getElementById("drillFb");
+              const sec = (Date.now() - drillState.startedAt) / 1000;
+
+              if (val === q.correct) {
+                btn.classList.add("correct");
+                drillState.answered = true;
+                drillState.stars += 1;
+                drillState.qIdx = Math.min(drillState.qTotal, drillState.qIdx + 1);
+                MC.recordAttempt(CHAPTER_ID, q.skill, true, sec);
+                MC.addStars(CHAPTER_ID, 1);
+                MC.playSuccess();
+                fb.className = "feedback-box show ok";
+                fb.innerHTML = `<span>أحسنت! الإجابة الصحيحة هي (${MC.fmtNum(q.correct)}).</span>`;
+                document.getElementById("btnNextDrill").classList.remove("hidden");
+              } else {
+                btn.classList.add("wrong");
+                drillState.wrongTries += 1;
+                MC.recordAttempt(CHAPTER_ID, q.skill, false, sec);
+                MC.playError();
+                if (drillState.wrongTries >= 2) {
+                  fb.className = "feedback-box show hint";
+                  fb.innerHTML = `<span>تلميح مساعد: ${MC.fmtNum(q.hint)}</span>`;
+                } else {
+                  fb.className = "feedback-box show err";
+                  fb.innerHTML = `<span>حاول مرة أخرى! راجع المراتب بعناية.</span>`;
+                }
+              }
+            };
+          });
+
+          document.getElementById("btnNextDrill").onclick = () => {
+            if (drillState.qIdx >= drillState.qTotal) {
+              MC.playFanfare();
+              MC.showToast(`🎉 أحسنت! أنهيت الجولة بنجاح وحصلت على ${MC.fmtNum(drillState.stars)} نجوم.`);
+              drillState.qIdx = 0;
+              drillState.stars = 0;
+            }
+            nextDrillQuestion();
+            renderDrillTab();
+          };
+        }
+
+        /* =========================================================================
+           ٤. التبويب الرابع: لعبتا الفصل (سوق الدينار العراقي + تمساح المقارنة)
+           ========================================================================= */
+        function nextDinarRound() {
+          const it = MARKET_ITEMS[Math.floor(Math.random() * MARKET_ITEMS.length)];
+          dinarGame.item = it.name;
+          dinarGame.target = it.price;
+          dinarGame.paid = 0;
+          dinarGame.solved = false;
+        }
+
+        function nextCrocRound() {
+          const th = (1 + Math.floor(Math.random() * 8)) * 1000;
+          const hu = Math.floor(Math.random() * 9) * 100;
+          crocGame.a = th + hu + Math.floor(Math.random() * 90);
+          crocGame.b = Math.random() < 0.2 ? crocGame.a : th + (Math.random() > 0.5 ? hu : Math.floor(Math.random() * 9) * 100) + Math.floor(Math.random() * 90);
+          crocGame.showHint = false;
+          crocGame.answered = false;
+        }
+
+        function renderGameTab() {
+          mainEl.innerHTML = `
+            <div class="panel">
+              <div class="chip-group">
+                <button class="chip ${gameMode === "dinar" ? "active" : ""}" id="btnGameDinar">💵 سوق الدينار العراقي</button>
+                <button class="chip ${gameMode === "croc" ? "active" : ""}" id="btnGameCroc">🐊 تمساح المقارنة (&lt; &gt; =)</button>
+              </div>
+            </div>
+            <div id="gameStageHost"></div>
+          `;
+
+          document.getElementById("btnGameDinar").onclick = () => { gameMode = "dinar"; renderGameTab(); };
+          document.getElementById("btnGameCroc").onclick = () => { gameMode = "croc"; renderGameTab(); };
+
+          const host = document.getElementById("gameStageHost");
+          if (gameMode === "dinar") renderDinarGame(host);
+          else renderCrocGame(host);
+        }
+
+        function renderDinarGame(host) {
+          const rem = dinarGame.target - dinarGame.paid;
+          host.innerHTML = `
+            <div class="panel">
+              <div class="mascot-bar">
+                ${MC.renderMascotSVG(dinarGame.solved ? "celebrate" : "happy")}
+                <div class="mascot-text">
+                  اشترِ <strong>${dinarGame.item}</strong> بسعر <strong style="color:var(--gold-color);">${MC.fmtNum(dinarGame.target)} دينار</strong> بالضغط على الأوراق النقدية العراقية!
+                </div>
+                <div class="star-badge">⭐ ${MC.fmtNum(dinarGame.score)}</div>
+              </div>
+
+              <div class="stats-grid">
+                <div class="stat-box"><div class="stat-val">${MC.fmtNum(dinarGame.target)}</div><div class="stat-lbl">السعر المطلوب</div></div>
+                <div class="stat-box"><div class="stat-val" style="color:${rem === 0 ? "var(--success-color)" : (rem < 0 ? "var(--coral-red)" : "var(--accent-color)")};">${MC.fmtNum(dinarGame.paid)}</div><div class="stat-lbl">المبلغ الذي جمعته</div></div>
+                <div class="stat-box"><div class="stat-val">${rem >= 0 ? MC.fmtNum(rem) : "زيادة!"}</div><div class="stat-lbl">${rem >= 0 ? "المتبقي" : "تجاوزت السعر"}</div></div>
+              </div>
+
+              <div class="banknotes-row">
+                <button class="banknote-btn bn-1000" data-add-money="1000" ${dinarGame.solved ? "disabled" : ""}>
+                  <span style="font-size:1.35rem;">${MC.fmtNum(1000)}</span>
+                  <span style="font-size:0.78rem;">ألف دينار</span>
+                </button>
+                <button class="banknote-btn bn-500" data-add-money="500" ${dinarGame.solved ? "disabled" : ""}>
+                  <span style="font-size:1.35rem;">${MC.fmtNum(500)}</span>
+                  <span style="font-size:0.78rem;">خمسمئة دينار</span>
+                </button>
+                <button class="banknote-btn bn-250" data-add-money="250" ${dinarGame.solved ? "disabled" : ""}>
+                  <span style="font-size:1.35rem;">${MC.fmtNum(250)}</span>
+                  <span style="font-size:0.78rem;">مئتان وخمسون</span>
+                </button>
+              </div>
+
+              <div class="feedback-box ${dinarGame.solved ? "show ok" : (rem < 0 ? "show err" : "")}">
+                <span>${dinarGame.solved ? `رائع! دفعت ${MC.fmtNum(dinarGame.target)} دينار بالضبط.` : (rem < 0 ? "تجاوزت المبلغ المطلوب؛ اضغط «تفريغ المحفظة» وحاول مجدداً." : "")}</span>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="btnResetWallet">🔄 تفريغ المحفظة</button>
+                <button class="btn btn-success" id="btnNextMarket">🛍️ غرض جديد ⬅️</button>
+              </div>
+            </div>
+          `;
+
+          document.querySelectorAll("[data-add-money]").forEach(b => {
+            b.onclick = () => {
+              if (dinarGame.solved) return;
+              dinarGame.paid += Number(b.dataset.addMoney);
+              MC.playTick(true);
+              if (dinarGame.paid === dinarGame.target) {
+                dinarGame.solved = true;
+                dinarGame.score += 1;
+                MC.addStars(CHAPTER_ID, 1);
+                MC.recordAttempt(CHAPTER_ID, "لعبة سوق الدينار", true, 6);
+                MC.playSuccess();
+                MC.speakArabic(`أحسنت! المبلغ ${MC.numberToArabicWords(dinarGame.target)} دينار صحيح تماماً.`);
+              } else if (dinarGame.paid > dinarGame.target) {
+                MC.playError();
+              }
+              renderDinarGame(host);
+            };
+          });
+          document.getElementById("btnResetWallet").onclick = () => { dinarGame.paid = 0; dinarGame.solved = false; renderDinarGame(host); };
+          document.getElementById("btnNextMarket").onclick = () => { nextDinarRound(); renderDinarGame(host); };
+        }
+
+        function renderCrocGame(host) {
+          const ans = crocGame.a > crocGame.b ? ">" : (crocGame.a < crocGame.b ? "<" : "=");
+          host.innerHTML = `
+            <div class="panel">
+              <div class="mascot-bar">
+                ${MC.renderMascotSVG(crocGame.answered ? "celebrate" : "happy")}
+                <div class="mascot-text">🐊 تمساح المقارنة يفتح فمه دائماً نحو العدد الأكبر! اختر الرمز الصحيح:</div>
+                <div class="star-badge">⭐ ${MC.fmtNum(crocGame.score)}</div>
+              </div>
+
+              <div class="compare-stage">
+                <div class="compare-num">${MC.fmtNum(crocGame.a)}</div>
+                <div class="compare-slot">${crocGame.answered ? ans : "؟"}</div>
+                <div class="compare-num">${MC.fmtNum(crocGame.b)}</div>
+              </div>
+
+              ${crocGame.showHint ? `
+                <table class="pv-table">
+                  <thead>
+                    <tr><th style="background:var(--col-on);">آحاد</th><th style="background:var(--col-te);">عشرات</th><th style="background:var(--col-hu);">مئات</th><th style="background:var(--col-th);">ألوف</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>${MC.fmtNum(crocGame.a % 10)}</td><td>${MC.fmtNum(Math.floor((crocGame.a % 100) / 10))}</td><td>${MC.fmtNum(Math.floor((crocGame.a % 1000) / 100))}</td><td>${MC.fmtNum(Math.floor(crocGame.a / 1000))}</td></tr>
+                    <tr><td>${MC.fmtNum(crocGame.b % 10)}</td><td>${MC.fmtNum(Math.floor((crocGame.b % 100) / 10))}</td><td>${MC.fmtNum(Math.floor((crocGame.b % 1000) / 100))}</td><td>${MC.fmtNum(Math.floor(crocGame.b / 1000))}</td></tr>
+                  </tbody>
+                </table>
+              ` : ""}
+
+              <div class="btn-row-3">
+                <button class="choice-btn" data-croc=">" ${crocGame.answered ? "disabled" : ""}>&gt; (أكبر)</button>
+                <button class="choice-btn" data-croc="=" ${crocGame.answered ? "disabled" : ""}>= (يساوي)</button>
+                <button class="choice-btn" data-croc="<" ${crocGame.answered ? "disabled" : ""}>&lt; (أصغر)</button>
+              </div>
+
+              <div class="feedback-box ${crocGame.answered ? "show ok" : ""}" id="crocFb">
+                <span>${crocGame.answered ? `ممتاز! ${MC.fmtNum(crocGame.a)} ${ans} ${MC.fmtNum(crocGame.b)}` : ""}</span>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="btnCrocHint">💡 إظهار جدول القيمة المكانية</button>
+                <button class="btn btn-success" id="btnNextCroc">الجولة التالية ⬅️</button>
+              </div>
+            </div>
+          `;
+
+          document.getElementById("btnCrocHint").onclick = () => { crocGame.showHint = !crocGame.showHint; renderCrocGame(host); };
+          document.getElementById("btnNextCroc").onclick = () => { nextCrocRound(); renderCrocGame(host); };
+
+          document.querySelectorAll("[data-croc]").forEach(b => {
+            b.onclick = () => {
+              if (crocGame.answered) return;
+              const pick = b.dataset.croc;
+              if (pick === ans) {
+                crocGame.answered = true;
+                crocGame.score += 1;
+                MC.addStars(CHAPTER_ID, 1);
+                MC.recordAttempt(CHAPTER_ID, "لعبة تمساح المقارنة", true, 4);
+                MC.playSuccess();
+                renderCrocGame(host);
+              } else {
+                b.classList.add("wrong");
+                crocGame.showHint = true;
+                MC.recordAttempt(CHAPTER_ID, "لعبة تمساح المقارنة", false, 4);
+                MC.playError();
+                renderCrocGame(host);
+              }
+            };
+          });
+        }
+
+        /* =========================================================================
+           ٥. التبويب الخامس: المسابقة الصفية الثنائية للشاشة التفاعلية
+           ========================================================================= */
+        function setupRaceRound() {
+          raceState.q = generateCh1Question("practice", "all");
+          raceState.locked = false;
+          raceState.timeLeft = MC.state.raceTimerSec;
+        }
+
+        function renderRaceTab() {
+          clearRaceTimer();
+          if (!raceState.active) {
+            mainEl.innerHTML = `
+              <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
+                <div style="font-size:2.4rem;">🏆</div>
+                <h2 style="margin:0;">المسابقة الصفية الثنائية — الفصل ١</h2>
+                <p style="color:var(--text-muted);font-weight:700;line-height:1.6;">
+                  يتنافس تلميذان جنباً إلى جنب أمام شاشة الصف في أسئلة الألوف والقيمة المكانية والمقارنة والتقريب.
+                </p>
+                <div class="chip-group" style="justify-content:center;">
+                  <button class="chip ${raceState.roundsTotal === 5 ? "active" : ""}" data-rr="5">${MC.fmtNum(5)} جولات</button>
+                  <button class="chip ${raceState.roundsTotal === 10 ? "active" : ""}" data-rr="10">${MC.fmtNum(10)} جولات</button>
+                </div>
+                <div class="chip-group" style="justify-content:center;">
+                  <button class="chip ${MC.state.raceTimerSec === 0 ? "active" : ""}" data-rt="0">بلا مؤقت</button>
+                  <button class="chip ${MC.state.raceTimerSec === 15 ? "active" : ""}" data-rt="15">${MC.fmtNum(15)} ثانية</button>
+                  <button class="chip ${MC.state.raceTimerSec === 30 ? "active" : ""}" data-rt="30">${MC.fmtNum(30)} ثانية</button>
+                </div>
+                <button class="btn btn-primary" id="btnStartRace">🚀 ابدأ المسابقة الآن</button>
+              </div>
+            `;
+            document.querySelectorAll("[data-rr]").forEach(b => { b.onclick = () => { raceState.roundsTotal = Number(b.dataset.rr); renderRaceTab(); }; });
+            document.querySelectorAll("[data-rt]").forEach(b => { b.onclick = () => { MC.state.raceTimerSec = Number(b.dataset.rt); MC.saveState(); renderRaceTab(); }; });
+            document.getElementById("btnStartRace").onclick = () => {
+              raceState.active = true; raceState.round = 1; raceState.scoreA = 0; raceState.scoreB = 0;
+              setupRaceRound(); renderRaceTab();
+            };
+            return;
+          }
+
+          if (raceState.round > raceState.roundsTotal) {
+            const win = raceState.scoreA > raceState.scoreB ? "فاز الفريق الأزرق! 🎉" : (raceState.scoreB > raceState.scoreA ? "فاز الفريق البرتقالي! 🎉" : "تعادل رائع بين الفريقين! 🤝");
+            mainEl.innerHTML = `
+              <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
+                <div style="font-size:3rem;">🏆</div>
+                <h2 style="margin:0;color:var(--accent-color);">${win}</h2>
+                <div class="stats-grid">
+                  <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreA)}</div><div class="stat-lbl">الفريق الأزرق</div></div>
+                  <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreB)}</div><div class="stat-lbl">الفريق البرتقالي</div></div>
+                </div>
+                <button class="btn btn-primary" id="btnRaceAgain">🔄 مسابقة جديدة</button>
+              </div>
+            `;
+            document.getElementById("btnRaceAgain").onclick = () => { raceState.active = false; renderRaceTab(); };
+            return;
+          }
+
+          const q = raceState.q;
+          const optsA = [...q.choices];
+          const optsB = [...q.choices].sort(() => Math.random() - 0.5);
+
+          mainEl.innerHTML = `
+            <div class="panel" style="text-align:center;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong>الجولة ${MC.fmtNum(raceState.round)} من ${MC.fmtNum(raceState.roundsTotal)}</strong>
+                ${MC.state.raceTimerSec > 0 ? `<strong id="raceTimerLbl" style="color:var(--gold-color);">⏱️ ${MC.fmtNum(raceState.timeLeft)} ث</strong>` : ""}
+                <button class="icon-btn" id="btnStopRace">إنهاء المسابقة</button>
+              </div>
+              <div style="font-size:1.25rem;font-weight:900;color:var(--accent-color);padding:6px 0;">${q.prompt}</div>
+            </div>
+
+            <div class="versus-grid">
+              <div class="team-card team-a">
+                <div class="team-header"><span style="color:#3FA9F5;">🔵 الفريق الأزرق</span><span>النقاط: ${MC.fmtNum(raceState.scoreA)}</span></div>
+                <div class="choice-grid">
+                  ${optsA.map(c => `<button class="choice-btn" data-team="A" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+                </div>
+              </div>
+              <div class="team-card team-b">
+                <div class="team-header"><span style="color:#F59E0B;">🟠 الفريق البرتقالي</span><span>النقاط: ${MC.fmtNum(raceState.scoreB)}</span></div>
+                <div class="choice-grid">
+                  ${optsB.map(c => `<button class="choice-btn" data-team="B" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById("btnStopRace").onclick = () => { clearRaceTimer(); raceState.active = false; renderRaceTab(); };
+
+          if (MC.state.raceTimerSec > 0) {
+            raceState.timerHandle = setInterval(() => {
+              if (raceState.locked) return;
+              raceState.timeLeft -= 1;
+              const lbl = document.getElementById("raceTimerLbl");
+              if (lbl) lbl.textContent = `⏱️ ${MC.fmtNum(Math.max(0, raceState.timeLeft))} ث`;
+              if (raceState.timeLeft <= 0) {
+                clearRaceTimer(); MC.playError(); raceState.round += 1;
+                if (raceState.round <= raceState.roundsTotal) setupRaceRound();
+                renderRaceTab();
+              }
+            }, 1000);
+          }
+
+          document.querySelectorAll("[data-team]").forEach(b => {
+            b.onclick = () => {
+              if (raceState.locked) return;
+              if (b.dataset.val === q.correct) {
+                raceState.locked = true;
+                clearRaceTimer();
+                b.classList.add("correct");
+                if (b.dataset.team === "A") raceState.scoreA += 1; else raceState.scoreB += 1;
+                MC.playSuccess();
+                setTimeout(() => {
+                  raceState.round += 1;
+                  if (raceState.round <= raceState.roundsTotal) setupRaceRound();
+                  renderRaceTab();
+                }, 850);
+              } else {
+                b.classList.add("wrong");
+                MC.playError();
+              }
+            };
+          });
+        }
+
+        /* =========================================================================
+           ٦. التبويب السادس: لوحة المعلم ومولّد ورقة العمل A4 للفصل الأول
+           ========================================================================= */
+        function renderCh1TeacherTab() {
+          MC.renderTeacherPanel(mainEl, {
+            chapterId: CHAPTER_ID,
+            worksheetSectionHTML: `
+              <h3 class="panel-title">٥. مولّد ورقة عمل الفصل الأول (أبيض وأسود نقي A4)</h3>
+              <div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;">
+                يولّد ورقة عمل متكاملة من ٦ أسئلة متنوعة (الألوف، القيمة المكانية، الصورة التحليلية، الكتابة بالأرقام، المقارنة، والتقريب).
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-success" id="btnPrintCh1Student">🖨️ طباعة نسخة التلميذ</button>
+                <button class="btn btn-secondary" id="btnPrintCh1Key">🗝️ طباعة نموذج الحلول</button>
+              </div>
+            `,
+            onWorksheetMount: () => {
+              function printCh1(withKey) {
+                const th = 3 + Math.floor(Math.random() * 6);
+                const n1 = 1000 + Math.floor(Math.random() * 8500);
+                const n2 = 1000 + Math.floor(Math.random() * 8500);
+                const c1 = 2000 + Math.floor(Math.random() * 7000);
+                const c2 = 2000 + Math.floor(Math.random() * 7000);
+                const r1 = 115 + Math.floor(Math.random() * 860);
+                const r2 = 1230 + Math.floor(Math.random() * 7500);
+
+                const qs = [
+                  { q: `أكمل: ${MC.fmtNum(th)} آلاف = ........ مئة = ........ عشرة`, a: `${MC.fmtNum(th * 10)} مئة = ${MC.fmtNum(th * 100)} عشرة` },
+                  { q: `اكتب العدد ${MC.fmtNum(n1)} بالصورة التحليلية:`, a: `${MC.fmtNum(n1 % 10)} + ${MC.fmtNum(Math.floor((n1 % 100) / 10) * 10)} + ${MC.fmtNum(Math.floor((n1 % 1000) / 100) * 100)} + ${MC.fmtNum(Math.floor(n1 / 1000) * 1000)}` },
+                  { q: `اكتب العدد بالأرقام: «${MC.numberToArabicWords(n2)}»`, a: MC.fmtNum(n2) },
+                  { q: `ضع الرمز المناسب (> أو < أو =):   ${MC.fmtNum(c1)}   ◯   ${MC.fmtNum(c2)}`, a: c1 > c2 ? ">" : (c1 < c2 ? "<" : "=") },
+                  { q: `قرّب العدد ${MC.fmtNum(r1)} إلى أقرب عشرة:`, a: MC.fmtNum(Math.round(r1 / 10) * 10) },
+                  { q: `قرّب العدد ${MC.fmtNum(r2)} إلى أقرب مئة:`, a: MC.fmtNum(Math.round(r2 / 100) * 100) }
+                ];
+
+                const gridHTML = qs.map((item, i) => `
+                  <div class="print-item">
+                    <div style="font-weight:bold;margin-bottom:8px;">(${MC.fmtNum(i + 1)}) ${item.q}</div>
+                    <div class="print-answer">${withKey ? item.a : "............................................."}</div>
+                  </div>
+                `).join("");
+
+                MC.printWorksheet(
+                  withKey ? "نموذج الإجابة — الفصل ١: الأعداد حتى ٩٩٩٩" : "ورقة عمل الفصل ١: الأعداد حتى ٩٩٩٩",
+                  gridHTML
+                );
+              }
+              document.getElementById("btnPrintCh1Student").onclick = () => printCh1(false);
+              document.getElementById("btnPrintCh1Key").onclick = () => printCh1(true);
+            }
+          });
+        }
+
+        renderTab();
+        console.log("تم تحميل مختبر الفصل الأول (الأعداد حتى ٩٩٩٩) بنجاح.");
+      } catch (err) {
+        showFatalDiagnostic((err && err.stack) ? err.stack : String(err));
       }
     })();
-
-    function clearRaceTimer() {
-      if (raceState.timerHandle) {
-        clearInterval(raceState.timerHandle);
-        raceState.timerHandle = null;
-      }
-    }
-
-    function renderTab() {
-      if (currentTab === "lab") renderLabTab();
-      else if (currentTab === "lessons") renderLessonsTab();
-      else if (currentTab === "drill") renderDrillTab();
-      else if (currentTab === "game") renderGameTab();
-      else if (currentTab === "race") renderRaceTab();
-      else if (currentTab === "teacher") renderCh1TeacherTab();
-      MC.updateScrollHelper();
-    }
-
-    /* =========================================================================
-       ١. التبويب الأول: المختبر الحر (مكعبات الأساس العشري + مستقيم التقريب)
-       ========================================================================= */
-    function renderBlockSVG(type) {
-      if (type === "th") {
-        return `<svg width="34" height="34" viewBox="0 0 36 36"><polygon points="6,11 18,4 30,11 18,18" fill="#C4B5FD" stroke="#5B21B6" stroke-width="1.5"/><polygon points="6,11 18,18 18,32 6,25" fill="#A78BFA" stroke="#5B21B6" stroke-width="1.5"/><polygon points="30,11 18,18 18,32 30,25" fill="#7C3AED" stroke="#5B21B6" stroke-width="1.5"/></svg>`;
-      }
-      if (type === "hu") {
-        return `<svg width="26" height="26" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="3" fill="#3FA9F5" stroke="#1D4ED8" stroke-width="1.5"/><line x1="10" y1="2" x2="10" y2="26" stroke="#BAE6FD" stroke-width="1"/><line x1="18" y1="2" x2="18" y2="26" stroke="#BAE6FD" stroke-width="1"/><line x1="2" y1="10" x2="26" y2="10" stroke="#BAE6FD" stroke-width="1"/><line x1="2" y1="18" x2="26" y2="18" stroke="#BAE6FD" stroke-width="1"/></svg>`;
-      }
-      if (type === "te") {
-        return `<svg width="12" height="30" viewBox="0 0 12 32"><rect x="2" y="2" width="8" height="28" rx="2" fill="#22C55E" stroke="#15803D" stroke-width="1.3"/><line x1="2" y1="10" x2="10" y2="10" stroke="#DCFCE7" stroke-width="1"/><line x1="2" y1="18" x2="10" y2="18" stroke="#DCFCE7" stroke-width="1"/><line x1="2" y1="24" x2="10" y2="24" stroke="#DCFCE7" stroke-width="1"/></svg>`;
-      }
-      return `<svg width="15" height="15" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="#F59E0B" stroke="#B45309" stroke-width="1.4"/></svg>`;
-    }
-
-    function renderRoundingLineSVG(val, step) {
-      const low = Math.floor(val / step) * step;
-      const high = low + step;
-      const mid = low + step / 2;
-      const rounded = (val - low) >= (step / 2) ? high : low;
-      const ratio = (val - low) / step;
-      const px = 40 + ratio * 240;
-      const targetX = rounded === high ? 280 : 40;
-
-      return `
-        <svg viewBox="0 0 320 110" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto;">
-          <line x1="40" y1="62" x2="280" y2="62" stroke="var(--text-muted)" stroke-width="4" stroke-linecap="round"/>
-          <line x1="40" y1="50" x2="40" y2="74" stroke="var(--primary-blue)" stroke-width="4"/>
-          <line x1="160" y1="54" x2="160" y2="70" stroke="var(--gold-color)" stroke-width="3"/>
-          <line x1="280" y1="50" x2="280" y2="74" stroke="var(--success-color)" stroke-width="4"/>
-          <path d="M ${px.toFixed(1)} 48 Q ${((px + targetX) / 2).toFixed(1)} 16 ${targetX} 48" fill="none" stroke="var(--coral-red)" stroke-width="2.6" stroke-dasharray="5 4"/>
-          <circle cx="${px.toFixed(1)}" cy="62" r="9" fill="var(--coral-red)" stroke="#FFFFFF" stroke-width="2.5"/>
-          <text x="${px.toFixed(1)}" y="34" text-anchor="middle" fill="var(--coral-red)" font-size="14" font-weight="900">${MC.fmtNum(val)}</text>
-          <text x="40" y="96" text-anchor="middle" fill="var(--primary-blue)" font-size="14" font-weight="900">${MC.fmtNum(low)}</text>
-          <text x="160" y="96" text-anchor="middle" fill="var(--gold-color)" font-size="12.5" font-weight="800">${MC.fmtNum(mid)}</text>
-          <text x="280" y="96" text-anchor="middle" fill="var(--success-color)" font-size="14" font-weight="900">${MC.fmtNum(high)}</text>
-        </svg>
-      `;
-    }
-
-    function renderLabTab() {
-      const val = labDigits.th * 1000 + labDigits.hu * 100 + labDigits.te * 10 + labDigits.on;
-      const words = MC.numberToArabicWords(val);
-      const expanded = `${MC.fmtNum(labDigits.on)} + ${MC.fmtNum(labDigits.te * 10)} + ${MC.fmtNum(labDigits.hu * 100)} + ${MC.fmtNum(labDigits.th * 1000)}`;
-      const low = Math.floor(roundVal / roundMode) * roundMode;
-      const rounded = (roundVal - low) >= (roundMode / 2) ? low + roundMode : low;
-
-      mainEl.innerHTML = `
-        <div class="split-layout">
-          <div class="panel">
-            <h3 class="panel-title">🧱 مختبر مكعبات الأساس العشري (حتى ٩٩٩٩)</h3>
-            <div class="blocks-stage">
-              <div class="block-lane">
-                <div class="block-items">${Array.from({ length: labDigits.th }, () => renderBlockSVG("th")).join("")}</div>
-                <span class="brand-pill" style="border-color:var(--col-th);">ألوف: ${MC.fmtNum(labDigits.th)}</span>
-              </div>
-              <div class="block-lane">
-                <div class="block-items">${Array.from({ length: labDigits.hu }, () => renderBlockSVG("hu")).join("")}</div>
-                <span class="brand-pill" style="border-color:var(--col-hu);">مئات: ${MC.fmtNum(labDigits.hu)}</span>
-              </div>
-              <div class="block-lane">
-                <div class="block-items">${Array.from({ length: labDigits.te }, () => renderBlockSVG("te")).join("")}</div>
-                <span class="brand-pill" style="border-color:var(--col-te);">عشرات: ${MC.fmtNum(labDigits.te)}</span>
-              </div>
-              <div class="block-lane">
-                <div class="block-items">${Array.from({ length: labDigits.on }, () => renderBlockSVG("on")).join("")}</div>
-                <span class="brand-pill" style="border-color:var(--col-on);">آحاد: ${MC.fmtNum(labDigits.on)}</span>
-              </div>
-            </div>
-
-            <div class="pv-controls">
-              ${[
-                { k: "th", lbl: "ألوف", col: "var(--col-th)" },
-                { k: "hu", lbl: "مئات", col: "var(--col-hu)" },
-                { k: "te", lbl: "عشرات", col: "var(--col-te)" },
-                { k: "on", lbl: "آحاد", col: "var(--col-on)" }
-              ].map(c => `
-                <div class="pv-col-box" style="border-color:${c.col};">
-                  <div style="font-size:0.82rem;font-weight:900;color:${c.col};">${c.lbl}</div>
-                  <button class="pv-mini-btn" style="background:${c.col};" data-pv-add="${c.k}">+</button>
-                  <div style="font-size:1.4rem;font-weight:900;">${MC.fmtNum(labDigits[c.k])}</div>
-                  <button class="pv-mini-btn" style="background:var(--bg-card);color:var(--text-main);border:1px solid var(--border-color);" data-pv-sub="${c.k}">−</button>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="number-hero" id="labNumberBox">
-              <div class="number-big">
-                ${hideLabNumber ? "؟؟؟؟" : `
-                  <span style="color:var(--col-th);">${labDigits.th ? MC.fmtNum(labDigits.th) : ""}</span><span style="color:var(--col-hu);">${(labDigits.th || labDigits.hu) ? MC.fmtNum(labDigits.hu) : ""}</span><span style="color:var(--col-te);">${(labDigits.th || labDigits.hu || labDigits.te) ? MC.fmtNum(labDigits.te) : ""}</span><span style="color:var(--col-on);">${MC.fmtNum(labDigits.on)}</span>
-                `}
-              </div>
-              <div class="number-words">${hideLabNumber ? "اضغط «إخفاء العدد» لكشف القراءة" : words}</div>
-              <div class="expanded-line">${hideLabNumber ? "الصورة التحليلية مخفية للاختبار الشفهي" : `الصورة التحليلية: ${expanded}`}</div>
-            </div>
-
-            <table class="pv-table">
-              <thead>
-                <tr>
-                  <th style="background:var(--col-th);">ألوف</th>
-                  <th style="background:var(--col-hu);">مئات</th>
-                  <th style="background:var(--col-te);">عشرات</th>
-                  <th style="background:var(--col-on);">آحاد</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="color:var(--col-th);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.th)}</td>
-                  <td style="color:var(--col-hu);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.hu)}</td>
-                  <td style="color:var(--col-te);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.te)}</td>
-                  <td style="color:var(--col-on);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.on)}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <button class="btn btn-primary" id="btnSpeakLab">🔊 اقرأ العدد بصوت واضح</button>
-            <div class="btn-row">
-              <button class="btn btn-secondary" id="btnRandLab">🎲 عدد عشوائي</button>
-              <button class="btn btn-secondary" id="btnToggleHideLab">${hideLabNumber ? "👁️ إظهار العدد" : "🙈 إخفاء للاختبار"}</button>
-            </div>
-            <div style="font-size:0.84rem;color:var(--text-muted);font-weight:700;text-align:center;">
-              في ${MC.fmtNum(labDigits.th)} ألوف = ${MC.fmtNum(labDigits.th * 10)} مئة = ${MC.fmtNum(labDigits.th * 100)} عشرة
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h3 class="panel-title">📏 مختبر التقريب التفاعلي على مستقيم الأعداد</h3>
-            <div class="chip-group">
-              <button class="chip ${roundMode === 10 ? "active" : ""}" id="btnRound10">لأقرب عشرة (${MC.fmtNum(10)})</button>
-              <button class="chip ${roundMode === 100 ? "active" : ""}" id="btnRound100">لأقرب مئة (${MC.fmtNum(100)})</button>
-            </div>
-          </div>
-          ${renderRoundingLineSVG(roundVal, roundMode)}
-          <div style="text-align:center;font-size:1.25rem;font-weight:900;">
-            ${MC.fmtNum(roundVal)} ≈ <span style="color:var(--success-color);">${MC.fmtNum(rounded)}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <button class="icon-btn" id="btnRoundMinus">− ${MC.fmtNum(roundMode === 10 ? 1 : 10)}</button>
-            <input type="range" id="inRoundSlider" min="10" max="995" value="${roundVal}" style="flex:1;min-width:160px;accent-color:var(--accent-color);" />
-            <button class="icon-btn" id="btnRoundPlus">+ ${MC.fmtNum(roundMode === 10 ? 1 : 10)}</button>
-            <button class="icon-btn" id="btnRoundSpeak">🔊 اقرأ التقريب</button>
-          </div>
-        </div>
-      `;
-
-      document.querySelectorAll("[data-pv-add]").forEach(b => {
-        b.onclick = () => {
-          const k = b.dataset.pvAdd;
-          labDigits[k] = (labDigits[k] + 1) % 10;
-          MC.playTick(true);
-          renderLabTab();
-        };
-      });
-      document.querySelectorAll("[data-pv-sub]").forEach(b => {
-        b.onclick = () => {
-          const k = b.dataset.pvSub;
-          labDigits[k] = (labDigits[k] + 9) % 10;
-          MC.playTick(false);
-          renderLabTab();
-        };
-      });
-      document.getElementById("btnSpeakLab").onclick = () => {
-        MC.speakArabic(`العدد هو ${words}`, document.getElementById("labNumberBox"), true);
-      };
-      document.getElementById("btnRandLab").onclick = () => {
-        labDigits = {
-          th: 1 + Math.floor(Math.random() * 9),
-          hu: Math.floor(Math.random() * 10),
-          te: Math.floor(Math.random() * 10),
-          on: Math.floor(Math.random() * 10)
-        };
-        MC.playTick(true);
-        renderLabTab();
-      };
-      document.getElementById("btnToggleHideLab").onclick = () => { hideLabNumber = !hideLabNumber; renderLabTab(); };
-
-      document.getElementById("btnRound10").onclick = () => { roundMode = 10; renderLabTab(); };
-      document.getElementById("btnRound100").onclick = () => { roundMode = 100; renderLabTab(); };
-      document.getElementById("inRoundSlider").oninput = e => { roundVal = Number(e.target.value); renderLabTab(); };
-      document.getElementById("btnRoundMinus").onclick = () => { roundVal = Math.max(10, roundVal - (roundMode === 10 ? 1 : 10)); MC.playTick(false); renderLabTab(); };
-      document.getElementById("btnRoundPlus").onclick = () => { roundVal = Math.min(995, roundVal + (roundMode === 10 ? 1 : 10)); MC.playTick(false); renderLabTab(); };
-      document.getElementById("btnRoundSpeak").onclick = () => {
-        MC.speakArabic(`تقريب العدد ${MC.numberToArabicWords(roundVal)} إلى أقرب ${roundMode === 10 ? "عشرة" : "مئة"} يساوي ${MC.numberToArabicWords(rounded)}`, null, true);
-      };
-    }
-
-    /* =========================================================================
-       ٢. التبويب الثاني: دروس الفصل الثمانية بفقرات الكتاب الست
-       ========================================================================= */
-    function renderLessonsTab() {
-      const ls = LESSONS[activeLessonIdx];
-      const st = MC.getChapterStats(CHAPTER_ID);
-      const isDone = st.completedLessons.includes(ls.n);
-
-      mainEl.innerHTML = `
-        <div class="panel">
-          <div class="chip-group">
-            ${LESSONS.map((l, i) => `
-              <button class="chip ${i === activeLessonIdx ? "active" : ""}" data-ls-idx="${i}">
-                ${st.completedLessons.includes(l.n) ? "✅ " : ""}${MC.fmtNum(l.n)}
-              </button>
-            `).join("")}
-          </div>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h2 class="panel-title">📖 الدرس ${MC.fmtNum(ls.n)}: ${ls.title}</h2>
-            <span class="brand-pill">صفحة الكتاب: ${MC.fmtNum(ls.page)}</span>
-          </div>
-
-          <div class="lesson-card-box">
-            <span class="stage-badge" style="color:var(--primary-blue);">١. أتعلم</span>
-            <div style="font-weight:700;line-height:1.65;">${MC.fmtNum(ls.learn)}</div>
-            <div style="background:var(--bg-card);padding:9px 12px;border-radius:10px;border-right:4px solid var(--accent-color);font-weight:800;">
-              مثال: ${MC.fmtNum(ls.example)}
-            </div>
-            <button class="icon-btn" id="btnSpeakLesson" style="align-self:flex-start;">🔊 استمع للشرح</button>
-          </div>
-
-          <div class="lesson-card-box">
-            <span class="stage-badge" style="color:var(--success-color);">٢. أتأكد (تطبيق تفاعلي)</span>
-            <div style="font-weight:800;font-size:1rem;">${MC.fmtNum(ls.checkPrompt)}</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input class="math-input" id="inLessonCheck" inputmode="numeric" placeholder="اكتب الإجابة بالأرقام..." style="flex:1;min-width:160px;" />
-              <button class="btn btn-primary" id="btnVerifyLesson">✔️ تحقق</button>
-            </div>
-            <div class="feedback-box ${isDone ? "show ok" : ""}" id="lessonFeedback">
-              <span>${isDone ? "أحسنت! تم إتمام هذا الدرس وإضافة نجمتين لرصيدك." : ""}</span>
-            </div>
-          </div>
-
-          <div class="split-layout">
-            <div class="lesson-card-box">
-              <span class="stage-badge" style="color:var(--gold-color);">٣. أتحدث (نقاش صفي)</span>
-              <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.talk)}</div>
-            </div>
-            <div class="lesson-card-box">
-              <span class="stage-badge" style="color:var(--coral-red);">٤. أفكر (تحدٍ / اكتشف الخطأ)</span>
-              <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.think)}</div>
-            </div>
-          </div>
-
-          <div class="lesson-card-box">
-            <span class="stage-badge" style="color:var(--purple-color);">٥. أتواصل (نشاط منزلي مع ولي الأمر)</span>
-            <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.family)}</div>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="btnPrevLs" ${activeLessonIdx === 0 ? "disabled" : ""}>الدرس السابق</button>
-            <button class="btn btn-success" id="btnNextLs">${activeLessonIdx < LESSONS.length - 1 ? "الدرس التالي ⬅️" : "انتقل للتمارين 🎯"}</button>
-          </div>
-        </div>
-      `;
-
-      document.querySelectorAll("[data-ls-idx]").forEach(b => {
-        b.onclick = () => { activeLessonIdx = Number(b.dataset.lsIdx); renderLessonsTab(); };
-      });
-      document.getElementById("btnSpeakLesson").onclick = () => MC.speakArabic(`${ls.title}. ${ls.learn}`, null, true);
-
-      document.getElementById("btnVerifyLesson").onclick = () => {
-        const userAns = MC.parseUserNum(document.getElementById("inLessonCheck").value);
-        const fb = document.getElementById("lessonFeedback");
-        if (userAns === ls.checkAnswer) {
-          MC.markLessonDone(CHAPTER_ID, ls.n);
-          MC.recordAttempt(CHAPTER_ID, ls.title, true, 5);
-          MC.playSuccess();
-          MC.speakArabic("إجابة صحيحة وممتازة!");
-          renderLessonsTab();
-        } else {
-          MC.recordAttempt(CHAPTER_ID, ls.title, false, 5);
-          MC.playError();
-          fb.className = "feedback-box show hint";
-          fb.innerHTML = `<span>تلميح: ${MC.fmtNum(ls.checkHint)}</span>`;
-        }
-      };
-
-      document.getElementById("btnPrevLs").onclick = () => { if (activeLessonIdx > 0) { activeLessonIdx--; renderLessonsTab(); } };
-      document.getElementById("btnNextLs").onclick = () => {
-        if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderLessonsTab(); }
-        else { currentTab = "drill"; MC.setActiveNav("drill"); nextDrillQuestion(); renderTab(); }
-      };
-    }
-
-    /* =========================================================================
-       ٣. التبويب الثالث: التدرّب والاختبار القبلي واختبار الفصل
-       ========================================================================= */
-    function generateCh1Question(mode, skillFilter) {
-      const skills = mode === "pre"
-        ? ["pv3", "cmp3"]
-        : (skillFilter === "all" ? ["thousands", "pv4", "read", "cmp4", "order", "round10", "round100"] : [skillFilter]);
-      const pick = skills[Math.floor(Math.random() * skills.length)];
-
-      if (pick === "pv3") {
-        const n = 100 + Math.floor(Math.random() * 890);
-        const hu = Math.floor(n / 100) * 100;
-        const opts = Array.from(new Set([hu, Math.floor(n / 100), Math.floor(n / 100) * 10, hu + 100])).slice(0, 4);
-        while (opts.length < 4) opts.push(100 + Math.floor(Math.random() * 8) * 100);
-        return {
-          skill: "اختبار قبلي — القيمة المكانية",
-          prompt: `ما القيمة المكانية للرقم ${MC.fmtNum(Math.floor(n / 100))} في العدد ${MC.fmtNum(n)}؟`,
-          correct: String(hu),
-          hint: "يقع هذا الرقم في مرتبة المئات؛ نضع أمامه صفرين.",
-          choices: opts.sort(() => Math.random() - 0.5).map(String)
-        };
-      }
-
-      if (pick === "cmp3") {
-        const a = 100 + Math.floor(Math.random() * 890);
-        const b = 100 + Math.floor(Math.random() * 890);
-        const ans = a > b ? ">" : (a < b ? "<" : "=");
-        return {
-          skill: "اختبار قبلي — المقارنة",
-          prompt: `اختر الرمز المناسب للمقارنة:  ${MC.fmtNum(a)}  ◯  ${MC.fmtNum(b)}`,
-          correct: ans,
-          hint: "ابدأ بالمقارنة من مرتبة المئات (اليسار) ثم العشرات ثم الآحاد.",
-          choices: [">", "<", "="]
-        };
-      }
-
-      if (pick === "thousands") {
-        const th = 2 + Math.floor(Math.random() * 8);
-        const askHundreds = Math.random() > 0.5;
-        const ans = askHundreds ? th * 10 : th * 100;
-        const opts = Array.from(new Set([ans, th, th * 10, th * 100, th * 1000])).slice(0, 4);
-        return {
-          skill: "الألف والعد بالألوف",
-          prompt: askHundreds ? `${MC.fmtNum(th)} آلاف = كم مئة؟` : `${MC.fmtNum(th)} آلاف = كم عشرة؟`,
-          correct: String(ans),
-          hint: askHundreds ? "كل ألف واحد يساوي ١٠ مئات." : "كل ألف واحد يساوي ١٠٠ عشرة.",
-          choices: opts.sort(() => Math.random() - 0.5).map(String)
-        };
-      }
-
-      if (pick === "pv4") {
-        const d = [1 + Math.floor(Math.random() * 9), Math.floor(Math.random() * 9) + 1, Math.floor(Math.random() * 9) + 1, Math.floor(Math.random() * 9) + 1];
-        const n = d[0] * 1000 + d[1] * 100 + d[2] * 10 + d[3];
-        const pos = Math.floor(Math.random() * 3);
-        const mult = [1000, 100, 10][pos];
-        const ans = d[pos] * mult;
-        const opts = Array.from(new Set([ans, d[pos], d[pos] * 10, d[pos] * 100, d[pos] * 1000])).slice(0, 4);
-        return {
-          skill: "القيمة المكانية حتى ٩٩٩٩",
-          prompt: `ما القيمة المكانية للرقم (${MC.fmtNum(d[pos])}) في العدد ${MC.fmtNum(n)}؟`,
-          correct: String(ans),
-          hint: `يقع الرقم في مرتبة ${["الألوف", "المئات", "العشرات"][pos]}.`,
-          choices: opts.sort(() => Math.random() - 0.5).map(String)
-        };
-      }
-
-      if (pick === "read") {
-        const n = 1020 + Math.floor(Math.random() * 8900);
-        const w = MC.numberToArabicWords(n);
-        const opts = Array.from(new Set([n, n + 10, n + 100, Math.max(1000, n - 100), n + 1000 > 9999 ? n - 1000 : n + 1000])).slice(0, 4);
-        return {
-          skill: "قراءة العدد وكتابته",
-          prompt: `اختر العدد الصحيح بالأرقام: «${w}»`,
-          correct: String(n),
-          hint: "ابدأ بكتابة رقم الألوف على اليسار ثم المئات ثم العشرات فالآحاد.",
-          choices: opts.sort(() => Math.random() - 0.5).map(String)
-        };
-      }
-
-      if (pick === "cmp4") {
-        const base = 1000 + Math.floor(Math.random() * 8) * 1000 + Math.floor(Math.random() * 9) * 100;
-        const a = base + Math.floor(Math.random() * 90);
-        const b = Math.random() < 0.2 ? a : base + Math.floor(Math.random() * 90);
-        const ans = a > b ? ">" : (a < b ? "<" : "=");
-        return {
-          skill: "مقارنة الأعداد",
-          prompt: `قارن بين العددين:  ${MC.fmtNum(a)}  ◯  ${MC.fmtNum(b)}`,
-          correct: ans,
-          hint: "قارن الألوف أولاً، ثم المئات، ثم العشرات، ثم الآحاد.",
-          choices: [">", "<", "="]
-        };
-      }
-
-      if (pick === "order") {
-        const base = 2000 + Math.floor(Math.random() * 6) * 1000;
-        const nums = Array.from(new Set([base + 145, base + 415, base + 154, base + 541])).sort(() => Math.random() - 0.5);
-        const askLargest = Math.random() > 0.5;
-        const ans = askLargest ? Math.max(...nums) : Math.min(...nums);
-        return {
-          skill: "ترتيب الأعداد",
-          prompt: askLargest ? "أي الأعداد الآتية هو الأكبر عند الترتيب التنازلي؟" : "أي الأعداد الآتية هو الأصغر عند الترتيب التصاعدي؟",
-          correct: String(ans),
-          hint: "قارن المراتب من اليسار إلى اليمين.",
-          choices: nums.map(String)
-        };
-      }
-
-      if (pick === "round10") {
-        const n = 112 + Math.floor(Math.random() * 870);
-        const ans = Math.round(n / 10) * 10;
-        const low = Math.floor(n / 10) * 10;
-        const opts = Array.from(new Set([ans, low, low + 10, low + 20, Math.max(10, low - 10)])).slice(0, 4);
-        return {
-          skill: "التقريب لأقرب عشرة",
-          prompt: `قرّب العدد ${MC.fmtNum(n)} إلى أقرب عشرة (≈):`,
-          correct: String(ans),
-          hint: `انظر لرقم الآحاد (${MC.fmtNum(n % 10)}): إن كان ٥ فأكثر نزيد العشرات ١.`,
-          choices: opts.sort(() => Math.random() - 0.5).map(String)
-        };
-      }
-
-      const n = 120 + Math.floor(Math.random() * 2700);
-      const ans = Math.round(n / 100) * 100;
-      const low = Math.floor(n / 100) * 100;
-      const opts = Array.from(new Set([ans, low, low + 100, low + 200, Math.max(100, low - 100)])).slice(0, 4);
-      return {
-        skill: "التقريب لأقرب مئة",
-        prompt: `قرّب العدد ${MC.fmtNum(n)} إلى أقرب مئة (≈):`,
-        correct: String(ans),
-        hint: `انظر لرقم العشرات (${MC.fmtNum(Math.floor((n % 100) / 10))}): إن كان ٥ فأكثر نزيد المئات ١.`,
-        choices: opts.sort(() => Math.random() - 0.5).map(String)
-      };
-    }
-
-    function nextDrillQuestion() {
-      drillState.wrongTries = 0;
-      drillState.answered = false;
-      drillState.startedAt = Date.now();
-      drillState.currentQ = generateCh1Question(drillType, drillSkillFilter);
-    }
-
-    function renderDrillTab() {
-      if (!drillState.currentQ) nextDrillQuestion();
-      const q = drillState.currentQ;
-      const pct = Math.round((drillState.qIdx / drillState.qTotal) * 100);
-
-      mainEl.innerHTML = `
-        <div class="panel">
-          <div class="progress-wrap">
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div class="star-badge">⭐ ${MC.fmtNum(drillState.stars)} / ${MC.fmtNum(drillState.qTotal)}</div>
-          </div>
-
-          <div class="chip-group">
-            <button class="chip ${drillType === "pre" ? "active" : ""}" data-dtype="pre">📋 الاختبار القبلي</button>
-            <button class="chip ${drillType === "practice" ? "active" : ""}" data-dtype="practice">🎯 تدريبات الدروس</button>
-            <button class="chip ${drillType === "test" ? "active" : ""}" data-dtype="test">📝 اختبار الفصل (${MC.fmtNum(10)} أسئلة)</button>
-          </div>
-
-          ${drillType === "practice" ? `
-            <div class="chip-group">
-              ${[
-                ["all", "كل المهارات"],
-                ["thousands", "الألوف"],
-                ["pv4", "القيمة المكانية"],
-                ["read", "القراءة والكتابة"],
-                ["cmp4", "المقارنة"],
-                ["order", "الترتيب"],
-                ["round10", "أقرب ١٠"],
-                ["round100", "أقرب ١٠٠"]
-              ].map(([k, lbl]) => `<button class="chip ${drillSkillFilter === k ? "active" : ""}" data-dskill="${k}">${lbl}</button>`).join("")}
-            </div>
-          ` : ""}
-        </div>
-
-        <div class="panel">
-          <div class="mascot-bar">
-            ${MC.renderMascotSVG(drillState.answered ? "celebrate" : "thinking")}
-            <div class="mascot-text">
-              <span class="brand-pill">${q.skill}</span>
-              <div style="margin-top:6px;font-size:1.12rem;font-weight:900;">${q.prompt}</div>
-            </div>
-            <button class="icon-btn" id="btnSpeakDrillQ">🔊</button>
-          </div>
-
-          <div class="choice-grid" style="${q.choices.length === 3 ? "grid-template-columns:repeat(3,1fr);" : ""}" id="drillChoices">
-            ${q.choices.map((c, idx) => `
-              <button class="choice-btn" data-cval="${c}">${MC.fmtNum(c)}</button>
-            `).join("")}
-          </div>
-
-          <div class="feedback-box" id="drillFb"></div>
-          <button class="btn btn-success hidden" id="btnNextDrill">السؤال التالي ⬅️</button>
-        </div>
-      `;
-
-      document.querySelectorAll("[data-dtype]").forEach(b => {
-        b.onclick = () => {
-          drillType = b.dataset.dtype;
-          drillState.qTotal = drillType === "test" ? 10 : 6;
-          drillState.qIdx = 0;
-          drillState.stars = 0;
-          nextDrillQuestion();
-          renderDrillTab();
-        };
-      });
-
-      document.querySelectorAll("[data-dskill]").forEach(b => {
-        b.onclick = () => { drillSkillFilter = b.dataset.dskill; nextDrillQuestion(); renderDrillTab(); };
-      });
-
-      document.getElementById("btnSpeakDrillQ").onclick = () => MC.speakArabic(q.prompt.replace(/[◯≈<>]/g, ""), null, true);
-
-      document.querySelectorAll("#drillChoices .choice-btn").forEach(btn => {
-        btn.onclick = () => {
-          if (drillState.answered) return;
-          const val = btn.dataset.cval;
-          const fb = document.getElementById("drillFb");
-          const sec = (Date.now() - drillState.startedAt) / 1000;
-
-          if (val === q.correct) {
-            btn.classList.add("correct");
-            drillState.answered = true;
-            drillState.stars += 1;
-            drillState.qIdx = Math.min(drillState.qTotal, drillState.qIdx + 1);
-            MC.recordAttempt(CHAPTER_ID, q.skill, true, sec);
-            MC.addStars(CHAPTER_ID, 1);
-            MC.playSuccess();
-            fb.className = "feedback-box show ok";
-            fb.innerHTML = `<span>أحسنت! الإجابة الصحيحة هي (${MC.fmtNum(q.correct)}).</span>`;
-            document.getElementById("btnNextDrill").classList.remove("hidden");
-          } else {
-            btn.classList.add("wrong");
-            drillState.wrongTries += 1;
-            MC.recordAttempt(CHAPTER_ID, q.skill, false, sec);
-            MC.playError();
-            if (drillState.wrongTries >= 2) {
-              fb.className = "feedback-box show hint";
-              fb.innerHTML = `<span>تلميح مساعد: ${MC.fmtNum(q.hint)}</span>`;
-            } else {
-              fb.className = "feedback-box show err";
-              fb.innerHTML = `<span>حاول مرة أخرى! راجع المراتب بعناية.</span>`;
-            }
-          }
-        };
-      });
-
-      document.getElementById("btnNextDrill").onclick = () => {
-        if (drillState.qIdx >= drillState.qTotal) {
-          MC.playFanfare();
-          MC.showToast(`🎉 أحسنت! أنهيت الجولة بنجاح وحصلت على ${MC.fmtNum(drillState.stars)} نجوم.`);
-          drillState.qIdx = 0;
-          drillState.stars = 0;
-        }
-        nextDrillQuestion();
-        renderDrillTab();
-      };
-    }
-
-    /* =========================================================================
-       ٤. التبويب الرابع: لعبتا الفصل (سوق الدينار العراقي + تمساح المقارنة)
-       ========================================================================= */
-    const MARKET_ITEMS = [
-      { name: "حقيبة مدرسية 🎒", price: 5750 },
-      { name: "كرة قدم ⚽", price: 5250 },
-      { name: "قميص رياضي 👕", price: 4500 },
-      { name: "حذاء رياضي 👟", price: 5500 },
-      { name: "كتاب قصص 📚", price: 3250 },
-      { name: "علبة ألوان 🎨", price: 2250 },
-      { name: "ساعة يد جميلة ⌚", price: 8750 },
-      { name: "لعبة قطار 🚂", price: 6500 }
-    ];
-
-    function nextDinarRound() {
-      const it = MARKET_ITEMS[Math.floor(Math.random() * MARKET_ITEMS.length)];
-      dinarGame.item = it.name;
-      dinarGame.target = it.price;
-      dinarGame.paid = 0;
-      dinarGame.solved = false;
-    }
-
-    function nextCrocRound() {
-      const th = (1 + Math.floor(Math.random() * 8)) * 1000;
-      const hu = Math.floor(Math.random() * 9) * 100;
-      crocGame.a = th + hu + Math.floor(Math.random() * 90);
-      crocGame.b = Math.random() < 0.2 ? crocGame.a : th + (Math.random() > 0.5 ? hu : Math.floor(Math.random() * 9) * 100) + Math.floor(Math.random() * 90);
-      crocGame.showHint = false;
-      crocGame.answered = false;
-    }
-
-    function renderGameTab() {
-      mainEl.innerHTML = `
-        <div class="panel">
-          <div class="chip-group">
-            <button class="chip ${gameMode === "dinar" ? "active" : ""}" id="btnGameDinar">💵 سوق الدينار العراقي</button>
-            <button class="chip ${gameMode === "croc" ? "active" : ""}" id="btnGameCroc">🐊 تمساح المقارنة (&lt; &gt; =)</button>
-          </div>
-        </div>
-        <div id="gameStageHost"></div>
-      `;
-
-      document.getElementById("btnGameDinar").onclick = () => { gameMode = "dinar"; renderGameTab(); };
-      document.getElementById("btnGameCroc").onclick = () => { gameMode = "croc"; renderGameTab(); };
-
-      const host = document.getElementById("gameStageHost");
-      if (gameMode === "dinar") renderDinarGame(host);
-      else renderCrocGame(host);
-    }
-
-    function renderDinarGame(host) {
-      const rem = dinarGame.target - dinarGame.paid;
-      host.innerHTML = `
-        <div class="panel">
-          <div class="mascot-bar">
-            ${MC.renderMascotSVG(dinarGame.solved ? "celebrate" : "happy")}
-            <div class="mascot-text">
-              اشترِ <strong>${dinarGame.item}</strong> بسعر <strong style="color:var(--gold-color);">${MC.fmtNum(dinarGame.target)} دينار</strong> بالضغط على الأوراق النقدية العراقية!
-            </div>
-            <div class="star-badge">⭐ ${MC.fmtNum(dinarGame.score)}</div>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-box"><div class="stat-val">${MC.fmtNum(dinarGame.target)}</div><div class="stat-lbl">السعر المطلوب</div></div>
-            <div class="stat-box"><div class="stat-val" style="color:${rem === 0 ? "var(--success-color)" : (rem < 0 ? "var(--coral-red)" : "var(--accent-color)")};">${MC.fmtNum(dinarGame.paid)}</div><div class="stat-lbl">المبلغ الذي جمعته</div></div>
-            <div class="stat-box"><div class="stat-val">${rem >= 0 ? MC.fmtNum(rem) : "زيادة!"}</div><div class="stat-lbl">${rem >= 0 ? "المتبقي" : "تجاوزت السعر"}</div></div>
-          </div>
-
-          <div class="banknotes-row">
-            <button class="banknote-btn bn-1000" data-add-money="1000" ${dinarGame.solved ? "disabled" : ""}>
-              <span style="font-size:1.35rem;">${MC.fmtNum(1000)}</span>
-              <span style="font-size:0.78rem;">ألف دينار</span>
-            </button>
-            <button class="banknote-btn bn-500" data-add-money="500" ${dinarGame.solved ? "disabled" : ""}>
-              <span style="font-size:1.35rem;">${MC.fmtNum(500)}</span>
-              <span style="font-size:0.78rem;">خمسمئة دينار</span>
-            </button>
-            <button class="banknote-btn bn-250" data-add-money="250" ${dinarGame.solved ? "disabled" : ""}>
-              <span style="font-size:1.35rem;">${MC.fmtNum(250)}</span>
-              <span style="font-size:0.78rem;">مئتان وخمسون</span>
-            </button>
-          </div>
-
-          <div class="feedback-box ${dinarGame.solved ? "show ok" : (rem < 0 ? "show err" : "")}">
-            <span>${dinarGame.solved ? `رائع! دفعت ${MC.fmtNum(dinarGame.target)} دينار بالضبط.` : (rem < 0 ? "تجاوزت المبلغ المطلوب؛ اضغط «تفريغ المحفظة» وحاول مجدداً." : "")}</span>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="btnResetWallet">🔄 تفريغ المحفظة</button>
-            <button class="btn btn-success" id="btnNextMarket">🛍️ غرض جديد ⬅️</button>
-          </div>
-        </div>
-      `;
-
-      document.querySelectorAll("[data-add-money]").forEach(b => {
-        b.onclick = () => {
-          if (dinarGame.solved) return;
-          dinarGame.paid += Number(b.dataset.addMoney);
-          MC.playTick(true);
-          if (dinarGame.paid === dinarGame.target) {
-            dinarGame.solved = true;
-            dinarGame.score += 1;
-            MC.addStars(CHAPTER_ID, 1);
-            MC.recordAttempt(CHAPTER_ID, "لعبة سوق الدينار", true, 6);
-            MC.playSuccess();
-            MC.speakArabic(`أحسنت! المبلغ ${MC.numberToArabicWords(dinarGame.target)} دينار صحيح تماماً.`);
-          } else if (dinarGame.paid > dinarGame.target) {
-            MC.playError();
-          }
-          renderDinarGame(host);
-        };
-      });
-      document.getElementById("btnResetWallet").onclick = () => { dinarGame.paid = 0; dinarGame.solved = false; renderDinarGame(host); };
-      document.getElementById("btnNextMarket").onclick = () => { nextDinarRound(); renderDinarGame(host); };
-    }
-
-    function renderCrocGame(host) {
-      const ans = crocGame.a > crocGame.b ? ">" : (crocGame.a < crocGame.b ? "<" : "=");
-      host.innerHTML = `
-        <div class="panel">
-          <div class="mascot-bar">
-            ${MC.renderMascotSVG(crocGame.answered ? "celebrate" : "happy")}
-            <div class="mascot-text">🐊 تمساح المقارنة يفتح فمه دائماً نحو العدد الأكبر! اختر الرمز الصحيح:</div>
-            <div class="star-badge">⭐ ${MC.fmtNum(crocGame.score)}</div>
-          </div>
-
-          <div class="compare-stage">
-            <div class="compare-num">${MC.fmtNum(crocGame.a)}</div>
-            <div class="compare-slot">${crocGame.answered ? ans : "؟"}</div>
-            <div class="compare-num">${MC.fmtNum(crocGame.b)}</div>
-          </div>
-
-          ${crocGame.showHint ? `
-            <table class="pv-table">
-              <thead>
-                <tr><th style="background:var(--col-th);">ألوف</th><th style="background:var(--col-hu);">مئات</th><th style="background:var(--col-te);">عشرات</th><th style="background:var(--col-on);">آحاد</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>${MC.fmtNum(Math.floor(crocGame.a / 1000))}</td><td>${MC.fmtNum(Math.floor((crocGame.a % 1000) / 100))}</td><td>${MC.fmtNum(Math.floor((crocGame.a % 100) / 10))}</td><td>${MC.fmtNum(crocGame.a % 10)}</td></tr>
-                <tr><td>${MC.fmtNum(Math.floor(crocGame.b / 1000))}</td><td>${MC.fmtNum(Math.floor((crocGame.b % 1000) / 100))}</td><td>${MC.fmtNum(Math.floor((crocGame.b % 100) / 10))}</td><td>${MC.fmtNum(crocGame.b % 10)}</td></tr>
-              </tbody>
-            </table>
-          ` : ""}
-
-          <div class="btn-row-3">
-            <button class="choice-btn" data-croc=">" ${crocGame.answered ? "disabled" : ""}>&gt; (أكبر)</button>
-            <button class="choice-btn" data-croc="=" ${crocGame.answered ? "disabled" : ""}>= (يساوي)</button>
-            <button class="choice-btn" data-croc="<" ${crocGame.answered ? "disabled" : ""}>&lt; (أصغر)</button>
-          </div>
-
-          <div class="feedback-box ${crocGame.answered ? "show ok" : ""}" id="crocFb">
-            <span>${crocGame.answered ? `ممتاز! ${MC.fmtNum(crocGame.a)} ${ans} ${MC.fmtNum(crocGame.b)}` : ""}</span>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="btnCrocHint">💡 إظهار جدول القيمة المكانية</button>
-            <button class="btn btn-success" id="btnNextCroc">الجولة التالية ⬅️</button>
-          </div>
-        </div>
-      `;
-
-      document.getElementById("btnCrocHint").onclick = () => { crocGame.showHint = !crocGame.showHint; renderCrocGame(host); };
-      document.getElementById("btnNextCroc").onclick = () => { nextCrocRound(); renderCrocGame(host); };
-
-      document.querySelectorAll("[data-croc]").forEach(b => {
-        b.onclick = () => {
-          if (crocGame.answered) return;
-          const pick = b.dataset.croc;
-          if (pick === ans) {
-            crocGame.answered = true;
-            crocGame.score += 1;
-            MC.addStars(CHAPTER_ID, 1);
-            MC.recordAttempt(CHAPTER_ID, "لعبة تمساح المقارنة", true, 4);
-            MC.playSuccess();
-            renderCrocGame(host);
-          } else {
-            b.classList.add("wrong");
-            crocGame.showHint = true;
-            MC.recordAttempt(CHAPTER_ID, "لعبة تمساح المقارنة", false, 4);
-            MC.playError();
-            renderCrocGame(host);
-          }
-        };
-      });
-    }
-
-    /* =========================================================================
-       ٥. التبويب الخامس: المسابقة الصفية الثنائية للشاشة التفاعلية
-       ========================================================================= */
-    function setupRaceRound() {
-      raceState.q = generateCh1Question("practice", "all");
-      raceState.locked = false;
-      raceState.timeLeft = MC.state.raceTimerSec;
-    }
-
-    function renderRaceTab() {
-      clearRaceTimer();
-      if (!raceState.active) {
-        mainEl.innerHTML = `
-          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
-            <div style="font-size:2.4rem;">🏆</div>
-            <h2 style="margin:0;">المسابقة الصفية الثنائية — الفصل ١</h2>
-            <p style="color:var(--text-muted);font-weight:700;line-height:1.6;">
-              يتنافس تلميذان جنباً إلى جنب أمام شاشة الصف في أسئلة الألوف والقيمة المكانية والمقارنة والتقريب.
-            </p>
-            <div class="chip-group" style="justify-content:center;">
-              <button class="chip ${raceState.roundsTotal === 5 ? "active" : ""}" data-rr="5">${MC.fmtNum(5)} جولات</button>
-              <button class="chip ${raceState.roundsTotal === 10 ? "active" : ""}" data-rr="10">${MC.fmtNum(10)} جولات</button>
-            </div>
-            <div class="chip-group" style="justify-content:center;">
-              <button class="chip ${MC.state.raceTimerSec === 0 ? "active" : ""}" data-rt="0">بلا مؤقت</button>
-              <button class="chip ${MC.state.raceTimerSec === 15 ? "active" : ""}" data-rt="15">${MC.fmtNum(15)} ثانية</button>
-              <button class="chip ${MC.state.raceTimerSec === 30 ? "active" : ""}" data-rt="30">${MC.fmtNum(30)} ثانية</button>
-            </div>
-            <button class="btn btn-primary" id="btnStartRace">🚀 ابدأ المسابقة الآن</button>
-          </div>
-        `;
-        document.querySelectorAll("[data-rr]").forEach(b => { b.onclick = () => { raceState.roundsTotal = Number(b.dataset.rr); renderRaceTab(); }; });
-        document.querySelectorAll("[data-rt]").forEach(b => { b.onclick = () => { MC.state.raceTimerSec = Number(b.dataset.rt); MC.saveState(); renderRaceTab(); }; });
-        document.getElementById("btnStartRace").onclick = () => {
-          raceState.active = true; raceState.round = 1; raceState.scoreA = 0; raceState.scoreB = 0;
-          setupRaceRound(); renderRaceTab();
-        };
-        return;
-      }
-
-      if (raceState.round > raceState.roundsTotal) {
-        const win = raceState.scoreA > raceState.scoreB ? "فاز الفريق الأزرق! 🎉" : (raceState.scoreB > raceState.scoreA ? "فاز الفريق البرتقالي! 🎉" : "تعادل رائع بين الفريقين! 🤝");
-        mainEl.innerHTML = `
-          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
-            <div style="font-size:3rem;">🏆</div>
-            <h2 style="margin:0;color:var(--accent-color);">${win}</h2>
-            <div class="stats-grid">
-              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreA)}</div><div class="stat-lbl">الفريق الأزرق</div></div>
-              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreB)}</div><div class="stat-lbl">الفريق البرتقالي</div></div>
-            </div>
-            <button class="btn btn-primary" id="btnRaceAgain">🔄 مسابقة جديدة</button>
-          </div>
-        `;
-        document.getElementById("btnRaceAgain").onclick = () => { raceState.active = false; renderRaceTab(); };
-        return;
-      }
-
-      const q = raceState.q;
-      const optsA = [...q.choices];
-      const optsB = [...q.choices].sort(() => Math.random() - 0.5);
-
-      mainEl.innerHTML = `
-        <div class="panel" style="text-align:center;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <strong>الجولة ${MC.fmtNum(raceState.round)} من ${MC.fmtNum(raceState.roundsTotal)}</strong>
-            ${MC.state.raceTimerSec > 0 ? `<strong id="raceTimerLbl" style="color:var(--gold-color);">⏱️ ${MC.fmtNum(raceState.timeLeft)} ث</strong>` : ""}
-            <button class="icon-btn" id="btnStopRace">إنهاء المسابقة</button>
-          </div>
-          <div style="font-size:1.25rem;font-weight:900;color:var(--accent-color);padding:6px 0;">${q.prompt}</div>
-        </div>
-
-        <div class="versus-grid">
-          <div class="team-card team-a">
-            <div class="team-header"><span style="color:#3FA9F5;">🔵 الفريق الأزرق</span><span>النقاط: ${MC.fmtNum(raceState.scoreA)}</span></div>
-            <div class="choice-grid">
-              ${optsA.map(c => `<button class="choice-btn" data-team="A" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
-            </div>
-          </div>
-          <div class="team-card team-b">
-            <div class="team-header"><span style="color:#F59E0B;">🟠 الفريق البرتقالي</span><span>النقاط: ${MC.fmtNum(raceState.scoreB)}</span></div>
-            <div class="choice-grid">
-              ${optsB.map(c => `<button class="choice-btn" data-team="B" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
-            </div>
-          </div>
-        </div>
-      `;
-
-      document.getElementById("btnStopRace").onclick = () => { clearRaceTimer(); raceState.active = false; renderRaceTab(); };
-
-      if (MC.state.raceTimerSec > 0) {
-        raceState.timerHandle = setInterval(() => {
-          if (raceState.locked) return;
-          raceState.timeLeft -= 1;
-          const lbl = document.getElementById("raceTimerLbl");
-          if (lbl) lbl.textContent = `⏱️ ${MC.fmtNum(Math.max(0, raceState.timeLeft))} ث`;
-          if (raceState.timeLeft <= 0) {
-            clearRaceTimer(); MC.playError(); raceState.round += 1;
-            if (raceState.round <= raceState.roundsTotal) setupRaceRound();
-            renderRaceTab();
-          }
-        }, 1000);
-      }
-
-      document.querySelectorAll("[data-team]").forEach(b => {
-        b.onclick = () => {
-          if (raceState.locked) return;
-          if (b.dataset.val === q.correct) {
-            raceState.locked = true;
-            clearRaceTimer();
-            b.classList.add("correct");
-            if (b.dataset.team === "A") raceState.scoreA += 1; else raceState.scoreB += 1;
-            MC.playSuccess();
-            setTimeout(() => {
-              raceState.round += 1;
-              if (raceState.round <= raceState.roundsTotal) setupRaceRound();
-              renderRaceTab();
-            }, 850);
-          } else {
-            b.classList.add("wrong");
-            MC.playError();
-          }
-        };
-      });
-    }
-
-    /* =========================================================================
-       ٦. التبويب السادس: لوحة المعلم ومولّد ورقة العمل A4 للفصل الأول
-       ========================================================================= */
-    function renderCh1TeacherTab() {
-      MC.renderTeacherPanel(mainEl, {
-        chapterId: CHAPTER_ID,
-        worksheetSectionHTML: `
-          <h3 class="panel-title">٥. مولّد ورقة عمل الفصل الأول (أبيض وأسود نقي A4)</h3>
-          <div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;">
-            يولّد ورقة عمل متكاملة من ٦ أسئلة متنوعة (الألوف، القيمة المكانية، الصورة التحليلية، الكتابة بالأرقام، المقارنة، والتقريب).
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-success" id="btnPrintCh1Student">🖨️ طباعة نسخة التلميذ</button>
-            <button class="btn btn-secondary" id="btnPrintCh1Key">🗝️ طباعة نموذج الحلول</button>
-          </div>
-        `,
-        onWorksheetMount: () => {
-          function printCh1(withKey) {
-            const th = 3 + Math.floor(Math.random() * 6);
-            const n1 = 1000 + Math.floor(Math.random() * 8500);
-            const n2 = 1000 + Math.floor(Math.random() * 8500);
-            const c1 = 2000 + Math.floor(Math.random() * 7000);
-            const c2 = 2000 + Math.floor(Math.random() * 7000);
-            const r1 = 115 + Math.floor(Math.random() * 860);
-            const r2 = 1230 + Math.floor(Math.random() * 7500);
-
-            const qs = [
-              { q: `أكمل: ${MC.fmtNum(th)} آلاف = ........ مئة = ........ عشرة`, a: `${MC.fmtNum(th * 10)} مئة = ${MC.fmtNum(th * 100)} عشرة` },
-              { q: `اكتب العدد ${MC.fmtNum(n1)} بالصورة التحليلية:`, a: `${MC.fmtNum(n1 % 10)} + ${MC.fmtNum(Math.floor((n1 % 100) / 10) * 10)} + ${MC.fmtNum(Math.floor((n1 % 1000) / 100) * 100)} + ${MC.fmtNum(Math.floor(n1 / 1000) * 1000)}` },
-              { q: `اكتب العدد بالأرقام: «${MC.numberToArabicWords(n2)}»`, a: MC.fmtNum(n2) },
-              { q: `ضع الرمز المناسب (> أو < أو =):   ${MC.fmtNum(c1)}   ◯   ${MC.fmtNum(c2)}`, a: c1 > c2 ? ">" : (c1 < c2 ? "<" : "=") },
-              { q: `قرّب العدد ${MC.fmtNum(r1)} إلى أقرب عشرة:`, a: MC.fmtNum(Math.round(r1 / 10) * 10) },
-              { q: `قرّب العدد ${MC.fmtNum(r2)} إلى أقرب مئة:`, a: MC.fmtNum(Math.round(r2 / 100) * 100) }
-            ];
-
-            const gridHTML = qs.map((item, i) => `
-              <div class="print-item">
-                <div style="font-weight:bold;margin-bottom:8px;">(${MC.fmtNum(i + 1)}) ${item.q}</div>
-                <div class="print-answer">${withKey ? item.a : "............................................."}</div>
-              </div>
-            `).join("");
-
-            MC.printWorksheet(
-              withKey ? "نموذج الإجابة — الفصل ١: الأعداد حتى ٩٩٩٩" : "ورقة عمل الفصل ١: الأعداد حتى ٩٩٩٩",
-              gridHTML
-            );
-          }
-          document.getElementById("btnPrintCh1Student").onclick = () => printCh1(false);
-          document.getElementById("btnPrintCh1Key").onclick = () => printCh1(true);
-        }
-      });
-    }
-
-    renderTab();
-    console.log("تم تحميل مختبر الفصل الأول (الأعداد حتى ٩٩٩٩) بنجاح.");
   </script>
 </body>
 </html>
