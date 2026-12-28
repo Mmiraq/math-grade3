@@ -241,7 +241,7 @@
         n: 3,
         title: "القيمة المكانية للأعداد حتى ٩٩٩٩",
         page: 12,
-        learn: "تُحدَّد القيمة المكانية لكل رقم بحسب موقعه في جدول القيمة المكانية، وتُكتب الصورة التحليلية بجمع القيم المكانية لجميع أرقام العدد.",
+        learn: "تُحدَّد القيمة المكانية لكل رقم بحسب موقعه في جدول القيمة المكانية، وتُكتب الصورة التحليلية بجمع القيم المكانية لجميع أرقام العدد.",
         example: "في العدد ٥٧١٣: قيمة ٣ هي ٣، وقيمة ١ هي ١٠، وقيمة ٧ هي ٧٠٠، وقيمة ٥ هي ٥٠٠٠.",
         checkPrompt: "ما القيمة المكانية للرقم ٧ في العدد ٧٢٥١؟",
         checkAnswer: 7000,
@@ -446,29 +446,29 @@
             <h3 class="panel-title">🧱 مختبر مكعبات الأساس العشري (حتى ٩٩٩٩)</h3>
             <div class="blocks-stage">
               <div class="block-lane">
-                <div class="block-items">${Array.from({ length: labDigits.th }, () => renderBlockSVG("th")).join("")}</div>
-                <span class="brand-pill" style="border-color:var(--col-th);">ألوف: ${MC.fmtNum(labDigits.th)}</span>
-              </div>
-              <div class="block-lane">
-                <div class="block-items">${Array.from({ length: labDigits.hu }, () => renderBlockSVG("hu")).join("")}</div>
-                <span class="brand-pill" style="border-color:var(--col-hu);">مئات: ${MC.fmtNum(labDigits.hu)}</span>
+                <div class="block-items">${Array.from({ length: labDigits.on }, () => renderBlockSVG("on")).join("")}</div>
+                <span class="brand-pill" style="border-color:var(--col-on);">آحاد: ${MC.fmtNum(labDigits.on)}</span>
               </div>
               <div class="block-lane">
                 <div class="block-items">${Array.from({ length: labDigits.te }, () => renderBlockSVG("te")).join("")}</div>
                 <span class="brand-pill" style="border-color:var(--col-te);">عشرات: ${MC.fmtNum(labDigits.te)}</span>
               </div>
               <div class="block-lane">
-                <div class="block-items">${Array.from({ length: labDigits.on }, () => renderBlockSVG("on")).join("")}</div>
-                <span class="brand-pill" style="border-color:var(--col-on);">آحاد: ${MC.fmtNum(labDigits.on)}</span>
+                <div class="block-items">${Array.from({ length: labDigits.hu }, () => renderBlockSVG("hu")).join("")}</div>
+                <span class="brand-pill" style="border-color:var(--col-hu);">مئات: ${MC.fmtNum(labDigits.hu)}</span>
+              </div>
+              <div class="block-lane">
+                <div class="block-items">${Array.from({ length: labDigits.th }, () => renderBlockSVG("th")).join("")}</div>
+                <span class="brand-pill" style="border-color:var(--col-th);">ألوف: ${MC.fmtNum(labDigits.th)}</span>
               </div>
             </div>
 
             <div class="pv-controls">
               ${[
-                { k: "th", lbl: "ألوف", col: "var(--col-th)" },
-                { k: "hu", lbl: "مئات", col: "var(--col-hu)" },
+                { k: "on", lbl: "آحاد", col: "var(--col-on)" },
                 { k: "te", lbl: "عشرات", col: "var(--col-te)" },
-                { k: "on", lbl: "آحاد", col: "var(--col-on)" }
+                { k: "hu", lbl: "مئات", col: "var(--col-hu)" },
+                { k: "th", lbl: "ألوف", col: "var(--col-th)" }
               ].map(c => `
                 <div class="pv-col-box" style="border-color:${c.col};">
                   <div style="font-size:0.82rem;font-weight:900;color:${c.col};">${c.lbl}</div>
@@ -494,18 +494,18 @@
             <table class="pv-table">
               <thead>
                 <tr>
-                  <th style="background:var(--col-th);">ألوف</th>
-                  <th style="background:var(--col-hu);">مئات</th>
-                  <th style="background:var(--col-te);">عشرات</th>
                   <th style="background:var(--col-on);">آحاد</th>
+                  <th style="background:var(--col-te);">عشرات</th>
+                  <th style="background:var(--col-hu);">مئات</th>
+                  <th style="background:var(--col-th);">ألوف</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td style="color:var(--col-th);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.th)}</td>
-                  <td style="color:var(--col-hu);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.hu)}</td>
-                  <td style="color:var(--col-te);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.te)}</td>
                   <td style="color:var(--col-on);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.on)}</td>
+                  <td style="color:var(--col-te);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.te)}</td>
+                  <td style="color:var(--col-hu);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.hu)}</td>
+                  <td style="color:var(--col-th);">${hideLabNumber ? "؟" : MC.fmtNum(labDigits.th)}</td>
                 </tr>
               </tbody>
             </table>
@@ -1075,11 +1075,11 @@
           ${crocGame.showHint ? `
             <table class="pv-table">
               <thead>
-                <tr><th style="background:var(--col-th);">ألوف</th><th style="background:var(--col-hu);">مئات</th><th style="background:var(--col-te);">عشرات</th><th style="background:var(--col-on);">آحاد</th></tr>
+                <tr><th style="background:var(--col-on);">آحاد</th><th style="background:var(--col-te);">عشرات</th><th style="background:var(--col-hu);">مئات</th><th style="background:var(--col-th);">ألوف</th></tr>
               </thead>
               <tbody>
-                <tr><td>${MC.fmtNum(Math.floor(crocGame.a / 1000))}</td><td>${MC.fmtNum(Math.floor((crocGame.a % 1000) / 100))}</td><td>${MC.fmtNum(Math.floor((crocGame.a % 100) / 10))}</td><td>${MC.fmtNum(crocGame.a % 10)}</td></tr>
-                <tr><td>${MC.fmtNum(Math.floor(crocGame.b / 1000))}</td><td>${MC.fmtNum(Math.floor((crocGame.b % 1000) / 100))}</td><td>${MC.fmtNum(Math.floor((crocGame.b % 100) / 10))}</td><td>${MC.fmtNum(crocGame.b % 10)}</td></tr>
+                <tr><td>${MC.fmtNum(crocGame.a % 10)}</td><td>${MC.fmtNum(Math.floor((crocGame.a % 100) / 10))}</td><td>${MC.fmtNum(Math.floor((crocGame.a % 1000) / 100))}</td><td>${MC.fmtNum(Math.floor(crocGame.a / 1000))}</td></tr>
+                <tr><td>${MC.fmtNum(crocGame.b % 10)}</td><td>${MC.fmtNum(Math.floor((crocGame.b % 100) / 10))}</td><td>${MC.fmtNum(Math.floor((crocGame.b % 1000) / 100))}</td><td>${MC.fmtNum(Math.floor(crocGame.b / 1000))}</td></tr>
               </tbody>
             </table>
           ` : ""}
