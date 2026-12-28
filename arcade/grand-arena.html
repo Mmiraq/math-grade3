@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D151C" />
+  <!-- PWA & App Icons -->
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="../icons/icon-192.png" />
+  <script src="../shared/pwa-install.js" defer></script>
+  <title>الساحة الكبرى ومولّد الامتحانات — رياضيات الصف الثالث</title>
+  <link rel="stylesheet" href="../shared/core.css" />
+  <style>
+    /* =====================================================================
+       أنماط ساحة الألعاب الكبرى، صواب/خطأ، الخطوات الأربع، والخريطة الحرارية
+       ===================================================================== */
+    .arena-hero {
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.28), rgba(124, 58, 237, 0.22));
+      border: 2px solid var(--accent-color);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tf-card {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      font-size: clamp(1.1rem, 3vw, 1.35rem);
+      font-weight: 900;
+      line-height: 1.65;
+    }
+
+    .tf-btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .tf-btn {
+      min-height: 68px;
+      border-radius: 16px;
+      border: 3px solid var(--border-color);
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s;
+    }
+    .tf-btn:active { transform: scale(0.96); }
+    .tf-btn.true-btn { background: rgba(34, 197, 94, 0.18); border-color: var(--success-color); color: var(--text-main); }
+    .tf-btn.false-btn { background: rgba(239, 68, 68, 0.18); border-color: var(--error-color); color: var(--text-main); }
+
+    /* بطاقات خطة حل المسألة بالخطوات الأربع */
+    .steps4-track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 520px) {
+      .steps4-track { grid-template-columns: repeat(2, 1fr); }
+    }
+    .step4-pill {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-card-alt);
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+    .step4-pill.active {
+      border-color: var(--accent-color);
+      background: rgba(94, 200, 248, 0.16);
+      color: var(--accent-color);
+    }
+    .step4-pill.done {
+      border-color: var(--success-color);
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--success-color);
+    }
+
+    /* الخريطة الحرارية لإتقان الفصول التسعة */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .heat-cell {
+      border-radius: 15px;
+      padding: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-card-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .heat-high { border-color: var(--success-color); background: rgba(34, 197, 94, 0.14); }
+    .heat-mid { border-color: var(--gold-color); background: rgba(247, 201, 72, 0.14); }
+    .heat-low { border-color: var(--coral-red); background: rgba(242, 100, 87, 0.14); }
+
+    .ch-check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 7px;
+    }
+    .ch-check-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-card-alt);
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 800;
+      user-select: none;
+    }
+    .ch-check-pill.selected {
+      border-color: var(--accent-color);
+      background: rgba(94, 200, 248, 0.16);
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <script src="../shared/core.js"></script>
+  <script>
+    /* =========================================================================
+       الساحة التربوية الكبرى ومولّد الامتحانات الشامل (arcade/grand-arena.html)
+       ========================================================================= */
+    const MC = window.MathCore;
+    let currentTab = "championship";
+
+    /* الفصول المختارة لبطولة المراجعة والمسابقة */
+    let scopeMode = "full"; /* half (١–٥) | full (١–٩) | custom */
+    let selectedChNums = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+    /* ١. حالة بطولة الفصول التفاعلية */
+    let champState = { qIdx: 0, qTotal: 10, stars: 0, answered: false, wrongTries: 0, q: null, startedAt: Date.now() };
+
+    /* ٢. حالة لعبة صواب أم خطأ (من فقرات أفكر واكتشف الخطأ في الكتاب) */
+    const TF_BANK = [
+      { ch: "ch01", stmt: "في العدد ٦٠٢٤، القيمة المكانية للرقم ٠ هي صفر.", ans: true, exp: "صحيح؛ الصفر قيمته المكانية صفر دائماً لكنه يحفظ مرتبة المئات." },
+      { ch: "ch01", stmt: "تقريب العدد ١٥٠ إلى أقرب مئة هو ١٠٠.", ans: false, exp: "خطأ؛ عند التقريب لأقرب مئة إذا كان رقم العشرات ٥ فأكثر نقرّب للأعلى ← ١٥٠ ≈ ٢٠٠." },
+      { ch: "ch02", stmt: "تغيير ترتيب العددين في الجمع (مثل ٦ + ٨ = ٨ + ٦) يغيّر الناتج.", ans: false, exp: "خطأ؛ وفق خاصية الإبدال لا يتغير ناتج الجمع عند تبديل ترتيب العددين." },
+      { ch: "ch03", stmt: "للتحقق من صحة الطرح (٤٥٢٦ − ٢٧٥٠ = ١٧٧٦) نجمع ١٧٧٦ + ٢٧٥٠.", ans: true, exp: "صحيح؛ الجمع والطرح عمليتان عكسيتان." },
+      { ch: "ch03", stmt: "ناتج الطرح ٣٠٠٠ − ١٣٤١ يساوي ١٥٥٩.", ans: false, exp: "خطأ؛ الصواب هو ١٦٥٩ (تحقق بالجمع: ١٦٥٩ + ١٣٤١ = ٣٠٠٠)." },
+      { ch: "ch04", stmt: "عدد الطرق المختلفة لترتيب ٣ بطاقات ملونة (حمراء، خضراء، زرقاء) هو ٦ طرق.", ans: true, exp: "صحيح؛ توجد ٦ ترتيبات مختلفة دون تكرار." },
+      { ch: "ch05", stmt: "الساعة ٩:٤٤ هي نفسها الساعة ١٠ إلا ١٦ دقيقة.", ans: true, exp: "صحيح؛ لأن ٦٠ − ٤٤ = ١٦ دقيقة متبقية لبلوغ الساعة العاشرة." },
+      { ch: "ch05", stmt: "الأشهر الثلاثة الأولى في السنة الهجرية هي: ربيع الأول، ربيع الثاني، جمادى الأولى.", ans: false, exp: "خطأ؛ الأشهر الثلاثة الأولى هي: محرم، صفر، ربيع الأول." },
+      { ch: "ch05", stmt: "١ كيلومتر يساوي ١٠٠ متر فقط.", ans: false, exp: "خطأ؛ ١ كيلومتر يساوي ١٠٠٠ متر، بينما ١ متر يساوي ١٠٠ سنتيمتر." },
+      { ch: "ch06", stmt: "أي مستطيلين لهما المساحة نفسها يكون لهما المحيط نفسه دائماً.", ans: false, exp: "خطأ؛ المستطيل (١×٦) والمستطيل (٢×٣) مساحتهما ٦ لكن محيط الأول ١٤ والثاني ١٠." },
+      { ch: "ch06", stmt: "مجموع نصفي مربع على شبكة المربعات يساوي وحدة مربعة كاملة واحدة.", ans: true, exp: "صحيح؛ كل نصفين يكوّنان مربعاً كاملاً." },
+      { ch: "ch07", stmt: "الكسر ١/٣ يكافئ الكسر ٢/٦.", ans: true, exp: "صحيح؛ عند ضرب البسط والمقام في ٢ نحصل على ٢/٦." },
+      { ch: "ch07", stmt: "عند جمع الكسرين ٢/٨ + ٣/٨ نجمع المقامين ليصبح الناتج ٥/١٦.", ans: false, exp: "خطأ؛ نجمع البسطين فقط ونبقي المقام كما هو ← ٥/٨." },
+      { ch: "ch08", stmt: "ناتج ضرب ٦ × ٠ يساوي ٦.", ans: false, exp: "خطأ؛ ضرب أي عدد في صفر يساوي صفراً دائماً." },
+      { ch: "ch08", stmt: "في جدول ٩ يكون ناتج ٩ × ٨ هو ٢٧ لأن ٢ + ٧ = ٩.", ans: false, exp: "خطأ؛ رقم العشرات يجب أن يكون أقل بـ ١ من ٨ (أي ٧) ← الصواب ٧٢." },
+      { ch: "ch09", stmt: "بما أن ٦ + ٦ = ١٢ فإن ١٢ ÷ ٦ = ٦.", ans: false, exp: "خطأ؛ القسمة مرتبطة بالضرب وليس بالجمع، وبما أن ٢ × ٦ = ١٢ فإن ١٢ ÷ ٦ = ٢." },
+      { ch: "ch09", stmt: "لا يمكن قسمة أي عدد على الصفر (مثل ٣ ÷ ٠).", ans: true, exp: "صحيح؛ القسمة على صفر غير ممكنة لأنه لا توجد مجموعات للتوزيع عليها." }
+    ];
+    let tfState = { idx: 0, score: 0, streak: 0, answered: false, userChoice: null };
+
+    /* ٣. حالة لعبة خطة حل المسألة بالخطوات الأربع */
+    const STEPS4_PROBLEMS = [
+      {
+        ch: "ch02",
+        story: "تبرّع حاتم بمبلغ ٢٧٥٠ ديناراً، وتبرعت أخته ميسون بضعف المبلغ الذي تبرّع به. ما مجموع ما تبرّعا به معاً؟",
+        s1_q: "الخطوة ١ (أفهم): ما المطلوب إيجاده في المسألة؟",
+        s1_opts: ["مجموع ما تبرّع به حاتم وميسون معاً", "الفرق بين مبلغ حاتم وميسون", "سعر حقيبة مدرسية"],
+        s1_ans: 0,
+        s2_q: "الخطوة ٢ (أخطط): ما الخطة الصحيحة للحل؟",
+        s2_opts: ["نطرح ٢٧٥٠ من ١٠٠٠", "نجد ضعف ٢٧٥٠ أولاً ثم نجمعه مع ٢٧٥٠", "نقسم ٢٧٥٠ على ٢"],
+        s2_ans: 1,
+        s3_q: "الخطوة ٣ (أحل): ضعف ٢٧٥٠ هو ٥٥٠٠؛ ما ناتج ٥٥٠٠ + ٢٧٥٠؟",
+        s3_opts: ["٧٢٥٠ ديناراً", "٨٢٥٠ ديناراً", "٩٢٥٠ ديناراً"],
+        s3_ans: 1,
+        s4_note: "الخطوة ٤ (أتحقق): ٢٧٥٠ < ٥٥٠٠ < ٨٢٥٠؛ الإجابة معقولة وصحيحة تماماً!"
+      },
+      {
+        ch: "ch03",
+        story: "حُمِّل ١٧٥٠ دجاجة من الحقل صباحاً و ٢٥٥٠ دجاجة ظهراً، فبقي في الحقل ٤٢٠٠ دجاجة. كم دجاجة كانت في الحقل عند البداية؟",
+        s1_q: "الخطوة ١ (أفهم): ما العدد الذي نبحث عنه؟",
+        s1_opts: ["عدد الدجاج الكلي عند البداية", "عدد الدجاج الذي بيع صباحاً", "عدد الدجاج المتبقي"],
+        s1_ans: 0,
+        s2_q: "الخطوة ٢ (أخطط): ما الخطة الأنسب لهذه المسألة؟",
+        s2_opts: ["أحل عكسياً بجمع المتبقي مع ما وُزِّع ظهراً وصباحاً", "أطرح ١٧٥٠ من ٤٢٠٠", "أضرب ٢٥٥٠ في ٢"],
+        s2_ans: 0,
+        s3_q: "الخطوة ٣ (أحل): ٤٢٠٠ + ٢٥٥٠ = ٦٧٥٠؛ ما ناتج ٦٧٥٠ + ١٧٥٠؟",
+        s3_opts: ["٧٥٠٠ دجاجة", "٨٥٠٠ دجاجة", "٩٠٠٠ دجاجة"],
+        s3_ans: 1,
+        s4_note: "الخطوة ٤ (أتحقق): ١٧٥٠ + ٢٥٥٠ + ٤٢٠٠ = ٨٥٠٠ دجاجة؛ الحل مطابق!"
+      },
+      {
+        ch: "ch08",
+        story: "في المتجر ٩ صناديق، في كل صندوق ٨ علب لبن. إذا باع المتجر ٣ صناديق، فكم علبة لبن بقيت في المتجر؟",
+        s1_q: "الخطوة ١ (أفهم): كم علبة توجد في الصندوق الواحد؟",
+        s1_opts: ["٩ علب", "٣ علب", "٨ علب"],
+        s1_ans: 2,
+        s2_q: "الخطوة ٢ (أخطط): ما الترتيب الصحيح للعمليتين؟",
+        s2_opts: ["نطرح الصناديق المباعة (٩ − ٣) ثم نضرب الباقي في ٨", "نجمع ٩ + ٣ + ٨", "نقسم ٩ على ٣ فقط"],
+        s2_ans: 0,
+        s3_q: "الخطوة ٣ (أحل): بقي ٦ صناديق؛ ما ناتج ٦ × ٨؟",
+        s3_opts: ["٤٢ علبة", "٤٨ علبة", "٥٦ علبة"],
+        s3_ans: 1,
+        s4_note: "الخطوة ٤ (أتحقق): كانت العلب ٩ × ٨ = ٧٢، وبِيع ٣ × ٨ = ٢٤، والباقي ٧٢ − ٢٤ = ٤٨ علبة!"
+      },
+      {
+        ch: "ch09",
+        story: "صنع خبّاز ٣٦ كعكة، ووضع كل ٩ كعكات في كيس واحد بالتساوي. كم كيساً استعمل الخبّاز؟",
+        s1_q: "الخطوة ١ (أفهم): ما المطلوب إيجاده؟",
+        s1_opts: ["عدد الكعكات كلها", "عدد الأكياس التي استعملها الخبّاز", "ثمن الكعكة الواحدة"],
+        s1_ans: 1,
+        s2_q: "الخطوة ٢ (أخطط): ما الجملة العددية المناسبة؟",
+        s2_opts: ["٣٦ ÷ ٩ = ⬜", "٣٦ + ٩ = ⬜", "٣٦ − ٩ = ⬜"],
+        s2_ans: 0,
+        s3_q: "الخطوة ٣ (أحل): ما ناتج ٣٦ ÷ ٩؟",
+        s3_opts: ["٣ أكياس", "٤ أكياس", "٦ أكياس"],
+        s3_ans: 1,
+        s4_note: "الخطوة ٤ (أتحقق): نتحقق بالضرب: ٤ × ٩ = ٣٦ كعكة؛ إذن الحل صحيح!"
+      }
+    ];
+    let s4State = { probIdx: 0, step: 1, score: 0, wrong: false };
+
+    /* ٤. حالة تحدي الفريقين الشامل */
+    let raceState = { active: false, roundsTotal: 6, round: 1, scoreA: 0, scoreB: 0, q: null, locked: false, timeLeft: 0, timerHandle: null };
+
+    /* ٦. إعدادات مولّد الامتحانات المنهجية A4 */
+    let examCfg = {
+      chapters: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      count: 8,
+      title: "امتحان شامل — رياضيات الصف الثالث الابتدائي"
+    };
+
+    const mainEl = MC.mountShell({
+      pageTitle: "🏟️ الساحة الكبرى ومولّد الامتحانات",
+      homeHref: "../index.html",
+      guidePoints: [
+        "بطولة الفصول: مراجعة شاملة لنصف السنة (الفصول ١–٥) أو آخر السنة (الفصول ١–٩) أو فصول مختارة.",
+        "صواب أم خطأ: تحدٍ سريع مأخوذ مباشرةً من فقرات «أفكر واكتشف الخطأ» في الكتاب.",
+        "الخطوات الأربع: تدريب منهجي متدرج (أفهم ← أخطط ← أحل ← أتحقق).",
+        "مولّد الامتحانات A4: يصنع ورقة امتحان بالأبيض والأسود النقي مع خيار طباعة نموذج الإجابة للمعلم."
+      ],
+      tabs: [
+        { id: "championship", icon: "🏆", label: "البطولة" },
+        { id: "tf", icon: "✅", label: "صواب/خطأ" },
+        { id: "steps4", icon: "🧠", label: "٤ خطوات" },
+        { id: "race", icon: "⚔️", label: "فريقين" },
+        { id: "heatmap", icon: "🔥", label: "الإتقان" },
+        { id: "exam", icon: "📝", label: "امتحان A4" }
+      ],
+      onTabChange: tab => {
+        clearRaceTimer();
+        currentTab = tab;
+        if (tab === "championship" && !champState.q) nextChampQ();
+        renderTab();
+      }
+    });
+
+    MC.onUIChange(() => renderTab());
+
+    function clearRaceTimer() {
+      if (raceState.timerHandle) {
+        clearInterval(raceState.timerHandle);
+        raceState.timerHandle = null;
+      }
+    }
+
+    /* =========================================================================
+       مولّد الأسئلة الموحد لجميع فصول الكتاب الـ ٩ (للبطولة والمسابقة والامتحانات)
+       ========================================================================= */
+    function makeNumChoices(ans, offsets) {
+      const set = new Set([ans]);
+      for (const o of offsets) {
+        if (set.size >= 4) break;
+        if (ans + o >= 0) set.add(ans + o);
+      }
+      while (set.size < 4) set.add(ans + set.size + 2);
+      return Array.from(set).sort(() => Math.random() - 0.5).map(String);
+    }
+
+    function generateQuestionForChapter(chNum) {
+      if (chNum === 1) {
+        const n = 1230 + Math.floor(Math.random() * 8200);
+        const ans = Math.round(n / 100) * 100;
+        return {
+          chId: "ch01", label: "الفصل ١: الأعداد والتقريب",
+          prompt: `قرّب العدد ${MC.fmtNum(n)} إلى أقرب مئة (≈):`,
+          correct: String(ans),
+          hint: `انظر لرقم العشرات (${MC.fmtNum(Math.floor((n % 100) / 10))}) لتحديد التقريب للأعلى أو الأسفل.`,
+          choices: makeNumChoices(ans, [100, -100, 200, -200])
+        };
+      }
+      if (chNum === 2) {
+        const a = 1450 + Math.floor(Math.random() * 3500);
+        const b = 1265 + Math.floor(Math.random() * 3200);
+        const ans = a + b;
+        return {
+          chId: "ch02", label: "الفصل ٢: الجمع",
+          prompt: `جد ناتج الجمع:  ${MC.fmtNum(a)} + ${MC.fmtNum(b)} =`,
+          correct: String(ans),
+          hint: "ابدأ بجمع الآحاد ثم العشرات ثم المئات ثم الألوف مع «١ باليد».",
+          choices: makeNumChoices(ans, [100, -100, 10, -10])
+        };
+      }
+      if (chNum === 3) {
+        const a = (4 + Math.floor(Math.random() * 5)) * 1000;
+        const b = 1250 + Math.floor(Math.random() * (a - 1600));
+        const ans = a - b;
+        return {
+          chId: "ch03", label: "الفصل ٣: الطرح مع الأصفار",
+          prompt: `جد ناتج الطرح:  ${MC.fmtNum(a)} − ${MC.fmtNum(b)} =`,
+          correct: String(ans),
+          hint: "تذكّر فكّ الأصفار الوسطى إلى ٩ بعد الاستلاف من الألوف.",
+          choices: makeNumChoices(ans, [100, -100, 10, -10])
+        };
+      }
+      if (chNum === 4) {
+        const v1 = 6 + Math.floor(Math.random() * 5);
+        const v2 = 2 + Math.floor(Math.random() * 4);
+        const ans = v1 - v2;
+        return {
+          chId: "ch04", label: "الفصل ٤: البيانات",
+          prompt: `في تمثيل بالأعمدة يفضّل ${MC.fmtNum(v1)} تلاميذ التفاح و ${MC.fmtNum(v2)} البرتقال. كم يزيد التفاح على البرتقال؟`,
+          correct: String(ans),
+          hint: `نطرح العددين: ${MC.fmtNum(v1)} − ${MC.fmtNum(v2)}.`,
+          choices: makeNumChoices(ans, [1, -1, 2, 3])
+        };
+      }
+      if (chNum === 5) {
+        const v = 2 + Math.floor(Math.random() * 7);
+        const variants = [
+          { p: `أكمل التحويل:  ${MC.fmtNum(v)} كم = .......... متر`, a: v * 1000, h: "١ كم = ١٠٠٠ م.", off: [1000, -1000, 100] },
+          { p: `أكمل التحويل:  ${MC.fmtNum(v)} كغم = .......... غرام`, a: v * 1000, h: "١ كغم = ١٠٠٠ غم.", off: [1000, -1000, 100] },
+          { p: `أكمل التحويل:  ${MC.fmtNum(v)} م = .......... سنتيمتر`, a: v * 100, h: "١ م = ١٠٠ سم.", off: [100, -100, 10] }
+        ];
+        const pick = variants[Math.floor(Math.random() * variants.length)];
+        return {
+          chId: "ch05", label: "الفصل ٥: القياس",
+          prompt: pick.p, correct: String(pick.a), hint: pick.h,
+          choices: makeNumChoices(pick.a, pick.off)
+        };
+      }
+      if (chNum === 6) {
+        const side = 3 + Math.floor(Math.random() * 6);
+        const ans = side * 4;
+        return {
+          chId: "ch06", label: "الفصل ٦: الهندسة",
+          prompt: `حديقة مربعة الشكل طول ضلعها ${MC.fmtNum(side)} أمتار. ما محيطها بالأمتار؟`,
+          correct: String(ans),
+          hint: "محيط المربع = مجموع أضلاعه الأربعة المتساوية.",
+          choices: makeNumChoices(ans, [side, -side, 2, 4])
+        };
+      }
+      if (chNum === 7) {
+        const d = [7, 8, 9, 10][Math.floor(Math.random() * 4)];
+        const a = 2 + Math.floor(Math.random() * 3);
+        const b = 1 + Math.floor(Math.random() * (d - a));
+        const ans = `${a + b}/${d}`;
+        const set = new Set([ans, `${a + b}/${d * 2}`, `${Math.max(1, a + b - 1)}/${d}`, `${Math.min(d, a + b + 1)}/${d}`]);
+        return {
+          chId: "ch07", label: "الفصل ٧: الكسور",
+          prompt: `جد ناتج جمع الكسرين:  ${MC.fmtNum(a)}/${MC.fmtNum(d)} + ${MC.fmtNum(b)}/${MC.fmtNum(d)} =`,
+          correct: ans,
+          hint: "نجمع البسطين فقط ونبقي المقام كما هو.",
+          choices: Array.from(set).sort(() => Math.random() - 0.5)
+        };
+      }
+      if (chNum === 8) {
+        const a = [6, 7, 8, 9][Math.floor(Math.random() * 4)];
+        const b = 3 + Math.floor(Math.random() * 7);
+        const ans = a * b;
+        return {
+          chId: "ch08", label: "الفصل ٨: الضرب",
+          prompt: `جد ناتج الضرب:  ${MC.fmtNum(a)} × ${MC.fmtNum(b)} =`,
+          correct: String(ans),
+          hint: `استعمل جمع الضعف أو سر جدول ٩ لإيجاد ${MC.fmtNum(a)} × ${MC.fmtNum(b)}.`,
+          choices: makeNumChoices(ans, [a, -a, 2, -2])
+        };
+      }
+      const d = [4, 6, 7, 8, 9][Math.floor(Math.random() * 5)];
+      const q = 3 + Math.floor(Math.random() * 7);
+      const n = d * q;
+      return {
+        chId: "ch09", label: "الفصل ٩: القسمة",
+        prompt: `جد ناتج القسمة:  ${MC.fmtNum(n)} ÷ ${MC.fmtNum(d)} =`,
+        correct: String(q),
+        hint: `ما العدد الذي نضربه في ${MC.fmtNum(d)} ليكون الناتج ${MC.fmtNum(n)}؟`,
+        choices: makeNumChoices(q, [1, -1, 2, -2])
+      };
+    }
+
+    function pickQuestionFromScope() {
+      const list = selectedChNums.length ? selectedChNums : [1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const chNum = list[Math.floor(Math.random() * list.length)];
+      return generateQuestionForChapter(chNum);
+    }
+
+    function nextChampQ() {
+      champState.answered = false;
+      champState.wrongTries = 0;
+      champState.startedAt = Date.now();
+      champState.q = pickQuestionFromScope();
+    }
+
+    function renderTab() {
+      if (currentTab === "championship") renderChampionshipTab();
+      else if (currentTab === "tf") renderTFTab();
+      else if (currentTab === "steps4") renderSteps4Tab();
+      else if (currentTab === "race") renderGrandRaceTab();
+      else if (currentTab === "heatmap") renderHeatmapTab();
+      else if (currentTab === "exam") renderExamGeneratorTab();
+      MC.updateScrollHelper();
+    }
+
+    /* =========================================================================
+       ١. التبويب الأول: بطولة الفصول التفاعلية (نصف السنة / آخر السنة)
+       ========================================================================= */
+    function renderChampionshipTab() {
+      if (!champState.q) nextChampQ();
+      const q = champState.q;
+      const pct = Math.round((champState.qIdx / champState.qTotal) * 100);
+
+      mainEl.innerHTML = `
+        <div class="arena-hero">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:1.05rem;">🏆 بطولة المراجعة الشاملة لكتاب الصف الثالث</strong>
+            <span class="star-badge">⭐ ${MC.fmtNum(champState.stars)} / ${MC.fmtNum(champState.qTotal)}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="chip-group">
+            <button class="chip ${scopeMode === "half" ? "active" : ""}" id="btnScopeHalf">📘 نصف السنة (الفصول ١–٥)</button>
+            <button class="chip ${scopeMode === "full" ? "active" : ""}" id="btnScopeFull">📚 آخر السنة (الفصول ١–٩)</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="mascot-bar">
+            ${MC.renderMascotSVG(champState.answered ? "celebrate" : "thinking")}
+            <div class="mascot-text">
+              <span class="brand-pill">${q.label}</span>
+              <div style="margin-top:6px;font-size:1.12rem;font-weight:900;">${q.prompt}</div>
+            </div>
+            <button class="icon-btn" id="btnSpeakChamp">🔊</button>
+          </div>
+
+          <div class="choice-grid" id="champChoices">
+            ${q.choices.map(c => `<button class="choice-btn" data-chv="${c}">${MC.fmtNum(c)}</button>`).join("")}
+          </div>
+
+          <div class="feedback-box" id="champFb"></div>
+          <button class="btn btn-success hidden" id="btnNextChamp">السؤال التالي ⬅️</button>
+        </div>
+      `;
+
+      document.getElementById("btnScopeHalf").onclick = () => {
+        scopeMode = "half"; selectedChNums = [1, 2, 3, 4, 5];
+        champState.qIdx = 0; champState.stars = 0; nextChampQ(); renderChampionshipTab();
+      };
+      document.getElementById("btnScopeFull").onclick = () => {
+        scopeMode = "full"; selectedChNums = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        champState.qIdx = 0; champState.stars = 0; nextChampQ(); renderChampionshipTab();
+      };
+      document.getElementById("btnSpeakChamp").onclick = () => MC.speakArabic(q.prompt.replace(/[=≈−+×÷]/g, " "), null, true);
+
+      document.querySelectorAll("#champChoices .choice-btn").forEach(btn => {
+        btn.onclick = () => {
+          if (champState.answered) return;
+          const fb = document.getElementById("champFb");
+          const sec = (Date.now() - champState.startedAt) / 1000;
+          if (btn.dataset.chv === q.correct) {
+            btn.classList.add("correct");
+            champState.answered = true;
+            champState.stars += 1;
+            champState.qIdx = Math.min(champState.qTotal, champState.qIdx + 1);
+            MC.recordAttempt(q.chId, "بطولة المراجعة", true, sec);
+            MC.addStars(q.chId, 1);
+            MC.playSuccess();
+            fb.className = "feedback-box show ok";
+            fb.innerHTML = `<span>أحسنت! الإجابة الصحيحة هي (${MC.fmtNum(q.correct)}).</span>`;
+            document.getElementById("btnNextChamp").classList.remove("hidden");
+          } else {
+            btn.classList.add("wrong");
+            champState.wrongTries += 1;
+            MC.recordAttempt(q.chId, "بطولة المراجعة", false, sec);
+            MC.playError();
+            fb.className = champState.wrongTries >= 2 ? "feedback-box show hint" : "feedback-box show err";
+            fb.innerHTML = `<span>${champState.wrongTries >= 2 ? `تلميح: ${q.hint}` : "حاول مرة أخرى يا بطل!"}</span>`;
+          }
+        };
+      });
+
+      document.getElementById("btnNextChamp").onclick = () => {
+        if (champState.qIdx >= champState.qTotal) {
+          MC.playFanfare();
+          MC.showToast(`🏆 رائع! أنهيت بطولة المراجعة وحصلت على ${MC.fmtNum(champState.stars)} نجوم.`);
+          champState.qIdx = 0; champState.stars = 0;
+        }
+        nextChampQ(); renderChampionshipTab();
+      };
+    }
+
+    /* =========================================================================
+       ٢. التبويب الثاني: تحدي الصواب والخطأ السريع (من فقرات «أفكر» في الكتاب)
+       ========================================================================= */
+    function renderTFTab() {
+      const item = TF_BANK[tfState.idx];
+      const isRight = tfState.answered && (tfState.userChoice === item.ans);
+
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="mascot-bar">
+            ${MC.renderMascotSVG(tfState.answered ? (isRight ? "celebrate" : "thinking") : "happy")}
+            <div class="mascot-text">
+              ✅ <strong>تحدي صواب أم خطأ (من فقرات «أفكر» في الكتاب)</strong><br />
+              اقرأ العبارة الرياضية التالية وقرّر هل هي صحيحة أم خاطئة!
+            </div>
+            <div class="star-badge">⭐ ${MC.fmtNum(tfState.score)} • 🔥 ${MC.fmtNum(tfState.streak)}</div>
+          </div>
+
+          <div class="tf-card">${MC.fmtNum(item.stmt)}</div>
+
+          <div class="tf-btn-row">
+            <button class="tf-btn true-btn" id="btnTFTrue" ${tfState.answered ? "disabled" : ""}>✅ صواب</button>
+            <button class="tf-btn false-btn" id="btnTFFalse" ${tfState.answered ? "disabled" : ""}>❌ خطأ</button>
+          </div>
+
+          <div class="feedback-box ${tfState.answered ? (isRight ? "show ok" : "show err") : ""}">
+            <span>${tfState.answered ? MC.fmtNum(item.exp) : ""}</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnSpeakTF">🔊 استمع للعبارة</button>
+            <button class="btn btn-success" id="btnNextTF">العبارة التالية ⬅️</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnSpeakTF").onclick = () => MC.speakArabic(item.stmt, null, true);
+
+      function answerTF(choice) {
+        if (tfState.answered) return;
+        tfState.answered = true;
+        tfState.userChoice = choice;
+        const ok = choice === item.ans;
+        if (ok) {
+          tfState.score += 1; tfState.streak += 1;
+          MC.addStars(item.ch, 1);
+          MC.recordAttempt(item.ch, "صواب وخطأ — أفكر", true, 4);
+          MC.playSuccess();
+        } else {
+          tfState.streak = 0;
+          MC.recordAttempt(item.ch, "صواب وخطأ — أفكر", false, 4);
+          MC.playError();
+        }
+        renderTFTab();
+      }
+
+      document.getElementById("btnTFTrue").onclick = () => answerTF(true);
+      document.getElementById("btnTFFalse").onclick = () => answerTF(false);
+      document.getElementById("btnNextTF").onclick = () => {
+        tfState.idx = (tfState.idx + 1) % TF_BANK.length;
+        tfState.answered = false; tfState.userChoice = null;
+        renderTFTab();
+      };
+    }
+
+    /* =========================================================================
+       ٣. التبويب الثالث: خطة حل المسألة التفاعلية (الخطوات الأربع)
+       ========================================================================= */
+    function renderSteps4Tab() {
+      const p = STEPS4_PROBLEMS[s4State.probIdx];
+      const st = s4State.step;
+
+      let stepHTML = "";
+      if (st <= 3) {
+        const qText = st === 1 ? p.s1_q : (st === 2 ? p.s2_q : p.s3_q);
+        const opts = st === 1 ? p.s1_opts : (st === 2 ? p.s2_opts : p.s3_opts);
+        stepHTML = `
+          <div style="font-size:1.05rem;font-weight:900;color:var(--accent-color);">${MC.fmtNum(qText)}</div>
+          <div style="display:flex;flex-direction:column;gap:8px;" id="s4Choices">
+            ${opts.map((o, i) => `<button class="choice-btn" style="font-size:1rem;text-align:right;padding:12px 14px;" data-s4i="${i}">${MC.fmtNum(o)}</button>`).join("")}
+          </div>
+          <div class="feedback-box ${s4State.wrong ? "show err" : ""}">
+            <span>${s4State.wrong ? "فكّر في معطيات المسألة واختر الخطوة الصحيحة!" : ""}</span>
+          </div>
+        `;
+      } else {
+        stepHTML = `
+          <div class="feedback-box show ok">
+            <span>✅ ${MC.fmtNum(p.s4_note)}</span>
+          </div>
+          <button class="btn btn-success" id="btnNextS4Prob">🧠 المسألة التالية ⬅️</button>
+        `;
+      }
+
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="mascot-bar">
+            ${MC.renderMascotSVG(st === 4 ? "celebrate" : "happy")}
+            <div class="mascot-text">
+              🧠 <strong>مختبر الخطوات الأربع لحل المسألة</strong><br />
+              ${MC.fmtNum(p.story)}
+            </div>
+            <div class="star-badge">⭐ ${MC.fmtNum(s4State.score)}</div>
+          </div>
+
+          <div class="steps4-track">
+            <div class="step4-pill ${st === 1 ? "active" : (st > 1 ? "done" : "")}">١. أفهم</div>
+            <div class="step4-pill ${st === 2 ? "active" : (st > 2 ? "done" : "")}">٢. أخطط</div>
+            <div class="step4-pill ${st === 3 ? "active" : (st > 3 ? "done" : "")}">٣. أحل</div>
+            <div class="step4-pill ${st === 4 ? "done" : ""}">٤. أتحقق</div>
+          </div>
+
+          ${stepHTML}
+
+          <button class="btn btn-secondary" id="btnSpeakS4">🔊 استمع لنص المسألة</button>
+        </div>
+      `;
+
+      document.getElementById("btnSpeakS4").onclick = () => MC.speakArabic(p.story, null, true);
+
+      if (st <= 3) {
+        const correctIdx = st === 1 ? p.s1_ans : (st === 2 ? p.s2_ans : p.s3_ans);
+        document.querySelectorAll("[data-s4i]").forEach(b => {
+          b.onclick = () => {
+            if (Number(b.dataset.s4i) === correctIdx) {
+              s4State.wrong = false;
+              s4State.step += 1;
+              MC.playSuccess();
+              if (s4State.step === 4) {
+                s4State.score += 1;
+                MC.addStars(p.ch, 2);
+                MC.recordAttempt(p.ch, "خطة الخطوات الأربع", true, 10);
+                MC.playFanfare();
+              }
+              renderSteps4Tab();
+            } else {
+              s4State.wrong = true;
+              MC.playError();
+              renderSteps4Tab();
+            }
+          };
+        });
+      } else {
+        document.getElementById("btnNextS4Prob").onclick = () => {
+          s4State.probIdx = (s4State.probIdx + 1) % STEPS4_PROBLEMS.length;
+          s4State.step = 1; s4State.wrong = false;
+          renderSteps4Tab();
+        };
+      }
+    }
+
+    /* =========================================================================
+       ٤. التبويب الرابع: التحدي الصفي الثنائي الشامل (الفريق الأزرق ضد البرتقالي)
+       ========================================================================= */
+    function setupGrandRaceRound() {
+      raceState.q = pickQuestionFromScope();
+      raceState.locked = false;
+      raceState.timeLeft = MC.state.raceTimerSec;
+    }
+
+    function renderGrandRaceTab() {
+      clearRaceTimer();
+      if (!raceState.active) {
+        mainEl.innerHTML = `
+          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
+            <div style="font-size:2.5rem;">⚔️</div>
+            <h2 style="margin:0;">التحدي الصفي الثنائي الشامل</h2>
+            <p style="color:var(--text-muted);font-weight:700;line-height:1.6;">
+              مسابقة حماسية على الشاشة التفاعلية بين الفريق الأزرق والبرتقالي في جميع فصول الكتاب!
+            </p>
+            <div class="chip-group" style="justify-content:center;">
+              <button class="chip ${scopeMode === "half" ? "active" : ""}" id="btnRScopeHalf">نصف السنة (١–٥)</button>
+              <button class="chip ${scopeMode === "full" ? "active" : ""}" id="btnRScopeFull">آخر السنة (١–٩)</button>
+            </div>
+            <div class="chip-group" style="justify-content:center;">
+              <button class="chip ${raceState.roundsTotal === 6 ? "active" : ""}" data-rr="6">${MC.fmtNum(6)} جولات</button>
+              <button class="chip ${raceState.roundsTotal === 10 ? "active" : ""}" data-rr="10">${MC.fmtNum(10)} جولات</button>
+            </div>
+            <div class="chip-group" style="justify-content:center;">
+              <button class="chip ${MC.state.raceTimerSec === 0 ? "active" : ""}" data-rt="0">بلا مؤقت</button>
+              <button class="chip ${MC.state.raceTimerSec === 15 ? "active" : ""}" data-rt="15">${MC.fmtNum(15)} ثانية</button>
+              <button class="chip ${MC.state.raceTimerSec === 30 ? "active" : ""}" data-rt="30">${MC.fmtNum(30)} ثانية</button>
+            </div>
+            <button class="btn btn-primary" id="btnStartGrandRace">🚀 ابدأ البطولة الثنائية</button>
+          </div>
+        `;
+        document.getElementById("btnRScopeHalf").onclick = () => { scopeMode = "half"; selectedChNums = [1, 2, 3, 4, 5]; renderGrandRaceTab(); };
+        document.getElementById("btnRScopeFull").onclick = () => { scopeMode = "full"; selectedChNums = [1, 2, 3, 4, 5, 6, 7, 8, 9]; renderGrandRaceTab(); };
+        document.querySelectorAll("[data-rr]").forEach(b => { b.onclick = () => { raceState.roundsTotal = Number(b.dataset.rr); renderGrandRaceTab(); }; });
+        document.querySelectorAll("[data-rt]").forEach(b => { b.onclick = () => { MC.state.raceTimerSec = Number(b.dataset.rt); MC.saveState(); renderGrandRaceTab(); }; });
+        document.getElementById("btnStartGrandRace").onclick = () => {
+          raceState.active = true; raceState.round = 1; raceState.scoreA = 0; raceState.scoreB = 0;
+          setupGrandRaceRound(); renderGrandRaceTab();
+        };
+        return;
+      }
+
+      if (raceState.round > raceState.roundsTotal) {
+        const win = raceState.scoreA > raceState.scoreB ? "فاز الفريق الأزرق بالبطولة! 🏆" : (raceState.scoreB > raceState.scoreA ? "فاز الفريق البرتقالي بالبطولة! 🏆" : "تعادل مشرّف بين الفريقين! 🤝");
+        mainEl.innerHTML = `
+          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
+            <div style="font-size:3rem;">🏆</div>
+            <h2 style="margin:0;color:var(--accent-color);">${win}</h2>
+            <div class="stats-grid">
+              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreA)}</div><div class="stat-lbl">الفريق الأزرق</div></div>
+              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreB)}</div><div class="stat-lbl">الفريق البرتقالي</div></div>
+            </div>
+            <button class="btn btn-primary" id="btnGrandRaceAgain">🔄 بطولة جديدة</button>
+          </div>
+        `;
+        document.getElementById("btnGrandRaceAgain").onclick = () => { raceState.active = false; renderGrandRaceTab(); };
+        return;
+      }
+
+      const q = raceState.q;
+      const optsA = [...q.choices];
+      const optsB = [...q.choices].sort(() => Math.random() - 0.5);
+
+      mainEl.innerHTML = `
+        <div class="panel" style="text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong>الجولة ${MC.fmtNum(raceState.round)} من ${MC.fmtNum(raceState.roundsTotal)} — ${q.label}</strong>
+            ${MC.state.raceTimerSec > 0 ? `<strong id="raceTimerLbl" style="color:var(--gold-color);">⏱️ ${MC.fmtNum(raceState.timeLeft)} ث</strong>` : ""}
+            <button class="icon-btn" id="btnStopRace">إنهاء</button>
+          </div>
+          <div style="font-size:1.22rem;font-weight:900;color:var(--accent-color);padding:6px 0;">${q.prompt}</div>
+        </div>
+
+        <div class="versus-grid">
+          <div class="team-card team-a">
+            <div class="team-header"><span style="color:#3FA9F5;">🔵 الفريق الأزرق</span><span>النقاط: ${MC.fmtNum(raceState.scoreA)}</span></div>
+            <div class="choice-grid">
+              ${optsA.map(c => `<button class="choice-btn" data-team="A" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+            </div>
+          </div>
+          <div class="team-card team-b">
+            <div class="team-header"><span style="color:#F59E0B;">🟠 الفريق البرتقالي</span><span>النقاط: ${MC.fmtNum(raceState.scoreB)}</span></div>
+            <div class="choice-grid">
+              ${optsB.map(c => `<button class="choice-btn" data-team="B" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnStopRace").onclick = () => { clearRaceTimer(); raceState.active = false; renderGrandRaceTab(); };
+
+      if (MC.state.raceTimerSec > 0) {
+        raceState.timerHandle = setInterval(() => {
+          if (raceState.locked) return;
+          raceState.timeLeft -= 1;
+          const lbl = document.getElementById("raceTimerLbl");
+          if (lbl) lbl.textContent = `⏱️ ${MC.fmtNum(Math.max(0, raceState.timeLeft))} ث`;
+          if (raceState.timeLeft <= 0) {
+            clearRaceTimer(); MC.playError(); raceState.round += 1;
+            if (raceState.round <= raceState.roundsTotal) setupGrandRaceRound();
+            renderGrandRaceTab();
+          }
+        }, 1000);
+      }
+
+      document.querySelectorAll("[data-team]").forEach(b => {
+        b.onclick = () => {
+          if (raceState.locked) return;
+          if (b.dataset.val === q.correct) {
+            raceState.locked = true;
+            clearRaceTimer();
+            b.classList.add("correct");
+            if (b.dataset.team === "A") raceState.scoreA += 1; else raceState.scoreB += 1;
+            MC.playSuccess();
+            setTimeout(() => {
+              raceState.round += 1;
+              if (raceState.round <= raceState.roundsTotal) setupGrandRaceRound();
+              renderGrandRaceTab();
+            }, 850);
+          } else {
+            b.classList.add("wrong");
+            MC.playError();
+          }
+        };
+      });
+    }
+
+    /* =========================================================================
+       ٥. التبويب الخامس: الخريطة الحرارية للإتقان والتقرير التشخيصي الشامل
+       ========================================================================= */
+    function renderHeatmapTab() {
+      const g = MC.getGlobalStats();
+      mainEl.innerHTML = `
+        <div class="panel">
+          <h2 class="panel-title">🔥 الخريطة الحرارية لإتقان الفصول التسعة</h2>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-val">⭐ ${MC.fmtNum(g.stars)}</div><div class="stat-lbl">إجمالي النجوم</div></div>
+            <div class="stat-box"><div class="stat-val">${MC.fmtNum(g.acc)}%</div><div class="stat-lbl">نسبة الإتقان العامة</div></div>
+            <div class="stat-box"><div class="stat-val">${MC.fmtNum(g.lessonsDone)} / ${MC.fmtNum(g.totalLessons)}</div><div class="stat-lbl">الدروس المنجزة</div></div>
+            <div class="stat-box"><div class="stat-val">${MC.fmtNum(g.avgSec)} ث</div><div class="stat-lbl">متوسط زمن الإجابة</div></div>
+          </div>
+
+          <div class="heatmap-grid">
+            ${MC.CURRICULUM.map(ch => {
+              const st = MC.getChapterStats(ch.id);
+              const heatCls = st.attempts === 0 ? "" : (st.acc >= 80 ? "heat-high" : (st.acc >= 50 ? "heat-mid" : "heat-low"));
+              const statusTxt = st.attempts === 0 ? "لم يُختبَر بعد" : (st.acc >= 80 ? "إتقان ممتاز" : (st.acc >= 50 ? "يحتاج تعزيزاً" : "يحتاج مراجعة"));
+              return `
+                <div class="heat-cell ${heatCls}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${ch.badgeIcon} الفصل ${MC.fmtNum(ch.num)}: ${ch.shortTitle}</strong>
+                    <span class="brand-pill">${MC.fmtNum(st.acc)}%</span>
+                  </div>
+                  <div style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">
+                    الحالة: ${statusTxt} • المحاولات: ${MC.fmtNum(st.attempts)} • الدروس: ${MC.fmtNum(st.completedLessons.length)}/${MC.fmtNum(ch.lessons.length)}
+                  </div>
+                  <a class="icon-btn" href="../${ch.file}" style="justify-content:center;margin-top:4px;">مراجعة الفصل ⬅️</a>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <button class="btn btn-primary" id="btnExportGlobalCSV">📊 تصدير التقرير التشخيصي الشامل (CSV)</button>
+        </div>
+      `;
+
+      document.getElementById("btnExportGlobalCSV").onclick = () => MC.exportCSV(null);
+    }
+
+    /* =========================================================================
+       ٦. التبويب السادس: مولّد الامتحانات وأوراق العمل المنهجية A4 (أبيض وأسود)
+       ========================================================================= */
+    function renderExamGeneratorTab() {
+      mainEl.innerHTML = `
+        <div class="panel">
+          <h2 class="panel-title">📝 مولّد الامتحانات المنهجية A4 (أبيض وأسود نقي)</h2>
+          <div class="form-grid">
+            <label class="field">عنوان ورقة الامتحان
+              <input id="inExamTitle" value="${examCfg.title}" />
+            </label>
+            <label class="field">عدد الأسئلة
+              <select id="inExamCount">
+                <option value="6" ${examCfg.count === 6 ? "selected" : ""}>${MC.fmtNum(6)} أسئلة (ورقة قصيرة)</option>
+                <option value="8" ${examCfg.count === 8 ? "selected" : ""}>${MC.fmtNum(8)} أسئلة (امتحان شهري)</option>
+                <option value="12" ${examCfg.count === 12 ? "selected" : ""}>${MC.fmtNum(12)} سؤالاً (امتحان شامل)</option>
+              </select>
+            </label>
+          </div>
+
+          <div style="font-size:0.88rem;font-weight:900;color:var(--accent-color);">اختر الفصول المشمولة في الامتحان:</div>
+          <div class="chip-group">
+            <button class="chip" id="btnExHalf">نصف السنة (١–٥)</button>
+            <button class="chip" id="btnExFull">الكتاب كاملاً (١–٩)</button>
+          </div>
+
+          <div class="ch-check-grid">
+            ${MC.CURRICULUM.map(ch => {
+              const sel = examCfg.chapters.includes(ch.num);
+              return `
+                <div class="ch-check-pill ${sel ? "selected" : ""}" data-exch="${ch.num}">
+                  <span>${sel ? "☑️" : "⬜"}</span>
+                  <span>ف${MC.fmtNum(ch.num)}: ${ch.shortTitle}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-success" id="btnPrintExamStudent">🖨️ توليد وطباعة نسخة التلميذ</button>
+            <button class="btn btn-secondary" id="btnPrintExamKey">🗝️ طباعة نموذج الإجابة للمعلم</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("inExamTitle").oninput = e => { examCfg.title = e.target.value; };
+      document.getElementById("inExamCount").onchange = e => { examCfg.count = Number(e.target.value); };
+      document.getElementById("btnExHalf").onclick = () => { examCfg.chapters = [1, 2, 3, 4, 5]; renderExamGeneratorTab(); };
+      document.getElementById("btnExFull").onclick = () => { examCfg.chapters = [1, 2, 3, 4, 5, 6, 7, 8, 9]; renderExamGeneratorTab(); };
+
+      document.querySelectorAll("[data-exch]").forEach(el => {
+        el.onclick = () => {
+          const n = Number(el.dataset.exch);
+          const idx = examCfg.chapters.indexOf(n);
+          if (idx >= 0) {
+            if (examCfg.chapters.length > 1) examCfg.chapters.splice(idx, 1);
+          } else {
+            examCfg.chapters.push(n);
+            examCfg.chapters.sort((a, b) => a - b);
+          }
+          MC.playTick(false);
+          renderExamGeneratorTab();
+        };
+      });
+
+      function buildAndPrintExam(withKey) {
+        const chList = examCfg.chapters.length ? examCfg.chapters : [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        const items = [];
+        for (let i = 0; i < examCfg.count; i++) {
+          const chNum = chList[i % chList.length];
+          items.push(generateQuestionForChapter(chNum));
+        }
+
+        const gridHTML = items.map((q, i) => `
+          <div class="print-item">
+            <div style="font-size:10.5pt;color:#333333;margin-bottom:3px;">${q.label}</div>
+            <div style="font-weight:bold;margin-bottom:8px;">(${MC.fmtNum(i + 1)}) ${q.prompt}</div>
+            <div class="print-answer">${withKey ? MC.fmtNum(q.correct) : "...................................................."}</div>
+          </div>
+        `).join("");
+
+        const titleFinal = withKey ? `نموذج الإجابة — ${examCfg.title}` : examCfg.title;
+        MC.printWorksheet(titleFinal, gridHTML, `الفصول المشمولة: ${chList.map(MC.fmtNum).join("، ")}`);
+      }
+
+      document.getElementById("btnPrintExamStudent").onclick = () => buildAndPrintExam(false);
+      document.getElementById("btnPrintExamKey").onclick = () => buildAndPrintExam(true);
+    }
+
+    renderTab();
+    console.log("تم تحميل الساحة التربوية الكبرى ومولّد الامتحانات بنجاح.");
+  </script>
+</body>
+</html>

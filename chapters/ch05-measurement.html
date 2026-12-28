@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D151C" />
+  <!-- PWA & App Icons -->
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="../icons/icon-192.png" />
+  <script src="../shared/pwa-install.js" defer></script>
+  <title>الفصل ٥: القياس — رياضيات الصف الثالث</title>
+  <link rel="stylesheet" href="../shared/core.css" />
+  <style>
+    /* =====================================================================
+       أنماط مختبر الساعة المدمج ومختبرات الطول والكتلة والسعة والأشهر الهجرية
+       ===================================================================== */
+    :root {
+      --hour-color: #3FA9F5;
+      --min-color: #F26457;
+      --pivot-color: #F7C948;
+      --clock-bezel: #5EC8F8;
+      --clock-face: #FFFFFF;
+      --clock-num-hour: #102435;
+      --clock-num-min: #072235;
+      --clock-tick: #8FA6B8;
+      --clock-tick-major: #1D72D8;
+    }
+
+    body[data-theme="light"] {
+      --hour-color: #1A6CD1;
+      --min-color: #D9382C;
+      --clock-bezel: #6CCBF6;
+    }
+
+    body[data-theme="contrast"] {
+      --hour-color: #00E5FF;
+      --min-color: #FF4D4D;
+      --pivot-color: #FFD700;
+      --clock-bezel: #FFD700;
+      --clock-num-hour: #000000;
+      --clock-num-min: #000000;
+      --clock-tick: #333333;
+      --clock-tick-major: #000000;
+    }
+
+    .clock-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      touch-action: pan-y;
+    }
+
+    .clock-svg {
+      width: min(76vw, 315px);
+      height: min(76vw, 315px);
+      max-width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: visible;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.24));
+      touch-action: pan-y;
+    }
+    @media (min-width: 820px) {
+      .clock-svg { width: min(40vw, 410px); height: min(40vw, 410px); }
+    }
+
+    .hand-grab, .hand-grab * {
+      cursor: grab;
+      touch-action: none;
+    }
+    .hand-grab.is-dragging, .hand-grab.is-dragging * {
+      cursor: grabbing;
+    }
+    .hand-grab.is-dragging .hand-knob {
+      filter: drop-shadow(0 0 8px rgba(247, 201, 72, 0.95));
+      stroke-width: 5;
+    }
+
+    .digital-box {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .digital-readout {
+      font-size: clamp(2.1rem, 5.5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .c-hour { color: var(--hour-color); }
+    .c-min { color: var(--min-color); }
+
+    .dual-reading {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-weight: 800;
+    }
+    .reading-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+
+    .step-nudge-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    @media (max-width: 440px) {
+      .step-nudge-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .nudge-btn {
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .nudge-btn:active { transform: scale(0.95); }
+
+    /* مختبر المسطرة والكتلة والسعة */
+    .measure-stage {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .measure-stage svg {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .conv-card {
+      background: var(--bg-card-alt);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: center;
+    }
+    .conv-result {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--accent-color);
+    }
+
+    /* شبكة الأشهر الهجرية الـ ١٢ */
+    .hijri-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .hijri-card {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 8px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s, border-color 0.2s;
+    }
+    .hijri-card:active { transform: scale(0.96); }
+    .hijri-card.active {
+      border-color: var(--accent-color);
+      background: rgba(94, 200, 248, 0.16);
+    }
+    .hijri-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      color: var(--accent-text);
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* جدول الرحلات والأوقات */
+    .sched-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+    .sched-table th {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 7px 5px;
+      color: var(--accent-color);
+      font-weight: 900;
+    }
+    .sched-table td {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 7px 5px;
+      font-weight: 800;
+    }
+
+    .lesson-card-box {
+      background: var(--bg-card-alt);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cups-visual {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+    }
+    .cup-pill {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(63, 169, 245, 0.2);
+      border: 1.5px solid var(--primary-blue);
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <script src="../shared/core.js"></script>
+  <script>
+    /* =========================================================================
+       الفصل الخامس: القياس (٧ دروس + مختبر الساعة والطول والكتلة والسعة والهجري)
+       ========================================================================= */
+    const MC = window.MathCore;
+    const CHAPTER_ID = "ch05";
+
+    let currentTab = "lab";
+    let labSubTool = "clock"; /* clock | units | hijri */
+
+    /* حالة مختبر الساعة التفاعلي المطوّر داخل الفصل الخامس */
+    let clockTime = { h: 5, m: 43, isPM: false }; /* مثال الكتاب ص ٨٢: ٥:٤٣ */
+    let clockOpts = {
+      showMinutes: true,
+      showSector: true,
+      showArc: false,
+      hideDigital: false,
+      format24: false,
+      snapStep: 1
+    };
+
+    /* حالة مختبر الطول والكتلة والسعة */
+    let unitLab = {
+      rulerCm: 12,
+      rulerObjIdx: 0,
+      convKind: "length", /* length | mass | capacity */
+      convVal: 4,
+      cupsCount: 5,
+      bottlesCount: 3
+    };
+
+    const RULER_OBJECTS = [
+      { name: "قلم رصاص ✏️", color: "#F59E0B", defaultCm: 12 },
+      { name: "ممحاة 🧽", color: "#EC4899", defaultCm: 5 },
+      { name: "فرشاة رسم 🖌️", color: "#3FA9F5", defaultCm: 15 },
+      { name: "مشبك ورق 📎", color: "#22C55E", defaultCm: 4 }
+    ];
+
+    /* الأشهر الهجرية الـ ١٢ بالترتيب الرسمي في الكتاب (ص ٨٤) */
+    const HIJRI_MONTHS = [
+      { n: 1, name: "مُحَرَّم", days: "٣٠ يوماً", note: "أول شهر في السنة الهجرية." },
+      { n: 2, name: "صَفَر", days: "٢٩ يوماً", note: "الشهر الثاني في السنة الهجرية، يأتي بعد محرم." },
+      { n: 3, name: "رَبِيعُ الأَوَّل", days: "٣٠ يوماً", note: "الشهر الثالث في السنة الهجرية." },
+      { n: 4, name: "رَبِيعُ الثَّانِي", days: "٢٩ يوماً", note: "الشهر الرابع في السنة الهجرية." },
+      { n: 5, name: "جُمَادَى الأُولَى", days: "٣٠ يوماً", note: "الشهر الخامس في السنة الهجرية." },
+      { n: 6, name: "جُمَادَى الآخِرَة", days: "٢٩ يوماً", note: "الشهر السادس في السنة الهجرية." },
+      { n: 7, name: "رَجَب", days: "٣٠ يوماً", note: "الشهر السابع في السنة الهجرية." },
+      { n: 8, name: "شَعْبَان", days: "٢٩ يوماً", note: "الشهر الثامن، ويأتي قبيل شهر رمضان." },
+      { n: 9, name: "رَمَضَان", days: "٣٠ يوماً", note: "الشهر التاسع، وهو الشهر الذي يصوم فيه المسلمون." },
+      { n: 10, name: "شَوَّال", days: "٢٩ يوماً", note: "الشهر العاشر، ويأتي بعد شهر رمضان." },
+      { n: 11, name: "ذُو القِعْدَة", days: "٣٠ يوماً", note: "الشهر الحادي عشر في السنة الهجرية." },
+      { n: 12, name: "ذُو الحِجَّة", days: "٢٩ أو ٣٠ يوماً", note: "الشهر الثاني عشر والأخير، وفيه يكون الحج." }
+    ];
+    let selectedHijriIdx = 0;
+
+    /* الدروس السبعة الرسمية للفصل الخامس وفق الكتاب المنهجي */
+    const LESSONS = [
+      {
+        n: 1,
+        title: "قياس الطول (سم، م، كم)",
+        page: 78,
+        learn: "نستعمل السنتيمتر (سم) لقياس الأطوال الصغيرة مثل القلم والكتاب، والمتر (م) للأطوال المتوسطة مثل السبورة وارتفاع المدرسة، والكيلومتر (كم) للمسافات البعيدة بين المدن. العلاقة: ١ م = ١٠٠ سم، و ١ كم = ١٠٠٠ م.",
+        example: "اشترى ماجد سجادة طولها ٣٠٠ سم؛ وبما أن ١ م = ١٠٠ سم فإن طولها ٣ أمتار.",
+        checkPrompt: "أكمل التحويل:  ٦ كم = ............ متراً (اكتب العدد فقط):",
+        checkAnswer: 6000,
+        checkHint: "كل ١ كيلومتر يساوي ١٠٠٠ متر؛ إذن ٦ كم = ٦٠٠٠ م.",
+        talk: "أتحدث: ما الوحدة الأنسب لقياس طول السيارة (سم أم م أم كم)؟ بيّن كيف عرفت ذلك.",
+        think: "أفكر: طول كتاب الرياضيات ٣٠ سم، وطول السبورة ٣ م، والمسافة بين بغداد والموصل تقاس بالكيلومتر.",
+        family: "أتواصل: قس مع طفلك طول كتابه وقلمه بالمسطرة (سم) وطول غرفته بالخطوات والأمتار."
+      },
+      {
+        n: 2,
+        title: "قياس الكتلة (غم، كغم)",
+        page: 80,
+        learn: "نقيس كتل الأشياء الخفيفة بالغرام (غم) مثل مشبك الورق والخاتم، ونقيس كتل الأشياء الثقيلة بالكيلوغرام (كغم) مثل علبة الحليب وصندوق البرتقال. العلاقة: ١٠٠٠ غرام = ١ كيلوغرام.",
+        example: "اشترى ماهر بطيخة كتلتها ٤٠٠٠ غرام ← ٤٠٠٠ غم = ٤ كغم.",
+        checkPrompt: "أكمل التحويل:  ٧ كغم = ............ غرام (اكتب العدد فقط):",
+        checkAnswer: 7000,
+        checkHint: "كل ١ كيلوغرام يساوي ١٠٠٠ غرام؛ إذن ٧ كغم = ٧٠٠٠ غم.",
+        talk: "أتحدث: ما الوحدة الأنسب لقياس كتلة الكرسي؟ ولماذا لا نستعمل الغرام؟",
+        think: "أفكر: كتلة مشبك الورق ١ غرام تقريباً، وكتلة علبة الحليب ١ كغم تقريباً، و ٦٠٠٠ غم = ٦ كغم.",
+        family: "أتواصل: تفحّص مع طفلك أوزان السلع المنزلية المكتوبة على العبوات بالغرام والكيلوغرام."
+      },
+      {
+        n: 3,
+        title: "الوقت بالدقائق (قراءتا «و» و«إلا»)",
+        page: 82,
+        learn: "لقراءة الساعة بالدقائق نبدأ من ١٢ ونعدّ قفزياً خمسات إلى الأمام ثم نعدّ الدقائق المتبقية. ويمكننا أيضاً العدّ قفزياً خمسات إلى الوراء من ١٢ لقراءة الوقت بصيغة «إلا» قبل الساعة الكاملة.",
+        example: "الساعة ٥:٤٣ تُقرأ بطريقتين: (الخامسة وثلاث وأربعون دقيقة) أو (السادسة إلا سبع عشرة دقيقة).",
+        checkPrompt: "الساعة ٩:٤٤ هي نفسها الساعة ١٠ إلا كم دقيقة؟ اكتب عدد الدقائق المتبقية:",
+        checkAnswer: 16,
+        checkHint: "الساعة الكاملة ٦٠ دقيقة؛ اطرح ٦٠ − ٤٤ = ١٦ دقيقة.",
+        talk: "أتحدث: فسّر لماذا تكون الساعة ٩:٤٤ هي نفسها الساعة ١٠ إلا ١٦ دقيقة.",
+        think: "اكتشف الخطأ: إذا كان عقرب الساعات قريباً من ٨ وعقرب الدقائق على الدقيقة ٤٦ (٨ إلا ١٤ دقيقة) فكيف نقرؤها بالصيغتين؟ (٧:٤٦).",
+        family: "أتواصل: افتح مختبر الساعة في الأعلى وحرّك العقربين واطلب من طفلك قراءة الوقت بطريقتين (و / إلا)."
+      },
+      {
+        n: 4,
+        title: "السنة الهجرية",
+        page: 84,
+        learn: "تتكون السنة الهجرية من ١٢ شهراً قمرياً في كل منها ٢٩ أو ٣٠ يوماً، تبدأ بشهر «محرم» وتنتهي بشهر «ذو الحجة»، وسُمّيت هجرية نسبةً لهجرة النبي محمد صلى الله عليه وآله وسلم من مكة إلى المدينة.",
+        example: "الشهر الرابع هو ربيع الثاني، والتاسع رمضان (شهر الصوم)، والثاني عشر ذو الحجة (شهر الحج).",
+        checkPrompt: "ما رقم ترتيب شهر «رجب» في السنة الهجرية؟ (اكتب الرقم من ١ إلى ١٢):",
+        checkAnswer: 7,
+        checkHint: "عدّ من البداية: ١ محرم، ٢ صفر، ٣ ربيع الأول، ٤ ربيع الثاني، ٥ جمادى الأولى، ٦ جمادى الآخرة، ٧ رجب.",
+        talk: "أتحدث: اقرأ أشهر السنة الهجرية الإثني عشر مرتّبة بصوت واضح.",
+        think: "اكتشف الخطأ: قال كامل إن الأشهر الثلاثة الأولى هي ربيع الأول، ربيع الثاني، جمادى الأولى. الصواب أنها: محرم، صفر، ربيع الأول.",
+        family: "أتواصل: راجع مع طفلك عجلة الأشهر الهجرية التفاعلية في المختبر وتعرفا على الشهر الهجري الحالي."
+      },
+      {
+        n: 5,
+        title: "وحدات السعة غير المعيارية",
+        page: 86,
+        learn: "السعة هي كمية السائل التي يمكن أن يحتويها الوعاء. لمقارنة سعة وعاءين نملأ أحدهما بالماء ونسكبه في الآخر؛ ويمكن تقدير السعة بوحدات غير معيارية مثل الكوب والملعقة.",
+        example: "لمعرفة كم كوباً يسع الإبريق، نملأ الإبريق ونسكب الماء في الأكواب حتى يفرغ ثم نعدّ الأكواب الممتلئة.",
+        checkPrompt: "إذا كانت سعة قارورة الماء الواحدة ٥ أكواب، فما سعة ٤ قوارير بالأكواب؟",
+        checkAnswer: 20,
+        checkHint: "نجمع ٥ + ٥ + ٥ + ٥ (أو ٤ × ٥) = ٢٠ كوباً.",
+        talk: "أتحدث: كيف أحدّد عملياً أي وعاءين أكبر سعةً؟",
+        think: "مسألة مفتوحة: اختر وعاءين في المنزل (إبريق وقدر) وقارن بين سعتيهما باستخدام كوب واحد.",
+        family: "أتواصل: نفّذ تجربة سكب الماء بالأكواب مع طفلك في المطبخ لمعرفة سعة إبريق الشاي أو قارورة الماء."
+      },
+      {
+        n: 6,
+        title: "قياس السعة (اللتر والمللتر)",
+        page: 89,
+        learn: "نستعمل اللتر لقياس السعات الكبيرة (مثل حوض الأسماك، علبة الحليب الكبيرة، وقدر الطهي)، ونستعمل المللتر لقياس السعات الصغيرة (مثل الملعقة وإبرة الطبيب وقطّارة الدواء). العلاقة: ١ لتر = ١٠٠٠ مللتر.",
+        example: "اشترى ناصر قنينة زيت سعتها ٣٠٠٠ مللتر ← وبما أن ١٠٠٠ مللتر = ١ لتر فإن سعتها ٣ لترات.",
+        checkPrompt: "اشترى سعيد علبة طلاء سعتها ٥ لترات. كم مللتراً سعة علبة الطلاء؟",
+        checkAnswer: 5000,
+        checkHint: "كل ١ لتر يساوي ١٠٠٠ مللتر؛ إذن ٥ لترات = ٥٠٠٠ مللتر.",
+        talk: "أتحدث: هل يتسع حوض الاستحمام إلى لتر واحد من الماء أم أكثر بكثير؟",
+        think: "أفكر: اذكر شيئاً تُقاس سعته باللتر (مثل خزان الماء أو قنينة الزيت الكبيرة) وشيئاً بالمللتر (مثل حقنة الدواء).",
+        family: "أتواصل: اقرأ مع طفلك السعة المكتوبة باللتر والمللتر على علب العصير والحليب والماء في المنزل."
+      },
+      {
+        n: 7,
+        title: "خطة حل المسألة (استعمل جدولاً)",
+        page: 91,
+        learn: "نستعمل الجداول المنظمة لمقارنة أزمنة الابتداء والانتهاء وحساب المدة المستغرقة لكل نشاط أو رحلة بدقة وسرعة.",
+        example: "بدأ علي حل واجبه الساعة ٤:٠٠ وانتهى ٥:٤٥ (استغرق ساعة و٤٥ دقيقة، أي أقل من ساعتين)، بينما انتهى أسامة ٦:١٥ (ساعتان و١٥ دقيقة).",
+        checkPrompt: "بدأ عبد الله لعب كرة القدم الساعة ١٢:٠٠ وانتهى الساعة ١٢:٥٠. كم دقيقة استغرق اللعب؟",
+        checkAnswer: 50,
+        checkHint: "من ١٢:٠٠ إلى ١٢:٥٠ مرت ٥٠ دقيقة بالضبط.",
+        talk: "أتحدث: كيف يساعدنا جدول أوقات الإقلاع والوصول في مطار بغداد الدولي على حساب مدة كل رحلة؟",
+        think: "مسألة: طائرة تقلع الساعة ١٠:٣٠ وتصل الساعة ١٢:٤٥ تستغرق ساعتين و١٥ دقيقة (أكثر من ساعتين).",
+        family: "أتواصل: صمّم مع طفلك جدولاً بسيطاً لنشاطاته يوم السبت مع زمن الابتداء والانتهاء."
+      }
+    ];
+
+    let activeLessonIdx = 0;
+
+    /* حالة التمارين والاختبارات */
+    let drillType = "practice"; /* pre | practice | test */
+    let drillSkillFilter = "all";
+    let drillState = { qIdx: 0, qTotal: 6, stars: 0, wrongTries: 0, answered: false, currentQ: null, startedAt: Date.now() };
+
+    /* حالة لعبتي الفصل */
+    let gameMode = "units"; /* units | clockChallenge */
+    let unitGame = { q: null, score: 0, answered: false };
+    let clockGame = { target: { h: 7, m: 45 }, user: { h: 12, m: 0, isPM: false }, score: 0, solved: false, wrongTries: 0, levelStep: 5 };
+
+    /* حالة المسابقة الصفية الثنائية */
+    let raceState = { active: false, roundsTotal: 5, round: 1, scoreA: 0, scoreB: 0, q: null, locked: false, timeLeft: 0, timerHandle: null };
+
+    const mainEl = MC.mountShell({
+      pageTitle: "🕒 الفصل ٥: القياس",
+      homeHref: "../index.html",
+      guidePoints: [
+        "المختبر يضم ٣ أدوات تفاعلية: «مختبر الساعة المطوّر» (اسحب مقبض العقربين باستمرار لعدة دقائق وساعات مع قراءتي و/إلا)، و«مختبر الطول والكتلة والسعة»، و«عجلة الأشهر الهجرية الـ ١٢».",
+        "في التبويب الثاني تجد دروس القياس السبعة بفقرات الكتاب الست مع تحقق فوري.",
+        "في لعبة الفصل جرّب «خبير الوحدات والتحويلات» و«تحدي ضبط الساعة بالدقائق»."
+      ],
+      tabs: [
+        { id: "lab", icon: "🧪", label: "المختبر" },
+        { id: "lessons", icon: "📖", label: "الدروس" },
+        { id: "drill", icon: "🎯", label: "تدرّب" },
+        { id: "game", icon: "🎮", label: "لعبة" },
+        { id: "race", icon: "🏆", label: "مسابقة" },
+        { id: "teacher", icon: "👨‍🏫", label: "للمعلم" }
+      ],
+      onTabChange: tab => {
+        clearRaceTimer();
+        currentTab = tab;
+        if (tab === "drill" && !drillState.currentQ) nextDrillQuestion();
+        renderTab();
+      }
+    });
+
+    MC.onUIChange(() => renderTab());
+
+    /* قراءة معاملات الرابط للفتح المباشر لدرس أو تبويب */
+    (function handleIncomingQuery() {
+      const lessonParam = MC.getQueryParam("lesson");
+      const tabParam = MC.getQueryParam("tab");
+      if (lessonParam) {
+        const idx = Number(lessonParam) - 1;
+        if (idx >= 0 && idx < LESSONS.length) {
+          activeLessonIdx = idx;
+          currentTab = "lessons";
+          MC.setActiveNav("lessons");
+        }
+      } else if (tabParam && ["lab", "lessons", "drill", "game", "race", "teacher"].includes(tabParam)) {
+        currentTab = tabParam;
+        MC.setActiveNav(tabParam);
+      }
+    })();
+
+    function clearRaceTimer() {
+      if (raceState.timerHandle) {
+        clearInterval(raceState.timerHandle);
+        raceState.timerHandle = null;
+      }
+    }
+
+    /* =========================================================================
+       أدوات الساعة المتجهة (SVG) + محرك القراءتين العربيتين (و / إلا) + السحب السلس
+       ========================================================================= */
+    const HOUR_NAMES = [
+      "", "الواحدة", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة",
+      "السابعة", "الثامنة", "التاسعة", "العاشرة", "الحادية عشرة", "الثانية عشرة"
+    ];
+
+    function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+    function formatClockDigital(h12, m, isPM = false, use24 = false) {
+      let hh = h12 % 12 || 12;
+      if (use24) {
+        const h24 = (h12 % 12) + (isPM ? 12 : 0);
+        return { hStr: MC.fmtNum(pad2(h24)), mStr: MC.fmtNum(pad2(m)) };
+      }
+      return { hStr: MC.fmtNum(hh), mStr: MC.fmtNum(pad2(m)) };
+    }
+
+    function arabicMinWords(m) {
+      const onesFem = ["", "واحدة", "اثنتان", "ثلاث", "أربع", "خمس", "ست", "سبع", "ثماني", "تسع"];
+      const tens = ["", "عشر", "عشرون", "ثلاثون", "أربعون", "خمسون"];
+      if (m === 1) return "دقيقة واحدة";
+      if (m === 2) return "دقيقتان";
+      if (m >= 3 && m <= 10) return `${m === 10 ? "عشر" : onesFem[m]} دقائق`;
+      if (m === 11) return "إحدى عشرة دقيقة";
+      if (m === 12) return "اثنتا عشرة دقيقة";
+      if (m >= 13 && m <= 19) return `${onesFem[m - 10]} عشرة دقيقة`;
+      const t = Math.floor(m / 10), o = m % 10;
+      if (o === 0) return `${tens[t]} دقيقة`;
+      return `${onesFem[o]} و${tens[t]} دقيقة`;
+    }
+
+    /* الصياغة المزدوجة المطابقة لصفحة ٨٢ في كتاب الصف الثالث (العد للأمام «و» والعد للوراء «إلا») */
+    function getDualClockReadings(h12, m, isPM = null) {
+      const normH = ((h12 - 1) % 12 + 12) % 12 + 1;
+      const nextH = (normH % 12) + 1;
+      const period = isPM === null ? "" : (isPM ? " مساءً" : " صباحاً");
+
+      let forwardText = "";
+      if (m === 0) forwardText = `الساعة ${HOUR_NAMES[normH]} تماماً`;
+      else if (m === 15) forwardText = `الساعة ${HOUR_NAMES[normH]} والربع (${MC.fmtNum(15)} دقيقة)`;
+      else if (m === 30) forwardText = `الساعة ${HOUR_NAMES[normH]} والنصف (${MC.fmtNum(30)} دقيقة)`;
+      else forwardText = `الساعة ${HOUR_NAMES[normH]} و${arabicMinWords(m)}`;
+
+      let backwardText = "";
+      if (m > 30) {
+        const rem = 60 - m;
+        if (rem === 15) backwardText = `الساعة ${HOUR_NAMES[nextH]} إلا ربعاً (${MC.fmtNum(15)} دقيقة)`;
+        else backwardText = `الساعة ${HOUR_NAMES[nextH]} إلا ${arabicMinWords(rem)}`;
+      }
+
+      const spoken = m === 0
+        ? `الساعة ${HOUR_NAMES[normH]} تماماً${period}`
+        : `الساعة ${HOUR_NAMES[normH]} و${arabicMinWords(m)}${period}${backwardText ? "، وتُقرأ أيضاً: " + backwardText : ""}`;
+
+      return { forwardText: forwardText + period, backwardText, spoken };
+    }
+
+    function polarToXY(cx, cy, r, deg) {
+      const rad = (deg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function buildSectorPath(cx, cy, r, startDeg, endDeg) {
+      let sweep = ((endDeg - startDeg) % 360 + 360) % 360;
+      if (sweep === 0) return "";
+      const p1 = polarToXY(cx, cy, r, startDeg);
+      const p2 = polarToXY(cx, cy, r, startDeg + sweep);
+      return `M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+    }
+
+    function renderClockSVG(opts) {
+      const {
+        id = "ch5Clock", h = 5, m = 43, interactive = true,
+        showMinutes = clockOpts.showMinutes, showSector = clockOpts.showSector,
+        showArc = clockOpts.showArc, monochrome = false, blankHands = false
+      } = opts;
+
+      const cx = 160, cy = 160;
+      const normH = ((h - 1) % 12 + 12) % 12 + 1;
+      const minAngle = m * 6;
+      const hourAngle = (normH % 12) * 30 + m * 0.5;
+
+      const bezelFill = monochrome ? "#FFFFFF" : "var(--clock-bezel)";
+      const faceFill = monochrome ? "#FFFFFF" : "var(--clock-face)";
+      const hourCol = monochrome ? "#000000" : "var(--hour-color)";
+      const minCol = monochrome ? "#000000" : "var(--min-color)";
+      const numHourCol = monochrome ? "#000000" : "var(--clock-num-hour)";
+      const numMinCol = monochrome ? "#000000" : "var(--clock-num-min)";
+      const tickCol = monochrome ? "#666666" : "var(--clock-tick)";
+      const tickMajCol = monochrome ? "#000000" : "var(--clock-tick-major)";
+      const pivotCol = monochrome ? "#000000" : "var(--pivot-color)";
+
+      let ticks = "";
+      for (let i = 0; i < 60; i++) {
+        const maj = i % 5 === 0;
+        const p1 = polarToXY(cx, cy, 118, i * 6);
+        const p2 = polarToXY(cx, cy, maj ? 107 : 112, i * 6);
+        ticks += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${maj ? tickMajCol : tickCol}" stroke-width="${maj ? 3.2 : 1.6}" stroke-linecap="round"/>`;
+      }
+
+      let hourNums = "";
+      for (let i = 1; i <= 12; i++) {
+        const pos = polarToXY(cx, cy, 81, i * 30);
+        hourNums += `<text x="${pos.x.toFixed(1)}" y="${(pos.y + 7.5).toFixed(1)}" text-anchor="middle" fill="${numHourCol}" font-size="22" font-weight="900" font-family="Segoe UI, Arial, sans-serif">${MC.fmtNum(i)}</text>`;
+      }
+
+      let minNums = "";
+      if (showMinutes && !monochrome) {
+        for (let i = 0; i < 60; i += 5) {
+          const pos = polarToXY(cx, cy, 138, i * 6);
+          const lbl = i === 0 ? MC.fmtNum("00") : MC.fmtNum(i);
+          minNums += `<text x="${pos.x.toFixed(1)}" y="${(pos.y + 5).toFixed(1)}" text-anchor="middle" fill="${numMinCol}" font-size="14.5" font-weight="900" font-family="Segoe UI, Arial, sans-serif">${lbl}</text>`;
+        }
+      }
+
+      let overlays = "";
+      if (!monochrome && !blankHands) {
+        const secD = showSector ? buildSectorPath(cx, cy, 119, (normH % 12) * 30, (normH % 12) * 30 + 30) : "";
+        const arcD = (showArc && m > 0) ? buildSectorPath(cx, cy, 119, 0, minAngle) : "";
+        overlays = `
+          <path class="svg-sector-path" d="${secD}" fill="rgba(43,138,239,0.18)"/>
+          <path class="svg-arc-path" d="${arcD}" fill="rgba(242,100,87,0.14)"/>
+        `;
+      }
+
+      let hands = `<circle cx="160" cy="160" r="5" fill="#000000"/>`;
+      if (!blankHands) {
+        hands = `
+          <g class="svg-hour-hand ${interactive ? "hand-grab" : ""}" data-hand="hour" transform="rotate(${hourAngle.toFixed(2)} 160 160)">
+            <line x1="160" y1="176" x2="160" y2="106" stroke="${hourCol}" stroke-width="10" stroke-linecap="round"/>
+            ${interactive && !monochrome ? `<circle class="hand-knob" cx="160" cy="106" r="8.5" fill="#FFFFFF" stroke="${hourCol}" stroke-width="3.6"/>` : ""}
+            ${interactive ? `<line x1="160" y1="160" x2="160" y2="106" stroke="transparent" stroke-width="32" stroke-linecap="round"/><circle cx="160" cy="106" r="28" fill="transparent"/>` : ""}
+          </g>
+          <g class="svg-minute-hand ${interactive ? "hand-grab" : ""}" data-hand="minute" transform="rotate(${minAngle.toFixed(2)} 160 160)">
+            <line x1="160" y1="178" x2="160" y2="57" stroke="${minCol}" stroke-width="6" stroke-linecap="round"/>
+            ${interactive && !monochrome ? `<circle class="hand-knob" cx="160" cy="57" r="8.5" fill="#FFFFFF" stroke="${minCol}" stroke-width="3.4"/>` : ""}
+            ${interactive ? `<line x1="160" y1="160" x2="160" y2="57" stroke="transparent" stroke-width="30" stroke-linecap="round"/><circle cx="160" cy="57" r="28" fill="transparent"/>` : ""}
+          </g>
+          <circle cx="160" cy="160" r="${monochrome ? 5.5 : 11.5}" fill="${pivotCol}"/>
+        `;
+      }
+
+      return `
+        <svg id="${id}" class="clock-svg" viewBox="0 0 320 320" role="img" aria-label="ساعة تناظرية تفاعلية">
+          <circle cx="160" cy="160" r="${monochrome ? 148 : 155}" fill="${bezelFill}" stroke="${monochrome ? "#000000" : "none"}" stroke-width="${monochrome ? 3 : 0}"/>
+          <circle cx="160" cy="160" r="121" fill="${faceFill}" stroke="${monochrome ? "#000000" : "none"}" stroke-width="${monochrome ? 1.5 : 0}"/>
+          ${overlays}${ticks}${hourNums}${minNums}${hands}
+        </svg>
+      `;
+    }
+
+    function updateClockInPlace(svgEl, t, vOpts = {}) {
+      if (!svgEl) return;
+      const normH = ((t.h - 1) % 12 + 12) % 12 + 1;
+      const minAng = vOpts.minAngle !== undefined ? vOpts.minAngle : (t.m * 6);
+      const hourAng = vOpts.hourAngle !== undefined ? vOpts.hourAngle : ((normH % 12) * 30 + t.m * 0.5);
+
+      const hg = svgEl.querySelector(".svg-hour-hand");
+      const mg = svgEl.querySelector(".svg-minute-hand");
+      if (hg) hg.setAttribute("transform", `rotate(${hourAng.toFixed(2)} 160 160)`);
+      if (mg) mg.setAttribute("transform", `rotate(${minAng.toFixed(2)} 160 160)`);
+
+      const showSec = vOpts.showSector !== undefined ? vOpts.showSector : clockOpts.showSector;
+      const showArc = vOpts.showArc !== undefined ? vOpts.showArc : clockOpts.showArc;
+      const sp = svgEl.querySelector(".svg-sector-path");
+      if (sp) sp.setAttribute("d", showSec ? buildSectorPath(160, 160, 119, (normH % 12) * 30, (normH % 12) * 30 + 30) : "");
+      const ap = svgEl.querySelector(".svg-arc-path");
+      if (ap) {
+        const mn = ((minAng % 360) + 360) % 360;
+        ap.setAttribute("d", (showArc && mn > 0.5) ? buildSectorPath(160, 160, 119, 0, mn) : "");
+      }
+    }
+
+    function timeToMins(t) { return ((t.h % 12) + (t.isPM ? 12 : 0)) * 60 + t.m; }
+    function minsToTime(total) {
+      const w = ((Math.round(total) % 1440) + 1440) % 1440;
+      const h24 = Math.floor(w / 60);
+      return { h: h24 % 12 || 12, m: w % 60, isPM: h24 >= 12 };
+    }
+    function timeDiffMin(t1, t2) {
+      const m1 = (t1.h % 12) * 60 + t1.m;
+      const m2 = (t2.h % 12) * 60 + t2.m;
+      const d = Math.abs(m1 - m2);
+      return Math.min(d, 720 - d);
+    }
+
+    function bindSmoothClockDrag(svgEl, getTime, setTime, snapStep, onChange, getVOpts = () => ({})) {
+      if (!svgEl) return;
+      let activeHand = null, activeGroup = null, prevDeg = 0, totalFloat = 0, lastSnap = 0;
+
+      function angleOf(e) {
+        const r = svgEl.getBoundingClientRect();
+        let d = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * (180 / Math.PI) + 90;
+        if (d < 0) d += 360;
+        return d;
+      }
+
+      svgEl.addEventListener("pointerdown", e => {
+        const g = e.target.closest("[data-hand]");
+        if (!g) return;
+        e.preventDefault();
+        activeHand = g.dataset.hand;
+        activeGroup = g;
+        activeGroup.classList.add("is-dragging");
+        try { svgEl.setPointerCapture(e.pointerId); } catch (_) {}
+        prevDeg = angleOf(e);
+        totalFloat = timeToMins(getTime());
+        lastSnap = Math.round(totalFloat);
+      });
+
+      svgEl.addEventListener("pointermove", e => {
+        if (!activeHand) return;
+        e.preventDefault();
+        const deg = angleOf(e);
+        let delta = deg - prevDeg;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        prevDeg = deg;
+
+        totalFloat += activeHand === "minute" ? (delta / 6) : (delta * 2);
+        const step = snapStep || 1;
+        const snapped = Math.round(totalFloat / step) * step;
+        const snappedTime = minsToTime(snapped);
+
+        const sw = ((totalFloat % 720) + 720) % 720;
+        updateClockInPlace(svgEl, snappedTime, { ...getVOpts(), minAngle: (sw % 60) * 6, hourAngle: sw * 0.5 });
+
+        if (snapped !== lastSnap) {
+          lastSnap = snapped;
+          MC.playTick(snappedTime.m % 5 === 0);
+          setTime(snappedTime);
+          onChange();
+        }
+      });
+
+      svgEl.addEventListener("touchmove", e => { if (activeHand) e.preventDefault(); }, { passive: false });
+
+      function endDrag(e) {
+        if (!activeHand) return;
+        if (activeGroup) activeGroup.classList.remove("is-dragging");
+        activeHand = null; activeGroup = null;
+        try { svgEl.releasePointerCapture(e.pointerId); } catch (_) {}
+        updateClockInPlace(svgEl, getTime(), getVOpts());
+      }
+      svgEl.addEventListener("pointerup", endDrag);
+      svgEl.addEventListener("pointercancel", endDrag);
+    }
+
+    /* =========================================================================
+       ١. التبويب الأول: المختبر الحر (الساعة المطوّرة + الطول/الكتلة/السعة + الهجري)
+       ========================================================================= */
+    function renderTab() {
+      if (currentTab === "lab") renderLabTab();
+      else if (currentTab === "lessons") renderLessonsTab();
+      else if (currentTab === "drill") renderDrillTab();
+      else if (currentTab === "game") renderGameTab();
+      else if (currentTab === "race") renderRaceTab();
+      else if (currentTab === "teacher") renderCh5TeacherTab();
+      MC.updateScrollHelper();
+    }
+
+    function renderLabTab() {
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="chip-group">
+            <button class="chip ${labSubTool === "clock" ? "active" : ""}" data-sub="clock">🕒 مختبر الساعة بالدقائق</button>
+            <button class="chip ${labSubTool === "units" ? "active" : ""}" data-sub="units">📏 مختبر الطول والكتلة والسعة</button>
+            <button class="chip ${labSubTool === "hijri" ? "active" : ""}" data-sub="hijri">🌙 عجلة السنة الهجرية (١٢ شهراً)</button>
+          </div>
+        </div>
+        <div id="labSubHost"></div>
+      `;
+
+      document.querySelectorAll("[data-sub]").forEach(b => {
+        b.onclick = () => { labSubTool = b.dataset.sub; MC.playTick(false); renderLabTab(); };
+      });
+
+      const host = document.getElementById("labSubHost");
+      if (labSubTool === "clock") renderClockLab(host);
+      else if (labSubTool === "units") renderUnitsLab(host);
+      else renderHijriLab(host);
+    }
+
+    function renderClockLab(host) {
+      const dig = formatClockDigital(clockTime.h, clockTime.m, clockTime.isPM, clockOpts.format24);
+      const rd = getDualClockReadings(clockTime.h, clockTime.m, clockTime.isPM);
+      const hid = clockOpts.hideDigital;
+
+      host.innerHTML = `
+        <div class="split-layout">
+          <div class="panel clock-stage">
+            <div class="mascot-bar">
+              ${MC.renderMascotSVG("happy")}
+              <div class="mascot-text">اسحب مقبض العقرب الأزرق أو الأحمر باستمرار لعدة دقائق أو ساعات، وتعلّم القراءتين («و» و«إلا»)!</div>
+            </div>
+            <div id="ch5ClockHost">${renderClockSVG({ id: "ch5Clock", h: clockTime.h, m: clockTime.m })}</div>
+          </div>
+
+          <div class="panel">
+            <div class="digital-box" id="ch5DigBox">
+              <div class="digital-readout">
+                ${hid ? "؟؟ : ؟؟" : `<span class="c-hour">${dig.hStr}</span>:<span class="c-min">${dig.mStr}</span>`}
+              </div>
+              <div class="dual-reading">
+                <div class="reading-pill">
+                  <strong>العدّ للأمام (و):</strong> ${hid ? "مخفي للاختبار الشفهي" : rd.forwardText}
+                </div>
+                ${!hid && rd.backwardText ? `
+                  <div class="reading-pill" style="border-color:var(--min-color);">
+                    <strong>العدّ للوراء (إلا):</strong> ${rd.backwardText}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+
+            <button class="btn btn-primary" id="btnSpeakClock">🔊 اقرأ الوقت بالصيغتين</button>
+
+            <div class="step-nudge-grid" id="clockNudge">
+              <button class="nudge-btn" data-n="-60">-${MC.fmtNum(1)} ساعة</button>
+              <button class="nudge-btn" data-n="-15">-${MC.fmtNum(15)} د</button>
+              <button class="nudge-btn" data-n="-1">-${MC.fmtNum(1)} د</button>
+              <button class="nudge-btn" data-n="1">+${MC.fmtNum(1)} د</button>
+              <button class="nudge-btn" data-n="15">+${MC.fmtNum(15)} د</button>
+              <button class="nudge-btn" data-n="60">+${MC.fmtNum(1)} ساعة</button>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="btnClockNow">🕒 الوقت الآن</button>
+              <button class="btn btn-secondary" id="btnClockRand">🎲 فاجئني</button>
+            </div>
+
+            <div class="chip-group" id="clockSnaps">
+              ${[1, 5, 15, 30, 60].map(s => `<button class="chip ${clockOpts.snapStep === s ? "active" : ""}" data-cs="${s}">${s === 60 ? "ساعة" : MC.fmtNum(s) + " د"}</button>`).join("")}
+            </div>
+
+            <div class="toggle-list">
+              <div class="toggle-item" id="tCMin"><span>أرقام الدقائق</span><div class="switch ${clockOpts.showMinutes ? "on" : ""}"></div></div>
+              <div class="toggle-item" id="tCSec"><span>قطاع الساعة</span><div class="switch ${clockOpts.showSector ? "on" : ""}"></div></div>
+              <div class="toggle-item" id="tCArc"><span>قوس الدقائق</span><div class="switch ${clockOpts.showArc ? "on" : ""}"></div></div>
+              <div class="toggle-item" id="tCHide"><span>إخفاء الرقمي</span><div class="switch ${clockOpts.hideDigital ? "on" : ""}"></div></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const svgEl = document.getElementById("ch5Clock");
+
+      function updateReadoutOnly() {
+        const d = formatClockDigital(clockTime.h, clockTime.m, clockTime.isPM, clockOpts.format24);
+        const r = getDualClockReadings(clockTime.h, clockTime.m, clockTime.isPM);
+        const box = document.getElementById("ch5DigBox");
+        if (!box) return;
+        box.innerHTML = `
+          <div class="digital-readout">${clockOpts.hideDigital ? "؟؟ : ؟؟" : `<span class="c-hour">${d.hStr}</span>:<span class="c-min">${d.mStr}</span>`}</div>
+          <div class="dual-reading">
+            <div class="reading-pill"><strong>العدّ للأمام (و):</strong> ${clockOpts.hideDigital ? "مخفي للاختبار الشفهي" : r.forwardText}</div>
+            ${!clockOpts.hideDigital && r.backwardText ? `<div class="reading-pill" style="border-color:var(--min-color);"><strong>العدّ للوراء (إلا):</strong> ${r.backwardText}</div>` : ""}
+          </div>
+        `;
+      }
+
+      bindSmoothClockDrag(svgEl, () => clockTime, t => { clockTime = t; }, clockOpts.snapStep, updateReadoutOnly);
+
+      document.getElementById("btnSpeakClock").onclick = () => {
+        const r = getDualClockReadings(clockTime.h, clockTime.m, clockTime.isPM);
+        MC.speakArabic(r.spoken, document.getElementById("ch5DigBox"), true);
+      };
+      document.querySelectorAll("#clockNudge .nudge-btn").forEach(b => {
+        b.onclick = () => {
+          clockTime = minsToTime(timeToMins(clockTime) + Number(b.dataset.n));
+          MC.playTick(true);
+          updateClockInPlace(svgEl, clockTime);
+          updateReadoutOnly();
+        };
+      });
+      document.getElementById("btnClockNow").onclick = () => {
+        const now = new Date();
+        const h24 = now.getHours();
+        clockTime = { h: h24 % 12 || 12, m: now.getMinutes(), isPM: h24 >= 12 };
+        MC.playTick(true);
+        updateClockInPlace(svgEl, clockTime);
+        updateReadoutOnly();
+      };
+      document.getElementById("btnClockRand").onclick = () => {
+        clockTime = { h: 1 + Math.floor(Math.random() * 12), m: Math.floor(Math.random() * 60), isPM: Math.random() > 0.5 };
+        MC.playTick(true);
+        updateClockInPlace(svgEl, clockTime);
+        updateReadoutOnly();
+      };
+      document.querySelectorAll("#clockSnaps .chip").forEach(b => {
+        b.onclick = () => { clockOpts.snapStep = Number(b.dataset.cs); renderClockLab(host); };
+      });
+      document.getElementById("tCMin").onclick = () => { clockOpts.showMinutes = !clockOpts.showMinutes; renderClockLab(host); };
+      document.getElementById("tCSec").onclick = () => { clockOpts.showSector = !clockOpts.showSector; renderClockLab(host); };
+      document.getElementById("tCArc").onclick = () => { clockOpts.showArc = !clockOpts.showArc; renderClockLab(host); };
+      document.getElementById("tCHide").onclick = () => { clockOpts.hideDigital = !clockOpts.hideDigital; renderClockLab(host); };
+    }
+
+    function renderRulerSVG(cmVal, obj) {
+      const maxCm = 18;
+      const startX = 24;
+      const pxPerCm = 24;
+      const objW = cmVal * pxPerCm;
+
+      let marks = "";
+      for (let i = 0; i <= maxCm; i++) {
+        const x = startX + i * pxPerCm;
+        marks += `<line x1="${x}" y1="78" x2="${x}" y2="96" stroke="#102435" stroke-width="2"/>`;
+        marks += `<text x="${x}" y="114" text-anchor="middle" fill="#102435" font-size="11.5" font-weight="900">${MC.fmtNum(i)}</text>`;
+        if (i < maxCm) {
+          marks += `<line x1="${x + pxPerCm / 2}" y1="78" x2="${x + pxPerCm / 2}" y2="88" stroke="#475569" stroke-width="1.3"/>`;
+        }
+      }
+
+      return `
+        <svg viewBox="0 0 480 135" role="img" aria-label="مسطرة سنتيمتر تفاعلية">
+          <!-- الجسم المقاس -->
+          <rect x="${startX}" y="22" width="${objW}" height="32" rx="8" fill="${obj.color}" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="${startX + objW / 2}" y="43" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">${MC.fmtNum(cmVal)} سم</text>
+          <line x1="${startX + objW}" y1="54" x2="${startX + objW}" y2="78" stroke="var(--coral-red)" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <!-- المسطرة -->
+          <rect x="${startX - 8}" y="78" width="${maxCm * pxPerCm + 16}" height="44" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>
+          ${marks}
+        </svg>
+      `;
+    }
+
+    function renderUnitsLab(host) {
+      const obj = RULER_OBJECTS[unitLab.rulerObjIdx];
+      const v = unitLab.convVal;
+
+      let convTitle = "", convEq1 = "", convEq2 = "";
+      if (unitLab.convKind === "length") {
+        convTitle = "تحويل وحدات الطول (سم ↔ م ↔ كم)";
+        convEq1 = `${MC.fmtNum(v)} م = ${MC.fmtNum(v * 100)} سم`;
+        convEq2 = `${MC.fmtNum(v)} كم = ${MC.fmtNum(v * 1000)} م`;
+      } else if (unitLab.convKind === "mass") {
+        convTitle = "تحويل وحدات الكتلة (غم ↔ كغم)";
+        convEq1 = `${MC.fmtNum(v)} كغم = ${MC.fmtNum(v * 1000)} غرام`;
+        convEq2 = `${MC.fmtNum(v * 1000)} غرام = ${MC.fmtNum(v)} كغم`;
+      } else {
+        convTitle = "تحويل وحدات السعة (لتر ↔ مللتر)";
+        convEq1 = `${MC.fmtNum(v)} لتر = ${MC.fmtNum(v * 1000)} مللتر`;
+        convEq2 = `${MC.fmtNum(v * 1000)} مللتر = ${MC.fmtNum(v)} لتر`;
+      }
+
+      host.innerHTML = `
+        <div class="split-layout">
+          <div class="panel">
+            <h3 class="panel-title">📏 المسطرة التفاعلية (القياس بالسنتيمتر)</h3>
+            <div class="chip-group">
+              ${RULER_OBJECTS.map((o, i) => `<button class="chip ${i === unitLab.rulerObjIdx ? "active" : ""}" data-robj="${i}">${o.name}</button>`).join("")}
+            </div>
+            <div class="measure-stage">${renderRulerSVG(unitLab.rulerCm, obj)}</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button class="icon-btn" id="btnCmDec">−${MC.fmtNum(1)} سم</button>
+              <input type="range" id="inRulerSlider" min="2" max="18" value="${unitLab.rulerCm}" style="flex:1;accent-color:var(--accent-color);" />
+              <button class="icon-btn" id="btnCmInc">+${MC.fmtNum(1)} سم</button>
+            </div>
+            <div style="text-align:center;font-weight:900;color:var(--accent-color);">
+              طول (${obj.name}) = ${MC.fmtNum(unitLab.rulerCm)} سنتيمتراً
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">⚖️ محوّل وحدات القياس التفاعلي</h3>
+            <div class="chip-group">
+              <button class="chip ${unitLab.convKind === "length" ? "active" : ""}" data-ck="length">📏 الطول</button>
+              <button class="chip ${unitLab.convKind === "mass" ? "active" : ""}" data-ck="mass">⚖️ الكتلة</button>
+              <button class="chip ${unitLab.convKind === "capacity" ? "active" : ""}" data-ck="capacity">🧪 السعة</button>
+            </div>
+
+            <div class="conv-card">
+              <div style="font-weight:800;color:var(--text-muted);">${convTitle}</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:12px;">
+                <button class="icon-btn" id="btnConvDec">−</button>
+                <span style="font-size:1.7rem;font-weight:900;">${MC.fmtNum(v)}</span>
+                <button class="icon-btn" id="btnConvInc">+</button>
+              </div>
+              <div class="conv-result">${convEq1}</div>
+              <div style="font-size:1.05rem;font-weight:800;color:var(--success-color);">${convEq2}</div>
+              <button class="btn btn-primary" id="btnSpeakConv">🔊 اقرأ التحويل</button>
+            </div>
+
+            <div class="conv-card">
+              <div style="font-weight:900;color:var(--accent-color);">🥛 مختبر السعة غير المعيارية (القوارير والأكواب)</div>
+              <div style="font-size:0.86rem;font-weight:700;">
+                سعة القارورة الواحدة: <strong>${MC.fmtNum(unitLab.cupsCount)} أكواب</strong> • عدد القوارير: <strong>${MC.fmtNum(unitLab.bottlesCount)}</strong>
+              </div>
+              <div class="btn-row">
+                <button class="icon-btn" id="btnMoreBottles" style="justify-content:center;">➕ زيادة قارورة</button>
+                <button class="icon-btn" id="btnLessBottles" style="justify-content:center;">➖ إنقاص قارورة</button>
+              </div>
+              <div class="cups-visual">
+                ${Array.from({ length: unitLab.bottlesCount }, (_, i) => `<span class="cup-pill">🍾 قارورة ${MC.fmtNum(i + 1)} (${MC.fmtNum(unitLab.cupsCount)} أكواب)</span>`).join("")}
+              </div>
+              <div style="font-weight:900;color:var(--gold-color);">
+                السعة الكلية = ${MC.fmtNum(unitLab.bottlesCount * unitLab.cupsCount)} كوباً
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-robj]").forEach(b => {
+        b.onclick = () => {
+          unitLab.rulerObjIdx = Number(b.dataset.robj);
+          unitLab.rulerCm = RULER_OBJECTS[unitLab.rulerObjIdx].defaultCm;
+          MC.playTick(true);
+          renderUnitsLab(host);
+        };
+      });
+      document.getElementById("inRulerSlider").oninput = e => { unitLab.rulerCm = Number(e.target.value); renderUnitsLab(host); };
+      document.getElementById("btnCmDec").onclick = () => { unitLab.rulerCm = Math.max(2, unitLab.rulerCm - 1); MC.playTick(false); renderUnitsLab(host); };
+      document.getElementById("btnCmInc").onclick = () => { unitLab.rulerCm = Math.min(18, unitLab.rulerCm + 1); MC.playTick(false); renderUnitsLab(host); };
+
+      document.querySelectorAll("[data-ck]").forEach(b => {
+        b.onclick = () => { unitLab.convKind = b.dataset.ck; MC.playTick(false); renderUnitsLab(host); };
+      });
+      document.getElementById("btnConvDec").onclick = () => { unitLab.convVal = Math.max(1, unitLab.convVal - 1); MC.playTick(false); renderUnitsLab(host); };
+      document.getElementById("btnConvInc").onclick = () => { unitLab.convVal = Math.min(9, unitLab.convVal + 1); MC.playTick(true); renderUnitsLab(host); };
+      document.getElementById("btnSpeakConv").onclick = () => MC.speakArabic(convEq1.replace(/=/g, " يساوي "), null, true);
+
+      document.getElementById("btnMoreBottles").onclick = () => { unitLab.bottlesCount = Math.min(6, unitLab.bottlesCount + 1); MC.playTick(true); renderUnitsLab(host); };
+      document.getElementById("btnLessBottles").onclick = () => { unitLab.bottlesCount = Math.max(1, unitLab.bottlesCount - 1); MC.playTick(false); renderUnitsLab(host); };
+    }
+
+    function renderHijriLab(host) {
+      const m = HIJRI_MONTHS[selectedHijriIdx];
+      const prevM = HIJRI_MONTHS[(selectedHijriIdx + 11) % 12];
+      const nextM = HIJRI_MONTHS[(selectedHijriIdx + 1) % 12];
+
+      host.innerHTML = `
+        <div class="panel">
+          <div class="mascot-bar">
+            ${MC.renderMascotSVG("happy")}
+            <div class="mascot-text">
+              🌙 <strong>الشهر رقم ${MC.fmtNum(m.n)}: ${m.name}</strong> (${MC.fmtNum(m.days)})<br />
+              ${m.note} • يسبقه: <strong>${prevM.name}</strong> • يليه: <strong>${nextM.name}</strong>.
+            </div>
+            <button class="icon-btn" id="btnSpeakHijri">🔊</button>
+          </div>
+
+          <div class="hijri-grid">
+            ${HIJRI_MONTHS.map((hm, idx) => `
+              <div class="hijri-card ${idx === selectedHijriIdx ? "active" : ""}" data-hidx="${idx}">
+                <div class="hijri-num">${MC.fmtNum(hm.n)}</div>
+                <div style="font-weight:900;font-size:0.98rem;">${hm.name}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">${MC.fmtNum(hm.days)}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <button class="btn btn-primary" id="btnReadAllHijri">🔊 اقرأ الأشهر الهجرية الإثني عشر مرتّبة</button>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-hidx]").forEach(c => {
+        c.onclick = () => {
+          selectedHijriIdx = Number(c.dataset.hidx);
+          MC.playTick(true);
+          renderHijriLab(host);
+        };
+      });
+      document.getElementById("btnSpeakHijri").onclick = () => {
+        MC.speakArabic(`الشهر ${MC.numberToArabicWords(m.n)} هو ${m.name}. ${m.note}`, null, true);
+      };
+      document.getElementById("btnReadAllHijri").onclick = () => {
+        const list = HIJRI_MONTHS.map(x => x.name).join("، ");
+        MC.speakArabic(`أشهر السنة الهجرية هي: ${list}`, null, true);
+      };
+    }
+
+    /* =========================================================================
+       ٢. التبويب الثاني: دروس الفصل السبعة بفقرات الكتاب المنهجي
+       ========================================================================= */
+    function renderLessonsTab() {
+      const ls = LESSONS[activeLessonIdx];
+      const st = MC.getChapterStats(CHAPTER_ID);
+      const isDone = st.completedLessons.includes(ls.n);
+
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="chip-group">
+            ${LESSONS.map((l, i) => `
+              <button class="chip ${i === activeLessonIdx ? "active" : ""}" data-ls-idx="${i}">
+                ${st.completedLessons.includes(l.n) ? "✅ " : ""}${MC.fmtNum(l.n)}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="panel-title">📖 الدرس ${MC.fmtNum(ls.n)}: ${ls.title}</h2>
+            <span class="brand-pill">صفحة الكتاب: ${MC.fmtNum(ls.page)}</span>
+          </div>
+
+          <div class="lesson-card-box">
+            <span class="stage-badge" style="color:var(--primary-blue);">١. أتعلم</span>
+            <div style="font-weight:700;line-height:1.65;">${MC.fmtNum(ls.learn)}</div>
+            <div style="background:var(--bg-card);padding:9px 12px;border-radius:10px;border-right:4px solid var(--teal-color);font-weight:800;">
+              مثال: ${MC.fmtNum(ls.example)}
+            </div>
+            <button class="icon-btn" id="btnSpeakLesson" style="align-self:flex-start;">🔊 استمع للشرح</button>
+          </div>
+
+          <div class="lesson-card-box">
+            <span class="stage-badge" style="color:var(--success-color);">٢. أتأكد (تطبيق تفاعلي)</span>
+            <div style="font-weight:800;font-size:1rem;">${MC.fmtNum(ls.checkPrompt)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input class="math-input" id="inLessonCheck" inputmode="numeric" placeholder="اكتب الإجابة بالأرقام..." style="flex:1;min-width:160px;" />
+              <button class="btn btn-primary" id="btnVerifyLesson">✔️ تحقق</button>
+            </div>
+            <div class="feedback-box ${isDone ? "show ok" : ""}" id="lessonFeedback">
+              <span>${isDone ? "أحسنت! تم إتمام هذا الدرس وإضافة نجمتين لرصيدك." : ""}</span>
+            </div>
+          </div>
+
+          <div class="split-layout">
+            <div class="lesson-card-box">
+              <span class="stage-badge" style="color:var(--gold-color);">٣. أتحدث (نقاش صفي)</span>
+              <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.talk)}</div>
+            </div>
+            <div class="lesson-card-box">
+              <span class="stage-badge" style="color:var(--coral-red);">٤. أفكر</span>
+              <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.think)}</div>
+            </div>
+          </div>
+
+          <div class="lesson-card-box">
+            <span class="stage-badge" style="color:var(--purple-color);">٥. أتواصل (نشاط منزلي مع ولي الأمر)</span>
+            <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.family)}</div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnPrevLs" ${activeLessonIdx === 0 ? "disabled" : ""}>الدرس السابق</button>
+            <button class="btn btn-success" id="btnNextLs">${activeLessonIdx < LESSONS.length - 1 ? "الدرس التالي ⬅️" : "انتقل للتمارين 🎯"}</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-ls-idx]").forEach(b => {
+        b.onclick = () => { activeLessonIdx = Number(b.dataset.lsIdx); renderLessonsTab(); };
+      });
+      document.getElementById("btnSpeakLesson").onclick = () => MC.speakArabic(`${ls.title}. ${ls.learn}`, null, true);
+      document.getElementById("btnVerifyLesson").onclick = () => {
+        const userAns = MC.parseUserNum(document.getElementById("inLessonCheck").value);
+        const fb = document.getElementById("lessonFeedback");
+        if (userAns === ls.checkAnswer) {
+          MC.markLessonDone(CHAPTER_ID, ls.n);
+          MC.recordAttempt(CHAPTER_ID, ls.title, true, 6);
+          MC.playSuccess();
+          MC.speakArabic("أحسنت! إجابة صحيحة.");
+          renderLessonsTab();
+        } else {
+          MC.recordAttempt(CHAPTER_ID, ls.title, false, 6);
+          MC.playError();
+          fb.className = "feedback-box show hint";
+          fb.innerHTML = `<span>تلميح: ${MC.fmtNum(ls.checkHint)}</span>`;
+        }
+      };
+      document.getElementById("btnPrevLs").onclick = () => { if (activeLessonIdx > 0) { activeLessonIdx--; renderLessonsTab(); } };
+      document.getElementById("btnNextLs").onclick = () => {
+        if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderLessonsTab(); }
+        else { currentTab = "drill"; MC.setActiveNav("drill"); nextDrillQuestion(); renderTab(); }
+      };
+    }
+
+    /* =========================================================================
+       ٣. التبويب الثالث: التدرّب والاختبار القبلي واختبار الفصل
+       ========================================================================= */
+    function generateCh5Question(mode, filter) {
+      if (mode === "pre") {
+        const preQs = [
+          {
+            skill: "اختبار قبلي — أشهر السنة",
+            prompt: "أي من الأشهر الميلادية الآتية يُعدّ من أشهر فصل الصيف؟",
+            correct: "تموز",
+            hint: "أشهر فصل الصيف هي: حزيران، تموز، آب.",
+            choices: ["كانون الثاني", "شباط", "تموز", "تشرين الثاني"]
+          },
+          {
+            skill: "اختبار قبلي — أيام الأشهر",
+            prompt: "أي من الأشهر الآتية فيه ٣١ يوماً؟",
+            correct: "آذار",
+            hint: "الأشهر ذات ٣١ يوماً هي: كانون الثاني، آذار، أيار، تموز، آب، تشرين الأول، كانون الأول.",
+            choices: ["شباط", "نيسان", "آذار", "أيلول"]
+          },
+          {
+            skill: "اختبار قبلي — تقدير الكتلة",
+            prompt: "ما التقدير الأنسب لكتلة قلم رصاص واحد؟",
+            correct: "١٢ غرام",
+            hint: "قلم الرصاص خفيف جداً فتقاس كتلته ببضعة غرامات.",
+            choices: ["١٢ غرام", "١٢٠ غرام", "١٢ كيلوغرام", "١٢٠ كيلوغرام"]
+          }
+        ];
+        return { ...preQs[Math.floor(Math.random() * preQs.length)], visualHTML: "" };
+      }
+
+      const pool = filter === "all" ? ["length", "mass", "clock", "hijri", "capacity", "schedule"] : [filter];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+
+      if (pick === "length") {
+        if (Math.random() > 0.45) {
+          const toKm = Math.random() > 0.5;
+          const v = 2 + Math.floor(Math.random() * 8);
+          return {
+            skill: "تحويل وحدات الطول",
+            visualHTML: "",
+            prompt: toKm ? `أكمل:  ${MC.fmtNum(v * 1000)} م = .......... كم` : `أكمل:  ${MC.fmtNum(v)} م = .......... سم`,
+            correct: toKm ? String(v) : String(v * 100),
+            hint: toKm ? "كل ١٠٠٠ متر = ١ كيلومتر." : "كل ١ متر = ١٠٠ سنتيمتر.",
+            choices: toKm
+              ? [String(v), String(v * 10), String(v * 100), String(v + 1)].sort(() => Math.random() - 0.5)
+              : [String(v * 100), String(v * 10), String(v * 1000), String(v + 100)].sort(() => Math.random() - 0.5)
+          };
+        }
+        const items = [
+          { p: "ما وحدة الطول المناسبة لقياس المسافة بين بغداد والموصل؟", a: "الكيلومتر (كم)", h: "المسافات البعيدة بين المدن تقاس بالكيلومتر." },
+          { p: "ما وحدة الطول المناسبة لقياس طول قلم الرصاص؟", a: "السنتيمتر (سم)", h: "الأطوال القصيرة تقاس بالسنتيمتر." },
+          { p: "ما وحدة الطول المناسبة لقياس ارتفاع باب الصف أو طول السبورة؟", a: "المتر (م)", h: "الأطوال المتوسطة مثل الباب والغرفة والسيارة تقاس بالمتر." }
+        ];
+        const ch = items[Math.floor(Math.random() * items.length)];
+        return { skill: "تقدير وحدات الطول", visualHTML: "", prompt: ch.p, correct: ch.a, hint: ch.h, choices: ["السنتيمتر (سم)", "المتر (م)", "الكيلومتر (كم)"] };
+      }
+
+      if (pick === "mass") {
+        if (Math.random() > 0.45) {
+          const v = 2 + Math.floor(Math.random() * 8);
+          const toKg = Math.random() > 0.5;
+          return {
+            skill: "تحويل وحدات الكتلة",
+            visualHTML: "",
+            prompt: toKg ? `أكمل:  ${MC.fmtNum(v * 1000)} غم = .......... كغم` : `أكمل:  ${MC.fmtNum(v)} كغم = .......... غم`,
+            correct: toKg ? String(v) : String(v * 1000),
+            hint: "العلاقة الأساسية: ١ كغم = ١٠٠٠ غرام.",
+            choices: toKg
+              ? [String(v), String(v * 10), String(v * 100), String(v + 2)].sort(() => Math.random() - 0.5)
+              : [String(v * 1000), String(v * 100), String(v * 10), String((v + 1) * 1000)].sort(() => Math.random() - 0.5)
+          };
+        }
+        const isHeavy = Math.random() > 0.5;
+        return {
+          skill: "تقدير وحدات الكتلة",
+          visualHTML: "",
+          prompt: isHeavy ? "ما الوحدة الأنسب لقياس كتلة صندوق البرتقال أو البطيخة؟" : "ما الوحدة الأنسب لقياس كتلة خاتم ذهبي أو مشبك ورق؟",
+          correct: isHeavy ? "الكيلوغرام (كغم)" : "الغرام (غم)",
+          hint: "الأشياء الخفيفة بالغرام (غم) والأشياء الثقيلة بالكيلوغرام (كغم).",
+          choices: ["الغرام (غم)", "الكيلوغرام (كغم)"]
+        };
+      }
+
+      if (pick === "clock") {
+        const h = 1 + Math.floor(Math.random() * 12);
+        const m = 3 + Math.floor(Math.random() * 55);
+        const ans = `${h}:${pad2(m)}`;
+        const set = new Set([ans]);
+        set.add(`${(h % 12) + 1}:${pad2(m)}`);
+        set.add(`${h}:${pad2((m + 5) % 60)}`);
+        set.add(`${h}:${pad2((m + 55) % 60)}`);
+        return {
+          skill: "الوقت بالدقائق",
+          visualHTML: `<div class="clock-stage">${renderClockSVG({ id: "drillMiniClk", h, m, interactive: false, showMinutes: true, showSector: true, showArc: false })}</div>`,
+          prompt: "كم الساعة التي تشير إليها العقارب في الشكل؟",
+          correct: ans,
+          hint: "ابدأ من ١٢ وعدّ خمسات ثم الدقائق المفردة، وتأكد من قطاع عقرب الساعات الأزرق.",
+          choices: Array.from(set).sort(() => Math.random() - 0.5)
+        };
+      }
+
+      if (pick === "hijri") {
+        const idx = Math.floor(Math.random() * 12);
+        const target = HIJRI_MONTHS[idx];
+        const askAfter = idx > 0 && Math.random() > 0.5;
+        const prompt = askAfter
+          ? `ما الشهر الهجري الذي يأتي مباشرةً بعد شهر «${HIJRI_MONTHS[idx - 1].name}»؟`
+          : `ما الشهر رقم (${MC.fmtNum(target.n)}) في السنة الهجرية؟`;
+        const choices = new Set([target.name]);
+        while (choices.size < 4) choices.add(HIJRI_MONTHS[Math.floor(Math.random() * 12)].name);
+        return {
+          skill: "السنة الهجرية",
+          visualHTML: "",
+          prompt,
+          correct: target.name,
+          hint: "تذكّر ترتيب الأشهر: محرم، صفر، ربيع الأول، ربيع الثاني، جمادى الأولى، جمادى الآخرة، رجب، شعبان، رمضان، شوال، ذو القعدة، ذو الحجة.",
+          choices: Array.from(choices).sort(() => Math.random() - 0.5)
+        };
+      }
+
+      if (pick === "capacity") {
+        if (Math.random() > 0.45) {
+          const v = 2 + Math.floor(Math.random() * 8);
+          const toL = Math.random() > 0.5;
+          return {
+            skill: "تحويل وحدات السعة",
+            visualHTML: "",
+            prompt: toL ? `أكمل:  ${MC.fmtNum(v * 1000)} مللتر = .......... لتر` : `أكمل:  ${MC.fmtNum(v)} لتر = .......... مللتر`,
+            correct: toL ? String(v) : String(v * 1000),
+            hint: "العلاقة: ١ لتر = ١٠٠٠ مللتر.",
+            choices: toL
+              ? [String(v), String(v * 10), String(v * 100), String(v + 1)].sort(() => Math.random() - 0.5)
+              : [String(v * 1000), String(v * 100), String(v * 10), String((v + 1) * 1000)].sort(() => Math.random() - 0.5)
+          };
+        }
+        const isSmall = Math.random() > 0.5;
+        return {
+          skill: "تقدير وحدات السعة",
+          visualHTML: "",
+          prompt: isSmall ? "ما الوحدة الأنسب لقياس سعة إبرة الطبيب أو قطّارة الدواء؟" : "ما الوحدة الأنسب لقياس سعة حوض الأسماك أو قدر الطهي؟",
+          correct: isSmall ? "المللتر" : "اللتر",
+          hint: "السعات الصغيرة بالمللتر والسعات الكبيرة باللتر.",
+          choices: ["اللتر", "المللتر"]
+        };
+      }
+
+      /* خطة استعمال الجدول (مطار بغداد / جدول النشاطات ص ٩١–٩٥) */
+      const schedHTML = `
+        <table class="sched-table">
+          <thead><tr><th>الطائرة</th><th>زمن الإقلاع</th><th>زمن الوصول</th></tr></thead>
+          <tbody>
+            <tr><td>الطائرة أ</td><td dir="ltr">${MC.fmtNum("6:15")}</td><td dir="ltr">${MC.fmtNum("7:30")}</td></tr>
+            <tr><td>الطائرة ب</td><td dir="ltr">${MC.fmtNum("8:25")}</td><td dir="ltr">${MC.fmtNum("10:00")}</td></tr>
+            <tr><td>الطائرة ج</td><td dir="ltr">${MC.fmtNum("9:45")}</td><td dir="ltr">${MC.fmtNum("12:30")}</td></tr>
+            <tr><td>الطائرة د</td><td dir="ltr">${MC.fmtNum("10:30")}</td><td dir="ltr">${MC.fmtNum("12:45")}</td></tr>
+          </tbody>
+        </table>
+      `;
+      return {
+        skill: "استعمال الجدول الزمني",
+        visualHTML: schedHTML,
+        prompt: "من جدول مطار بغداد الدولي أعلاه، أي الطائرات تقلع بعد الساعة ١٠:٠٠ وتستغرق رحلتها أكثر من ساعتين؟",
+        correct: "الطائرة د",
+        hint: "الطائرة الوحيدة التي تقلع بعد ١٠:٠٠ هي الطائرة د (١٠:٣٠ إلى ١٢:٤٥ = ساعتان و١٥ دقيقة).",
+        choices: ["الطائرة أ", "الطائرة ب", "الطائرة ج", "الطائرة د"]
+      };
+    }
+
+    function nextDrillQuestion() {
+      drillState.wrongTries = 0;
+      drillState.answered = false;
+      drillState.startedAt = Date.now();
+      drillState.currentQ = generateCh5Question(drillType, drillSkillFilter);
+    }
+
+    function renderDrillTab() {
+      if (!drillState.currentQ) nextDrillQuestion();
+      const q = drillState.currentQ;
+      const pct = Math.round((drillState.qIdx / drillState.qTotal) * 100);
+
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="star-badge">⭐ ${MC.fmtNum(drillState.stars)} / ${MC.fmtNum(drillState.qTotal)}</div>
+          </div>
+
+          <div class="chip-group">
+            <button class="chip ${drillType === "pre" ? "active" : ""}" data-dtype="pre">📋 الاختبار القبلي</button>
+            <button class="chip ${drillType === "practice" ? "active" : ""}" data-dtype="practice">🎯 تدريبات الدروس</button>
+            <button class="chip ${drillType === "test" ? "active" : ""}" data-dtype="test">📝 اختبار الفصل (${MC.fmtNum(10)} أسئلة)</button>
+          </div>
+
+          ${drillType === "practice" ? `
+            <div class="chip-group">
+              ${[
+                ["all", "كل المهارات"],
+                ["length", "الطول"],
+                ["mass", "الكتلة"],
+                ["clock", "الساعة"],
+                ["hijri", "السنة الهجرية"],
+                ["capacity", "السعة"],
+                ["schedule", "الجدول الزمني"]
+              ].map(([k, lbl]) => `<button class="chip ${drillSkillFilter === k ? "active" : ""}" data-dskill="${k}">${lbl}</button>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="split-layout">
+          ${q.visualHTML ? `<div class="panel">${q.visualHTML}</div>` : ""}
+          <div class="panel" style="${!q.visualHTML ? "grid-column:1 / -1;" : ""}">
+            <div class="mascot-bar">
+              ${MC.renderMascotSVG(drillState.answered ? "celebrate" : "thinking")}
+              <div class="mascot-text">
+                <span class="brand-pill">${q.skill}</span>
+                <div style="margin-top:6px;font-size:1.08rem;font-weight:900;">${q.prompt}</div>
+              </div>
+              <button class="icon-btn" id="btnSpeakDrillQ">🔊</button>
+            </div>
+
+            <div class="choice-grid" style="${q.choices.length === 3 ? "grid-template-columns:repeat(3,1fr);" : ""}" id="drillChoices">
+              ${q.choices.map(c => `<button class="choice-btn" data-cval="${c}" ${c.includes(":") ? 'dir="ltr"' : ""}>${MC.fmtNum(c)}</button>`).join("")}
+            </div>
+
+            <div class="feedback-box" id="drillFb"></div>
+            <button class="btn btn-success hidden" id="btnNextDrill">السؤال التالي ⬅️</button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-dtype]").forEach(b => {
+        b.onclick = () => {
+          drillType = b.dataset.dtype;
+          drillState.qTotal = drillType === "test" ? 10 : 6;
+          drillState.qIdx = 0; drillState.stars = 0;
+          nextDrillQuestion(); renderDrillTab();
+        };
+      });
+      document.querySelectorAll("[data-dskill]").forEach(b => {
+        b.onclick = () => { drillSkillFilter = b.dataset.dskill; nextDrillQuestion(); renderDrillTab(); };
+      });
+      document.getElementById("btnSpeakDrillQ").onclick = () => MC.speakArabic(q.prompt, null, true);
+
+      document.querySelectorAll("#drillChoices .choice-btn").forEach(btn => {
+        btn.onclick = () => {
+          if (drillState.answered) return;
+          const fb = document.getElementById("drillFb");
+          const sec = (Date.now() - drillState.startedAt) / 1000;
+          if (btn.dataset.cval === q.correct) {
+            btn.classList.add("correct");
+            drillState.answered = true;
+            drillState.stars += 1;
+            drillState.qIdx = Math.min(drillState.qTotal, drillState.qIdx + 1);
+            MC.recordAttempt(CHAPTER_ID, q.skill, true, sec);
+            MC.addStars(CHAPTER_ID, 1);
+            MC.playSuccess();
+            fb.className = "feedback-box show ok";
+            fb.innerHTML = `<span>أحسنت! الإجابة الصحيحة هي (${MC.fmtNum(q.correct)}).</span>`;
+            document.getElementById("btnNextDrill").classList.remove("hidden");
+          } else {
+            btn.classList.add("wrong");
+            drillState.wrongTries += 1;
+            MC.recordAttempt(CHAPTER_ID, q.skill, false, sec);
+            MC.playError();
+            if (drillState.wrongTries >= 2) {
+              fb.className = "feedback-box show hint";
+              fb.innerHTML = `<span>تلميح مساعد: ${MC.fmtNum(q.hint)}</span>`;
+            } else {
+              fb.className = "feedback-box show err";
+              fb.innerHTML = `<span>محاولة قريبة! فكّر في وحدة القياس المناسبة وحاول مجدداً.</span>`;
+            }
+          }
+        };
+      });
+
+      document.getElementById("btnNextDrill").onclick = () => {
+        if (drillState.qIdx >= drillState.qTotal) {
+          MC.playFanfare();
+          MC.showToast(`🎉 أحسنت! أنهيت الجولة وحصلت على ${MC.fmtNum(drillState.stars)} نجوم.`);
+          drillState.qIdx = 0; drillState.stars = 0;
+        }
+        nextDrillQuestion(); renderDrillTab();
+      };
+    }
+
+    /* =========================================================================
+       ٤. التبويب الرابع: لعبتا الفصل (خبير الوحدات + تحدي ضبط الساعة بالدقائق)
+       ========================================================================= */
+    const UNIT_SORT_ITEMS = [
+      { icon: "✏️", title: "طول قلم الرصاص", ans: "سم", opts: ["سم", "م", "كم", "كغم"] },
+      { icon: "🏫", title: "ارتفاع مبنى المدرسة", ans: "م", opts: ["سم", "م", "كم", "مللتر"] },
+      { icon: "🛣️", title: "المسافة بين البصرة وأربيل", ans: "كم", opts: ["سم", "م", "كم", "لتر"] },
+      { icon: "💍", title: "كتلة خاتم ذهبي", ans: "غم", opts: ["غم", "كغم", "سم", "لتر"] },
+      { icon: "🍉", title: "كتلة بطيخة كبيرة", ans: "كغم", opts: ["غم", "كغم", "م", "مللتر"] },
+      { icon: "💉", title: "سعة إبرة الطبيب", ans: "مللتر", opts: ["لتر", "مللتر", "غم", "سم"] },
+      { icon: "🐠", title: "سعة حوض الأسماك", ans: "لتر", opts: ["لتر", "مللتر", "كغم", "م"] },
+      { icon: "🥛", title: "سعة علبة الحليب الكبيرة", ans: "لتر", opts: ["لتر", "مللتر", "سم", "كم"] }
+    ];
+
+    function nextUnitGameRound() {
+      unitGame.q = UNIT_SORT_ITEMS[Math.floor(Math.random() * UNIT_SORT_ITEMS.length)];
+      unitGame.answered = false;
+    }
+
+    function nextClockGameRound() {
+      const h = 1 + Math.floor(Math.random() * 12);
+      const step = clockGame.levelStep;
+      const m = step === 1 ? Math.floor(Math.random() * 60) : Math.floor(Math.random() * (60 / step)) * step;
+      clockGame.target = { h, m };
+      clockGame.user = { h: 12, m: 0, isPM: false };
+      clockGame.solved = false;
+      clockGame.wrongTries = 0;
+    }
+
+    nextUnitGameRound();
+    nextClockGameRound();
+
+    function renderGameTab() {
+      mainEl.innerHTML = `
+        <div class="panel">
+          <div class="chip-group">
+            <button class="chip ${gameMode === "units" ? "active" : ""}" id="btnGameUnits">⚖️ خبير الوحدات السريع</button>
+            <button class="chip ${gameMode === "clockChallenge" ? "active" : ""}" id="btnGameClock">🕒 تحدي ضبط عقارب الساعة</button>
+          </div>
+        </div>
+        <div id="gameStageHost"></div>
+      `;
+      document.getElementById("btnGameUnits").onclick = () => { gameMode = "units"; renderGameTab(); };
+      document.getElementById("btnGameClock").onclick = () => { gameMode = "clockChallenge"; renderGameTab(); };
+
+      const host = document.getElementById("gameStageHost");
+      if (gameMode === "units") renderUnitGame(host);
+      else renderClockChallengeGame(host);
+    }
+
+    function renderUnitGame(host) {
+      const item = unitGame.q;
+      host.innerHTML = `
+        <div class="panel" style="text-align:center;">
+          <div class="mascot-bar">
+            ${MC.renderMascotSVG(unitGame.answered ? "celebrate" : "happy")}
+            <div class="mascot-text">⚖️ اختر وحدة القياس الأنسب للشيء الظاهر أمامك:</div>
+            <div class="star-badge">⭐ ${MC.fmtNum(unitGame.score)}</div>
+          </div>
+
+          <div style="background:var(--bg-card-alt);border:2px solid var(--border-color);border-radius:16px;padding:18px;">
+            <div style="font-size:3rem;">${item.icon}</div>
+            <div style="font-size:1.25rem;font-weight:900;margin-top:6px;">${item.title}</div>
+          </div>
+
+          <div class="choice-grid" id="ugChoices">
+            ${item.opts.map(o => `<button class="choice-btn" data-uo="${o}">${o}</button>`).join("")}
+          </div>
+
+          <div class="feedback-box ${unitGame.answered ? "show ok" : ""}" id="ugFb">
+            <span>${unitGame.answered ? `ممتاز! الوحدة الأنسب لـ (${item.title}) هي (${item.ans}).` : ""}</span>
+          </div>
+
+          <button class="btn btn-success" id="btnNextUG">التحدي التالي ⬅️</button>
+        </div>
+      `;
+
+      document.getElementById("btnNextUG").onclick = () => { nextUnitGameRound(); renderUnitGame(host); };
+      document.querySelectorAll("#ugChoices .choice-btn").forEach(b => {
+        b.onclick = () => {
+          if (unitGame.answered) return;
+          if (b.dataset.uo === item.ans) {
+            b.classList.add("correct");
+            unitGame.answered = true;
+            unitGame.score += 1;
+            MC.addStars(CHAPTER_ID, 1);
+            MC.recordAttempt(CHAPTER_ID, "لعبة خبير الوحدات", true, 4);
+            MC.playSuccess();
+            renderUnitGame(host);
+          } else {
+            b.classList.add("wrong");
+            MC.recordAttempt(CHAPTER_ID, "لعبة خبير الوحدات", false, 4);
+            MC.playError();
+          }
+        };
+      });
+    }
+
+    function renderClockChallengeGame(host) {
+      const td = formatClockDigital(clockGame.target.h, clockGame.target.m, false, false);
+      const rd = getDualClockReadings(clockGame.target.h, clockGame.target.m, null);
+
+      host.innerHTML = `
+        <div class="split-layout">
+          <div class="panel clock-stage">
+            ${renderClockSVG({
+              id: "gameClkSvg", h: clockGame.user.h, m: clockGame.user.m,
+              showMinutes: true, showSector: true, showArc: clockGame.wrongTries >= 2
+            })}
+            <div style="font-size:0.84rem;color:var(--text-muted);font-weight:700;">اسحب مقبض العقربين لضبط الوقت المطلوب بدقة</div>
+          </div>
+
+          <div class="panel">
+            <div class="mascot-bar">
+              ${MC.renderMascotSVG(clockGame.solved ? "celebrate" : "thinking")}
+              <div class="mascot-text">🕒 اضبط عقارب الساعة على الوقت المطلوب ثم اضغط «تحقق»!</div>
+              <div class="star-badge">⭐ ${MC.fmtNum(clockGame.score)}</div>
+            </div>
+
+            <div class="chip-group">
+              <button class="chip ${clockGame.levelStep === 15 ? "active" : ""}" data-gstep="15">أرباع</button>
+              <button class="chip ${clockGame.levelStep === 5 ? "active" : ""}" data-gstep="5">كل ٥ دقائق</button>
+              <button class="chip ${clockGame.levelStep === 1 ? "active" : ""}" data-gstep="1">دقيقة مفردة</button>
+            </div>
+
+            <div class="digital-box">
+              <div class="digital-readout"><span class="c-hour">${td.hStr}</span>:<span class="c-min">${td.mStr}</span></div>
+              <div class="dual-reading">
+                <div class="reading-pill">${rd.forwardText}</div>
+                ${rd.backwardText ? `<div class="reading-pill">${rd.backwardText}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="feedback-box ${clockGame.solved ? "show ok" : ""}" id="cgFb">
+              <span>${clockGame.solved ? `رائع! ضبطت الساعة على ${td.hStr}:${td.mStr} بدقة تامة.` : ""}</span>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnCheckCG" ${clockGame.solved ? "disabled" : ""}>✔️ تحقق</button>
+              <button class="btn btn-secondary" id="btnSpeakCG">🔊 اسمع الوقت</button>
+            </div>
+            <button class="btn btn-success" id="btnNextCG">🕒 وقت جديد ⬅️</button>
+          </div>
+        </div>
+      `;
+
+      bindSmoothClockDrag(
+        document.getElementById("gameClkSvg"),
+        () => clockGame.user,
+        t => { clockGame.user = t; },
+        clockGame.levelStep,
+        () => {},
+        () => ({ showSector: true, showArc: clockGame.wrongTries >= 2 })
+      );
+
+      document.querySelectorAll("[data-gstep]").forEach(b => {
+        b.onclick = () => { clockGame.levelStep = Number(b.dataset.gstep); nextClockGameRound(); renderClockChallengeGame(host); };
+      });
+      document.getElementById("btnSpeakCG").onclick = () => MC.speakArabic(`اضبط الساعة على ${rd.spoken}`, null, true);
+      document.getElementById("btnCheckCG").onclick = () => {
+        if (clockGame.solved) return;
+        const fb = document.getElementById("cgFb");
+        if (timeDiffMin(clockGame.user, clockGame.target) === 0) {
+          clockGame.solved = true;
+          clockGame.score += 1;
+          MC.addStars(CHAPTER_ID, 1);
+          MC.recordAttempt(CHAPTER_ID, "لعبة ضبط الساعة", true, 6);
+          MC.playSuccess();
+          MC.speakArabic(`أحسنت! ${rd.forwardText}`);
+          renderClockChallengeGame(host);
+        } else {
+          clockGame.wrongTries += 1;
+          MC.recordAttempt(CHAPTER_ID, "لعبة ضبط الساعة", false, 6);
+          MC.playError();
+          fb.className = "feedback-box show hint";
+          fb.innerHTML = `<span>محاولة قريبة! تأكد من وقوف العقرب الأزرق في قطاع الساعة (${MC.fmtNum(clockGame.target.h)}) والعقرب الأحمر عند الدقيقة (${MC.fmtNum(clockGame.target.m)}).</span>`;
+        }
+      };
+      document.getElementById("btnNextCG").onclick = () => { nextClockGameRound(); renderClockChallengeGame(host); };
+    }
+
+    /* =========================================================================
+       ٥. التبويب الخامس: المسابقة الصفية الثنائية للشاشة التفاعلية
+       ========================================================================= */
+    function setupRaceRound() {
+      raceState.q = generateCh5Question("practice", "all");
+      raceState.locked = false;
+      raceState.timeLeft = MC.state.raceTimerSec;
+    }
+
+    function renderRaceTab() {
+      clearRaceTimer();
+      if (!raceState.active) {
+        mainEl.innerHTML = `
+          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
+            <div style="font-size:2.4rem;">🏆</div>
+            <h2 style="margin:0;">المسابقة الصفية الثنائية — الفصل ٥ (القياس)</h2>
+            <p style="color:var(--text-muted);font-weight:700;line-height:1.6;">
+              تحدٍ تفاعلي بين الفريق الأزرق والبرتقالي في قراءة الساعة بالدقائق، والطول، والكتلة، والسعة، والأشهر الهجرية.
+            </p>
+            <div class="chip-group" style="justify-content:center;">
+              <button class="chip ${raceState.roundsTotal === 5 ? "active" : ""}" data-rr="5">${MC.fmtNum(5)} جولات</button>
+              <button class="chip ${raceState.roundsTotal === 10 ? "active" : ""}" data-rr="10">${MC.fmtNum(10)} جولات</button>
+            </div>
+            <div class="chip-group" style="justify-content:center;">
+              <button class="chip ${MC.state.raceTimerSec === 0 ? "active" : ""}" data-rt="0">بلا مؤقت</button>
+              <button class="chip ${MC.state.raceTimerSec === 15 ? "active" : ""}" data-rt="15">${MC.fmtNum(15)} ثانية</button>
+              <button class="chip ${MC.state.raceTimerSec === 30 ? "active" : ""}" data-rt="30">${MC.fmtNum(30)} ثانية</button>
+            </div>
+            <button class="btn btn-primary" id="btnStartRace">🚀 ابدأ المسابقة الآن</button>
+          </div>
+        `;
+        document.querySelectorAll("[data-rr]").forEach(b => { b.onclick = () => { raceState.roundsTotal = Number(b.dataset.rr); renderRaceTab(); }; });
+        document.querySelectorAll("[data-rt]").forEach(b => { b.onclick = () => { MC.state.raceTimerSec = Number(b.dataset.rt); MC.saveState(); renderRaceTab(); }; });
+        document.getElementById("btnStartRace").onclick = () => {
+          raceState.active = true; raceState.round = 1; raceState.scoreA = 0; raceState.scoreB = 0;
+          setupRaceRound(); renderRaceTab();
+        };
+        return;
+      }
+
+      if (raceState.round > raceState.roundsTotal) {
+        const win = raceState.scoreA > raceState.scoreB ? "فاز الفريق الأزرق! 🎉" : (raceState.scoreB > raceState.scoreA ? "فاز الفريق البرتقالي! 🎉" : "تعادل رائع بين الفريقين! 🤝");
+        mainEl.innerHTML = `
+          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
+            <div style="font-size:3rem;">🏆</div>
+            <h2 style="margin:0;color:var(--accent-color);">${win}</h2>
+            <div class="stats-grid">
+              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreA)}</div><div class="stat-lbl">الفريق الأزرق</div></div>
+              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreB)}</div><div class="stat-lbl">الفريق البرتقالي</div></div>
+            </div>
+            <button class="btn btn-primary" id="btnRaceAgain">🔄 مسابقة جديدة</button>
+          </div>
+        `;
+        document.getElementById("btnRaceAgain").onclick = () => { raceState.active = false; renderRaceTab(); };
+        return;
+      }
+
+      const q = raceState.q;
+      const optsA = [...q.choices];
+      const optsB = [...q.choices].sort(() => Math.random() - 0.5);
+
+      mainEl.innerHTML = `
+        <div class="panel" style="text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong>الجولة ${MC.fmtNum(raceState.round)} من ${MC.fmtNum(raceState.roundsTotal)}</strong>
+            ${MC.state.raceTimerSec > 0 ? `<strong id="raceTimerLbl" style="color:var(--gold-color);">⏱️ ${MC.fmtNum(raceState.timeLeft)} ث</strong>` : ""}
+            <button class="icon-btn" id="btnStopRace">إنهاء المسابقة</button>
+          </div>
+          ${q.visualHTML ? `<div style="max-width:260px;margin:0 auto;">${q.visualHTML}</div>` : ""}
+          <div style="font-size:1.15rem;font-weight:900;color:var(--accent-color);padding:4px 0;">${q.prompt}</div>
+        </div>
+
+        <div class="versus-grid">
+          <div class="team-card team-a">
+            <div class="team-header"><span style="color:#3FA9F5;">🔵 الفريق الأزرق</span><span>النقاط: ${MC.fmtNum(raceState.scoreA)}</span></div>
+            <div class="choice-grid">
+              ${optsA.map(c => `<button class="choice-btn" data-team="A" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+            </div>
+          </div>
+          <div class="team-card team-b">
+            <div class="team-header"><span style="color:#F59E0B;">🟠 الفريق البرتقالي</span><span>النقاط: ${MC.fmtNum(raceState.scoreB)}</span></div>
+            <div class="choice-grid">
+              ${optsB.map(c => `<button class="choice-btn" data-team="B" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnStopRace").onclick = () => { clearRaceTimer(); raceState.active = false; renderRaceTab(); };
+
+      if (MC.state.raceTimerSec > 0) {
+        raceState.timerHandle = setInterval(() => {
+          if (raceState.locked) return;
+          raceState.timeLeft -= 1;
+          const lbl = document.getElementById("raceTimerLbl");
+          if (lbl) lbl.textContent = `⏱️ ${MC.fmtNum(Math.max(0, raceState.timeLeft))} ث`;
+          if (raceState.timeLeft <= 0) {
+            clearRaceTimer(); MC.playError(); raceState.round += 1;
+            if (raceState.round <= raceState.roundsTotal) setupRaceRound();
+            renderRaceTab();
+          }
+        }, 1000);
+      }
+
+      document.querySelectorAll("[data-team]").forEach(b => {
+        b.onclick = () => {
+          if (raceState.locked) return;
+          if (b.dataset.val === q.correct) {
+            raceState.locked = true;
+            clearRaceTimer();
+            b.classList.add("correct");
+            if (b.dataset.team === "A") raceState.scoreA += 1; else raceState.scoreB += 1;
+            MC.playSuccess();
+            setTimeout(() => {
+              raceState.round += 1;
+              if (raceState.round <= raceState.roundsTotal) setupRaceRound();
+              renderRaceTab();
+            }, 850);
+          } else {
+            b.classList.add("wrong");
+            MC.playError();
+          }
+        };
+      });
+    }
+
+    /* =========================================================================
+       ٦. التبويب السادس: لوحة المعلم ومولّد ورقة العمل A4 للفصل الخامس
+       ========================================================================= */
+    function renderCh5TeacherTab() {
+      MC.renderTeacherPanel(mainEl, {
+        chapterId: CHAPTER_ID,
+        worksheetSectionHTML: `
+          <h3 class="panel-title">٥. مولّد ورقة عمل الفصل الخامس (أبيض وأسود نقي A4)</h3>
+          <div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;">
+            تولّد ورقة عمل تضم ساعتين بالأبيض والأسود للقراءة والرسم، وتحويلات الطول والكتلة والسعة، وأسئلة السنة الهجرية.
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-success" id="btnPrintCh5Student">🖨️ طباعة نسخة التلميذ</button>
+            <button class="btn btn-secondary" id="btnPrintCh5Key">🗝️ طباعة نموذج الحلول</button>
+          </div>
+        `,
+        onWorksheetMount: () => {
+          function printCh5(withKey) {
+            const c1 = { h: 1 + Math.floor(Math.random() * 12), m: 32 + Math.floor(Math.random() * 25) };
+            const c2 = { h: 1 + Math.floor(Math.random() * 12), m: 5 + Math.floor(Math.random() * 10) * 5 };
+            const mVal = 3 + Math.floor(Math.random() * 6);
+            const kgVal = 2 + Math.floor(Math.random() * 7);
+            const lVal = 3 + Math.floor(Math.random() * 6);
+            const hm = HIJRI_MONTHS[2 + Math.floor(Math.random() * 9)];
+
+            const itemsHTML = `
+              <div class="print-item" style="text-align:center;">
+                <div style="font-weight:bold;margin-bottom:4px;">(${MC.fmtNum(1)}) اقرأ الساعة واكتب الوقت بطريقتين:</div>
+                <div style="width:150px;margin:0 auto;">${renderClockSVG({ id: "pClk1", h: c1.h, m: c1.m, interactive: false, monochrome: true })}</div>
+                <div class="print-answer">${withKey ? `${MC.fmtNum(c1.h)}:${MC.fmtNum(pad2(c1.m))} — ${getDualClockReadings(c1.h, c1.m).backwardText}` : "..... : ..... | ................................"}</div>
+              </div>
+              <div class="print-item" style="text-align:center;">
+                <div style="font-weight:bold;margin-bottom:4px;">(${MC.fmtNum(2)}) ارسم العقارب للوقت (${MC.fmtNum(c2.h)}:${MC.fmtNum(pad2(c2.m))}):</div>
+                <div style="width:150px;margin:0 auto;">${renderClockSVG({ id: "pClk2", h: c2.h, m: c2.m, interactive: false, monochrome: true, blankHands: !withKey })}</div>
+                <div class="print-answer" dir="ltr">${MC.fmtNum(c2.h)} : ${MC.fmtNum(pad2(c2.m))}</div>
+              </div>
+              <div class="print-item">
+                <div style="font-weight:bold;">(${MC.fmtNum(3)}) أكمل تحويلات الطول:</div>
+                <div style="margin:8px 0;line-height:1.8;">أ. ${MC.fmtNum(mVal)} م = ........ سم<br />ب. ${MC.fmtNum(mVal * 1000)} م = ........ كم</div>
+                <div class="print-answer">${withKey ? `أ: ${MC.fmtNum(mVal * 100)} سم • ب: ${MC.fmtNum(mVal)} كم` : "........................................."}</div>
+              </div>
+              <div class="print-item">
+                <div style="font-weight:bold;">(${MC.fmtNum(4)}) أكمل تحويلات الكتلة والسعة:</div>
+                <div style="margin:8px 0;line-height:1.8;">أ. ${MC.fmtNum(kgVal)} كغم = ........ غم<br />ب. ${MC.fmtNum(lVal * 1000)} مللتر = ........ لتر</div>
+                <div class="print-answer">${withKey ? `أ: ${MC.fmtNum(kgVal * 1000)} غم • ب: ${MC.fmtNum(lVal)} لتر` : "........................................."}</div>
+              </div>
+              <div class="print-item">
+                <div style="font-weight:bold;">(${MC.fmtNum(5)}) السنة الهجرية:</div>
+                <div style="margin:8px 0;line-height:1.8;">أ. الشهر رقم (${MC.fmtNum(hm.n)}) هو: ............<br />ب. الشهر الذي يصوم فيه المسلمون هو: ............</div>
+                <div class="print-answer">${withKey ? `أ: ${hm.name} • ب: رمضان` : "........................................."}</div>
+              </div>
+              <div class="print-item">
+                <div style="font-weight:bold;">(${MC.fmtNum(6)}) اختر الوحدة الأنسب (سم / م / كم / غم / كغم / لتر / مللتر):</div>
+                <div style="margin:8px 0;line-height:1.8;">أ. سعة حوض الأسماك: ............<br />ب. كتلة مشبك الورق: ............</div>
+                <div class="print-answer">${withKey ? "أ: اللتر • ب: الغرام" : "........................................."}</div>
+              </div>
+            `;
+
+            MC.printWorksheet(
+              withKey ? "نموذج الإجابة — الفصل ٥: القياس" : "ورقة عمل الفصل ٥: القياس",
+              itemsHTML
+            );
+          }
+          document.getElementById("btnPrintCh5Student").onclick = () => printCh5(false);
+          document.getElementById("btnPrintCh5Key").onclick = () => printCh5(true);
+        }
+      });
+    }
+
+    renderTab();
+    console.log("تم تحميل مختبر الفصل الخامس (القياس والساعة) بنجاح.");
+  </script>
+</body>
+</html>
