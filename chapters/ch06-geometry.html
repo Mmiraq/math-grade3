@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0D151C" />
-  <!-- PWA & App Icons -->
+  <!-- إعدادات تطبيق الويب التقدمي والأيقونات -->
   <link rel="manifest" href="../manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="../icons/icon-192.png" />
@@ -13,11 +13,99 @@
   <link rel="stylesheet" href="../shared/core.css" />
   <style>
     /* =====================================================================
-       أنماط مختبرات الفصل السادس: الزوايا، الأشكال، الشبكة، والمكعبات 3D
+       أنماط مختبرات الفصل السادس: الزوايا الخمس، الأشكال، الشبكة، والمكعبات 3D
        ===================================================================== */
+    .ch6-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 24px;
+    }
+
+    .ch6-card {
+      background: var(--bg-card, #14202B);
+      border: 1.5px solid var(--border-color, #2A3B4C);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ch6-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-main, #F8FAFC);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ch6-muted {
+      color: var(--text-muted, #94A3B8);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .ch6-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ch6-btn {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color, #2A3B4C);
+      background: var(--bg-card-alt, #1B2A38);
+      color: var(--text-main, #F8FAFC);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .ch6-btn:active { transform: scale(0.96); }
+    .ch6-btn.active,
+    .ch6-btn.primary {
+      background: var(--primary-blue, #3FA9F5);
+      border-color: var(--primary-blue, #3FA9F5);
+      color: #0B131B;
+    }
+    .ch6-btn.success {
+      background: var(--success-color, #22C55E);
+      border-color: var(--success-color, #22C55E);
+      color: #06210F;
+    }
+    .ch6-btn.gold {
+      background: rgba(247, 201, 72, 0.18);
+      border-color: var(--gold-color, #F7C948);
+      color: var(--gold-color, #F7C948);
+    }
+    .ch6-btn.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--coral-red, #EF4444);
+      color: var(--coral-red, #EF4444);
+    }
+    .ch6-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .geo-stage {
-      background: var(--bg-card-alt);
-      border: 2px solid var(--border-color);
+      background: var(--bg-card-alt, #1B2A38);
+      border: 2px solid var(--border-color, #2A3B4C);
       border-radius: 16px;
       padding: 12px;
       display: flex;
@@ -26,37 +114,86 @@
       justify-content: center;
       gap: 10px;
       text-align: center;
+      position: relative;
     }
     .geo-stage svg {
       width: 100%;
-      max-width: 390px;
+      max-width: 410px;
       height: auto;
       display: block;
       margin: 0 auto;
     }
+    .angle-drag-zone {
+      width: 100%;
+      max-width: 410px;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .angle-drag-zone:active { cursor: grabbing; }
 
+    /* شارات أنواع الزوايا الخمس */
     .angle-badge {
-      padding: 8px 16px;
+      padding: 8px 18px;
       border-radius: 999px;
       font-size: 1.05rem;
       font-weight: 900;
-      border: 2px solid var(--border-color);
-      background: var(--bg-card);
+      border: 2px solid var(--border-color, #2A3B4C);
+      background: var(--bg-card, #14202B);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-    .angle-badge.right { border-color: var(--success-color); color: var(--success-color); }
-    .angle-badge.acute { border-color: var(--primary-blue); color: var(--primary-blue); }
-    .angle-badge.obtuse { border-color: var(--coral-red); color: var(--coral-red); }
+    .angle-badge.zero { border-color: #94A3B8; color: #CBD5E1; }
+    .angle-badge.acute { border-color: var(--primary-blue, #3FA9F5); color: var(--primary-blue, #3FA9F5); }
+    .angle-badge.right { border-color: var(--success-color, #22C55E); color: var(--success-color, #22C55E); }
+    .angle-badge.obtuse { border-color: var(--coral-red, #EF4444); color: var(--coral-red, #EF4444); }
+    .angle-badge.straight { border-color: #A78BFA; color: #C4B5FD; }
+
+    .angle-range {
+      width: 100%;
+      max-width: 420px;
+      accent-color: var(--gold-color, #F7C948);
+      height: 32px;
+      cursor: pointer;
+    }
+
+    .draw-steps-box {
+      width: 100%;
+      background: var(--bg-card, #14202B);
+      border: 1.5px solid var(--border-color, #2A3B4C);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .draw-step-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: var(--bg-card-alt, #1B2A38);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .draw-step-item.current {
+      border-color: var(--gold-color, #F7C948);
+      background: rgba(247, 201, 72, 0.14);
+      font-weight: 800;
+    }
 
     /* شبكة المربعات التفاعلية للمحيط والمساحة */
     .sq-grid-wrap {
       display: grid;
       grid-template-columns: repeat(6, minmax(40px, 54px));
-      gap: 4px;
+      gap: 3px;
       justify-content: center;
-      padding: 8px;
-      background: var(--bg-card);
-      border: 2px solid var(--border-color);
+      padding: 10px;
+      background: var(--bg-card, #14202B);
+      border: 2px solid var(--border-color, #2A3B4C);
       border-radius: 14px;
+      touch-action: manipulation;
     }
     @media (max-width: 420px) {
       .sq-grid-wrap { grid-template-columns: repeat(6, minmax(36px, 1fr)); width: 100%; }
@@ -64,39 +201,45 @@
 
     .sq-cell {
       aspect-ratio: 1 / 1;
-      border-radius: 7px;
-      border: 1.5px solid var(--border-color);
-      background: var(--bg-card-alt);
+      border-radius: 6px;
+      border: 2px solid var(--border-color, #2A3B4C);
+      background: var(--bg-card-alt, #1B2A38);
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      transition: transform 0.1s, border-color 0.15s;
+      transition: transform 0.08s, border-color 0.15s;
+      box-sizing: border-box;
     }
     .sq-cell:active { transform: scale(0.92); }
     .sq-cell.full {
-      background: var(--primary-blue);
-      border-color: #FFFFFF;
+      background: var(--primary-blue, #3FA9F5);
+      border-color: rgba(255, 255, 255, 0.45);
     }
     .sq-cell.half {
-      background: linear-gradient(135deg, var(--teal-color) 50%, var(--bg-card-alt) 50%);
-      border-color: var(--teal-color);
+      background: linear-gradient(135deg, var(--teal-color, #14B8A6) 50%, var(--bg-card-alt, #1B2A38) 50%);
+      border-color: var(--teal-color, #14B8A6);
     }
+    /* إبراز سياج المحيط الخارجي بدقة على كل حافة مكشوفة */
+    .sq-cell.perim-top { border-top: 4px solid var(--gold-color, #F7C948) !important; }
+    .sq-cell.perim-bottom { border-bottom: 4px solid var(--gold-color, #F7C948) !important; }
+    .sq-cell.perim-left { border-left: 4px solid var(--gold-color, #F7C948) !important; }
+    .sq-cell.perim-right { border-right: 4px solid var(--gold-color, #F7C948) !important; }
 
     /* شبكة التحكم بباني المكعبات ثلاثي الأبعاد */
     .cube-pad-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      max-width: 280px;
+      max-width: 290px;
       margin: 0 auto;
       width: 100%;
     }
     .cube-pad-btn {
-      min-height: 54px;
+      min-height: 56px;
       border-radius: 12px;
-      border: 2px solid var(--border-color);
-      background: var(--bg-card-alt);
-      color: var(--text-main);
+      border: 2px solid var(--border-color, #2A3B4C);
+      background: var(--bg-card-alt, #1B2A38);
+      color: var(--text-main, #F8FAFC);
       font-weight: 900;
       font-size: 0.95rem;
       cursor: pointer;
@@ -107,20 +250,21 @@
       gap: 2px;
       font-family: inherit;
     }
-    .cube-pad-btn:active { transform: scale(0.94); border-color: var(--accent-color); }
+    .cube-pad-btn:active { transform: scale(0.94); border-color: var(--accent-color, #F59E0B); }
     .cube-pad-btn.has-cubes {
-      border-color: var(--gold-color);
+      border-color: var(--gold-color, #F7C948);
       background: rgba(247, 201, 72, 0.14);
     }
 
     .lesson-card-box {
-      background: var(--bg-card-alt);
-      border: 1.5px solid var(--border-color);
+      background: var(--bg-card-alt, #1B2A38);
+      border: 1.5px solid var(--border-color, #2A3B4C);
       border-radius: 14px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 7px;
+      line-height: 1.7;
     }
 
     .pattern-row-svg {
@@ -130,9 +274,184 @@
       justify-content: center;
       gap: 8px;
       padding: 10px;
-      background: var(--bg-card-alt);
+      background: var(--bg-card-alt, #1B2A38);
       border-radius: 14px;
-      border: 1.5px solid var(--border-color);
+      border: 1.5px solid var(--border-color, #2A3B4C);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .kpi-box {
+      background: var(--bg-card, #14202B);
+      border: 1.5px solid var(--border-color, #2A3B4C);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--gold-color, #F7C948);
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .opt-btn {
+      min-height: 50px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--border-color, #2A3B4C);
+      background: var(--bg-card-alt, #1B2A38);
+      color: var(--text-main, #F8FAFC);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .opt-btn.correct {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--success-color, #22C55E);
+      color: var(--success-color, #22C55E);
+    }
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--coral-red, #EF4444);
+      color: var(--coral-red, #EF4444);
+    }
+
+    .feedback-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      line-height: 1.65;
+      border: 1.5px solid var(--border-color, #2A3B4C);
+      background: var(--bg-card-alt, #1B2A38);
+    }
+    .feedback-box.ok {
+      border-color: var(--success-color, #22C55E);
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--success-color, #22C55E);
+    }
+    .feedback-box.err {
+      border-color: var(--coral-red, #EF4444);
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--coral-red, #EF4444);
+    }
+
+    .race-boards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .race-boards { grid-template-columns: 1fr; }
+    }
+    .race-team-box {
+      background: var(--bg-card-alt, #1B2A38);
+      border: 2px solid var(--border-color, #2A3B4C);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .race-team-box.team-a { border-color: var(--primary-blue, #3FA9F5); }
+    .race-team-box.team-b { border-color: var(--gold-color, #F7C948); }
+
+    .ch6-input {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color, #2A3B4C);
+      background: var(--bg-card, #14202B);
+      color: var(--text-main, #F8FAFC);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      width: 130px;
+      text-align: center;
+    }
+
+    .angle-ref-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .angle-ref-card {
+      background: var(--bg-card, #14202B);
+      border: 1.5px solid var(--border-color, #2A3B4C);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .angle-ref-card.active {
+      border-color: var(--gold-color, #F7C948);
+      background: rgba(247, 201, 72, 0.1);
+    }
+
+    /* ورقة العمل القابلة للطباعة بالأسود والأبيض عالي التباين */
+    .print-sheet {
+      background: #FFFFFF;
+      color: #000000;
+      border: 2px solid #000000;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .print-sheet h3, .print-sheet h4, .print-sheet p, .print-sheet div {
+      color: #000000;
+    }
+    .print-q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .print-q-box {
+      border: 1.5px solid #000000;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      background: #FFFFFF;
+    }
+    .print-line {
+      border-bottom: 1.5px dashed #000000;
+      height: 24px;
+      margin-top: 8px;
+    }
+
+    @media print {
+      body, html {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      header, nav, footer, .no-print {
+        display: none !important;
+      }
+      .ch6-card {
+        border: none !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .print-sheet {
+        border: 2px solid #000000 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -142,73 +461,166 @@
     /* =========================================================================
        الفصل السادس: الهندسة (٦ دروس + ٤ مختبرات هندسية + لعبتان + مسابقة + معلم)
        ========================================================================= */
-    const MC = window.MathCore;
+
+    /* تهيئة آمنة لمرجع النواة مع بديل احتياطي في حال فتح الملف منفرداً */
+    const MC = window.MathCore || {
+      fmtNum: n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]),
+      getQueryParam: key => new URLSearchParams(location.search).get(key),
+      setActiveNav: () => {},
+      onUIChange: () => {},
+      mountShell: cfg => {
+        const root = document.createElement("main");
+        root.style.maxWidth = "960px";
+        root.style.margin = "0 auto";
+        root.style.padding = "14px";
+        const nav = document.createElement("div");
+        nav.className = "ch6-pills no-print";
+        nav.style.marginBottom = "12px";
+        cfg.tabs.forEach(t => {
+          const b = document.createElement("button");
+          b.className = "ch6-btn";
+          b.textContent = `${t.icon} ${t.label}`;
+          b.onclick = () => cfg.onTabChange(t.id);
+          nav.appendChild(b);
+        });
+        document.body.appendChild(nav);
+        document.body.appendChild(root);
+        return root;
+      }
+    };
+
     const CHAPTER_ID = "ch06";
+    const STORAGE_KEY = "math_g3_ch06_stats_v2";
+
+    /* استرجاع وحفظ إحصاءات التقدم محلياً */
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn("تعذر قراءة بيانات التقدم المحلية:", e);
+      }
+      return { drillSolved: 0, drillCorrect: 0, angleGameBest: 0, buildGameBest: 0, lessonsChecked: {} };
+    }
+    let chStats = loadStats();
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(chStats));
+      } catch (e) {
+        console.warn("تعذر حفظ بيانات التقدم المحلية:", e);
+      }
+    }
+
+    /* تشغيل صوت تغذية راجعة لطيف عند توفره في النواة أو عبر صوتيات المتصفح */
+    function playTone(ok) {
+      if (typeof MC.playSound === "function") {
+        MC.playSound(ok ? "correct" : "wrong");
+        return;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = ok ? "sine" : "triangle";
+        osc.frequency.value = ok ? 620 : 240;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } catch (_) {}
+    }
 
     let currentTab = "lab";
     let labSubTool = "angles"; /* angles | compose | grid | volume */
 
-    /* ١. حالة مختبر الزوايا ومربع الفحص */
+    /* ١. حالة مختبر الزوايا الخمس ومربع الفحص وطريقة الرسم */
     let angleLab = {
       deg: 90,
+      baseRot: 0,
       showSquare: true,
-      hideLabel: false
+      showProtractor: false,
+      showParts: true,
+      hideLabel: false,
+      drawGuideOpen: false,
+      drawStep: 4 /* 1..4 لعرض خطوات رسم الزاوية */
     };
 
-    /* ٢. حالة مختبر تكوين الأشكال الهندسية من القطع (الدرس ٢) */
+    /* ٢. حالة مختبر تكوين الأشكال الهندسية من القطع (الدرس ٢) بإحداثيات هندسية مضبوطة */
     const COMPOSE_PRESETS = [
       {
         id: "trapezoid",
         title: "شبه منحرف من ٣ مثلثات",
         maxPieces: 3,
-        desc: "بوضع ٣ مثلثات متطابقة بجانب بعضها (أوسطها مقلوب) نحصل على شبه منحرف.",
+        desc: "بوضع ٣ مثلثات متطابقة الأضلاع بجانب بعضها (أوسطها مقلوب) نحصل على شبه منحرف متساوي الساقين.",
+        outline: "60,165 200,165 165,104.4 95,104.4",
         pieces: [
-          { pts: "40,170 110,170 75,90", fill: "#22C55E" },
-          { pts: "110,170 75,90 145,90", fill: "#3FA9F5" },
-          { pts: "110,170 180,170 145,90", fill: "#F59E0B" }
+          { pts: "60,165 130,165 95,104.4", cx: 95, cy: 145, fill: "#22C55E" },
+          { pts: "130,165 95,104.4 165,104.4", cx: 130, cy: 125, fill: "#3FA9F5" },
+          { pts: "130,165 200,165 165,104.4", cx: 165, cy: 145, fill: "#F59E0B" }
         ]
       },
       {
         id: "bigtri",
         title: "مثلث كبير من ٤ مثلثات صغيرة",
         maxPieces: 4,
-        desc: "نضع ٣ مثلثات في القاعدة ومثلثاً رابعاً في الأعلى لتكوين مثلث كبير متطابق الأضلاع.",
+        desc: "نضع ٣ مثلثات متطابقة الأضلاع في القاعدة ومثلثاً رابعاً في الأعلى لتكوين مثلث كبير متطابق الأضلاع.",
+        outline: "64,175 196,175 130,60.6",
         pieces: [
-          { pts: "60,185 130,185 95,115", fill: "#3FA9F5" },
-          { pts: "130,185 95,115 165,115", fill: "#A78BFA" },
-          { pts: "130,185 200,185 165,115", fill: "#22C55E" },
-          { pts: "95,115 165,115 130,45", fill: "#F59E0B" }
+          { pts: "64,175 130,175 97,117.8", cx: 97, cy: 156, fill: "#3FA9F5" },
+          { pts: "130,175 97,117.8 163,117.8", cx: 130, cy: 137, fill: "#A78BFA" },
+          { pts: "130,175 196,175 163,117.8", cx: 163, cy: 156, fill: "#22C55E" },
+          { pts: "97,117.8 163,117.8 130,60.6", cx: 130, cy: 99, fill: "#F59E0B" }
         ]
       },
       {
         id: "parallelogram",
         title: "متوازي أضلاع من ٤ مثلثات",
         maxPieces: 4,
-        desc: "نرتّب ٤ مثلثات متطابقة متبادلة الاتجاه (كما في صفحة ١٠٠) لتكوين متوازي أضلاع.",
+        desc: "نرتّب ٤ مثلثات متطابقة الأضلاع متبادلة الاتجاه (كما في صفحة ١٠٠) لتكوين متوازي أضلاع.",
+        outline: "45,80 177,80 210,137.2 78,137.2",
         pieces: [
-          { pts: "30,90 100,90 65,165", fill: "#22C55E" },
-          { pts: "100,90 65,165 135,165", fill: "#3FA9F5" },
-          { pts: "100,90 170,90 135,165", fill: "#F59E0B" },
-          { pts: "170,90 135,165 205,165", fill: "#EC4899" }
+          { pts: "45,80 111,80 78,137.2", cx: 78, cy: 99, fill: "#22C55E" },
+          { pts: "111,80 78,137.2 144,137.2", cx: 111, cy: 118, fill: "#3FA9F5" },
+          { pts: "111,80 177,80 144,137.2", cx: 144, cy: 99, fill: "#F59E0B" },
+          { pts: "177,80 144,137.2 210,137.2", cx: 177, cy: 118, fill: "#EC4899" }
         ]
       },
       {
         id: "squareFromTri",
-        title: "مستطيل من مربعين ومثلثين",
+        title: "مستطيل من مربعين ومثلثين قائمين",
         maxPieces: 4,
-        desc: "يمكننا دمج مربعين مع مثلثين قائمين متقابلين لتكوين مستطيل كبير.",
+        desc: "ندمج مربعين متطابقين مع مثلثين قائمين متقابلين (يشكلان مربعاً ثالثاً) لتكوين مستطيل كامل.",
+        outline: "40,75 220,75 220,135 40,135",
         pieces: [
-          { pts: "45,80 105,80 105,160 45,160", fill: "#3FA9F5" },
-          { pts: "105,80 165,80 165,160 105,160", fill: "#22C55E" },
-          { pts: "165,80 225,80 165,160", fill: "#F59E0B" },
-          { pts: "225,80 225,160 165,160", fill: "#EC4899" }
+          { pts: "40,75 100,75 100,135 40,135", cx: 70, cy: 105, fill: "#3FA9F5" },
+          { pts: "100,75 160,75 160,135 100,135", cx: 130, cy: 105, fill: "#22C55E" },
+          { pts: "160,75 220,75 160,135", cx: 180, cy: 95, fill: "#F59E0B" },
+          { pts: "220,75 220,135 160,135", cx: 200, cy: 115, fill: "#EC4899" }
+        ]
+      },
+      {
+        id: "hexagon",
+        title: "سداسي منتظم من ٦ مثلثات",
+        maxPieces: 6,
+        desc: "بترتيب ٦ مثلثات متطابقة الأضلاع حول نقطة مركزية واحدة نكوّن شكلاً سداسياً منتظماً.",
+        outline: "196,105 163,47.8 97,47.8 64,105 97,162.2 163,162.2",
+        pieces: [
+          { pts: "130,105 196,105 163,47.8", cx: 163, cy: 86, fill: "#3FA9F5" },
+          { pts: "130,105 163,47.8 97,47.8", cx: 130, cy: 67, fill: "#22C55E" },
+          { pts: "130,105 97,47.8 64,105", cx: 97, cy: 86, fill: "#F59E0B" },
+          { pts: "130,105 64,105 97,162.2", cx: 97, cy: 124, fill: "#EC4899" },
+          { pts: "130,105 97,162.2 163,162.2", cx: 130, cy: 143, fill: "#A78BFA" },
+          { pts: "130,105 163,162.2 196,105", cx: 163, cy: 124, fill: "#14B8A6" }
         ]
       }
     ];
-    let composeLab = { presetIdx: 0, shownCount: 3 };
+    let composeLab = { presetIdx: 0, shownCount: 3, exploded: false, showOutline: true };
 
     /* ٣. حالة شبكة المربعات التفاعلية (المحيط والمساحة مع أنصاف المربعات) */
-    /* القيم في الخلايا الـ ٣٦ (6×6): 0 = فارغ، 1 = مربع كامل، 2 = نصف مربع */
     function createEmptyGrid() { return Array(36).fill(0); }
     let gridLab = {
       cells: (() => {
@@ -218,6 +630,7 @@
         return g;
       })(),
       paintMode: "cycle", /* cycle | full | half | erase */
+      showPerimeterFence: true,
       hideMetrics: false
     };
 
@@ -228,6 +641,8 @@
         [2, 1, 0],
         [1, 0, 0]
       ],
+      editMode: "add", /* add | remove */
+      colorByLayer: true,
       hideVol: false
     };
 
@@ -237,21 +652,23 @@
         n: 1,
         title: "الزوايا",
         page: 98,
-        learn: "الزاوية هي الشكل المكوّن من شعاعين أو قطعتين مستقيمتين لهما نقطة البداية نفسها. والزاوية القائمة هي زاوية خاصة تشبه زاوية المربع؛ ونقارن أي زاوية بها باستعمال رأس المربع (قائمة، أصغر من القائمة، أو أكبر من القائمة).",
-        example: "للمربع ٤ زوايا قائمة، والمثلث القائم فيه زاوية قائمة واحدة وزاويتان أصغر من القائمة.",
+        labTool: "angles",
+        learn: "الزاوية هي الشكل الهندسي المكوّن من شعاعين لهما نقطة البداية نفسها (رأس الزاوية). نقارن الزوايا بزاوية المربع (الزاوية القائمة ٩٠°) فنحصل على خمسة أنواع: الزاوية الصفرية (٠°، الضلعان منطبقان)، والزاوية الحادة (أصغر من القائمة)، والزاوية القائمة (تشبه زاوية المربع)، والزاوية المنفرجة (أكبر من القائمة وأصغر من المستقيمة)، والزاوية المستقيمة (١٨٠°، تشكل خطاً مستقيماً وتساوي قائمتين).",
+        example: "للمربع والمستطيل ٤ زوايا قائمة، وفي المثلث القائم زاوية قائمة واحدة وزاويتان حادتان، وعند انطباق عقربي الساعة على ١٢ تكون الزاوية صفرية، وعند الساعة ٦ تماماً تكون الزاوية مستقيمة.",
         checkPrompt: "كم زاوية قائمة توجد في شكل المستطيل الواحد؟",
         checkAnswer: 4,
         checkHint: "جميع زوايا المستطيل الأربع تشبه زاوية المربع؛ إذن فيه ٤ زوايا قائمة.",
-        talk: "أتحدث: كيف أستعمل المربع لأحدّد ما إذا كانت الزاوية أكبر من الزاوية القائمة أم أصغر منها؟",
-        think: "مسألة مفتوحة: ارسم على السبورة أو في مختبر الزوايا زاوية قائمة، وزاوية أصغر من القائمة، وزاوية أكبر من القائمة.",
-        family: "أتواصل: ابحث مع طفلك في المنزل عن أشياء تحتوي زوايا قائمة (مثل الباب والكتاب والطاولة)."
+        talk: "أتحدث: كيف أستعمل رأس المربع لأحدّد ما إذا كانت الزاوية حادة (أصغر من القائمة) أم قائمة أم منفرجة (أكبر من القائمة) أم مستقيمة؟",
+        think: "مسألة مفتوحة: استعمل مختبر الزوايا لرسم الزوايا الخمس (صفرية، حادة، قائمة، منفرجة، مستقيمة) وراقب كيف يتغيّر موقع الشعاع المتحرك بالنسبة لمربع الفحص.",
+        family: "أتواصل: ابحث مع طفلك في المنزل عن أشياء تحتوي زوايا قائمة وحادة ومنفرجة ومستقيمة (مثل الباب، المقص، عقارب الساعة، وحافة الكتاب)."
       },
       {
         n: 2,
         title: "تكوين الأشكال الهندسية",
         page: 100,
-        learn: "يمكنني تكوين أشكال هندسية جديدة بوضع أشكال مستوية (مثلثات أو مربعات) بجانب بعضها البعض بدقة دون فراغات.",
-        example: "أكوّن شبه منحرف من ٣ مثلثات متطابقة، وأكوّن مثلثاً كبيراً من ٤ مثلثات صغيرة، ومتوازي أضلاع من ٤ أو ٦ مثلثات.",
+        labTool: "compose",
+        learn: "يمكنني تكوين أشكال هندسية جديدة بوضع أشكال مستوية (مثلثات أو مربعات) بجانب بعضها البعض بدقة دون فراغات أو تداخل.",
+        example: "أكوّن شبه منحرف من ٣ مثلثات متطابقة الأضلاع، ومثلثاً كبيراً من ٤ مثلثات صغيرة، ومتوازي أضلاع من ٤ مثلثات، وسداسياً منتظماً من ٦ مثلثات.",
         checkPrompt: "كم مثلثاً صغيراً متطابقاً تحتاج لتكوين «شبه منحرف» كما في مثال الكتاب (صفحة ١٠٠)؟",
         checkAnswer: 3,
         checkHint: "نضع مثلثين بوضعهما الطبيعي وبينهما مثلث ثالث مقلوب ← ٣ مثلثات.",
@@ -263,7 +680,8 @@
         n: 3,
         title: "رسم الأشكال الهندسية المستوية والمحيط",
         page: 102,
-        learn: "تساعدنا شبكة المربعات على رسم الأشكال المستوية بدقة. والمحيط هو المسافة حول الشكل الهندسي المستوي، ونحسبه بجمع أطوال جميع أضلاعه.",
+        labTool: "grid",
+        learn: "تساعدنا شبكة المربعات على رسم الأشكال المستوية بدقة. والمحيط هو المسافة حول الشكل الهندسي المستوي (السياج الخارجي)، ونحسبه بجمع أطوال جميع أضلاعه.",
         example: "مستطيل أضلاعه ٥، ٣، ٥، ٣ وحدات ← محيطه = ٥ + ٣ + ٥ + ٣ = ١٦ وحدة.",
         checkPrompt: "حديقة مربعة الشكل طول ضلعها ٤ أمتار. ما محيط الحديقة بالأمتار؟",
         checkAnswer: 16,
@@ -276,6 +694,7 @@
         n: 4,
         title: "قياس المساحة",
         page: 104,
+        labTool: "grid",
         learn: "المساحة هي عدد الوحدات المربعة اللازمة لتغطية سطح ما. وإذا احتوى الشكل أنصاف مربعات نعدّ المربعات الكاملة أولاً ثم نجمع كل نصفين كمربع كامل واحد.",
         example: "شكل يحتوي ٤ مربعات كاملة ونصفي مربع: ٤ + ١ = ٥ وحدات مربعة.",
         checkPrompt: "شكل هندسي ملوّن على شبكة مربعات يتكون من ٨ مربعات كاملة ونصفي مربع. ما مساحته بالوحدات المربعة؟",
@@ -289,6 +708,7 @@
         n: 5,
         title: "قياس الحجم",
         page: 106,
+        labTool: "volume",
         learn: "الحجم هو عدد الوحدات المكعبة التي تملأ المجسم. نحسب الحجم بعدّ المكعبات في كل طبقة ثم جمع عدد مكعبات الطبقات كلها.",
         example: "صنعت فرح مجسماً من ٣ طبقات في كل طبقة ٦ مكعبات ← الحجم = ٦ + ٦ + ٦ = ١٨ وحدة مكعبة.",
         checkPrompt: "مجسم يتكون من طبقتين: في الطبقة السفلية ٦ مكعبات وفي الطبقة العلوية مكعبان. ما حجم المجسم بالوحدات المكعبة؟",
@@ -302,6 +722,7 @@
         n: 6,
         title: "خطة حل المسألة (ابحث عن نمط)",
         page: 108,
+        labTool: "angles",
         learn: "في خطة «ابحث عن نمط» نراقب وحدة النمط المتكررة أو اتجاه دوران الشكل (مثل الدوران مع عقارب الساعة) أو تغيّر عدد المكعبات في الطبقات لتوقّع الأشكال التالية.",
         example: "مكعبات برج تيسير: القاعدة ٩ مكعبات، تليها ٨، ثم ٧، ثم ٦، فتكون الطبقة الخامسة ٥ مكعبات.",
         checkPrompt: "يصنع تيسير برجاً من المكعبات: وضع ٩ مكعبات في الطبقة الأولى، وتعلوها ٨، وهكذا تنقص مكعباً في كل طبقة. كم مكعباً في الطبقة الخامسة؟",
@@ -314,27 +735,72 @@
     ];
 
     let activeLessonIdx = 0;
+    let lessonCheckFeedback = {};
 
     /* حالة التمارين والاختبارات */
     let drillType = "practice"; /* pre | practice | test */
     let drillSkillFilter = "all";
-    let drillState = { qIdx: 0, qTotal: 6, stars: 0, wrongTries: 0, answered: false, currentQ: null, startedAt: Date.now() };
+    let drillState = {
+      qIdx: 0,
+      qTotal: 6,
+      stars: 0,
+      wrongTries: 0,
+      answered: false,
+      selectedOpt: null,
+      finished: false,
+      currentQ: null,
+      startedAt: Date.now()
+    };
 
     /* حالة لعبتي الفصل */
     let gameMode = "angleHunt"; /* angleHunt | builder */
-    let angleGame = { deg: 90, rot: 0, ans: "قائمة", showSquare: false, score: 0, answered: false };
-    let buildGame = { mode: "area", target: 8, cells: createEmptyGrid(), heights: [[0,0,0],[0,0,0],[0,0,0]], score: 0, solved: false, wrong: false };
+    let angleGame = {
+      deg: 90,
+      rot: 0,
+      ans: "زاوية قائمة",
+      showSquare: false,
+      score: 0,
+      streak: 0,
+      answered: false,
+      chosen: null
+    };
+    let buildGame = {
+      mode: "area", /* area | perimeter | volume */
+      target: 8,
+      cells: createEmptyGrid(),
+      heights: [[0,0,0],[0,0,0],[0,0,0]],
+      editMode: "add",
+      score: 0,
+      solved: false,
+      wrong: false
+    };
 
     /* حالة المسابقة الصفية الثنائية */
-    let raceState = { active: false, roundsTotal: 5, round: 1, scoreA: 0, scoreB: 0, q: null, locked: false, timeLeft: 0, timerHandle: null };
+    let raceState = {
+      active: false,
+      finished: false,
+      roundsTotal: 5,
+      timerSec: 20,
+      round: 1,
+      scoreA: 0,
+      scoreB: 0,
+      q: null,
+      locked: false,
+      roundMsg: "",
+      timeLeft: 0,
+      timerHandle: null
+    };
+
+    /* نسخة ورقة العمل القابلة للطباعة للمعلم */
+    let worksheetSeed = 1;
 
     const mainEl = MC.mountShell({
       pageTitle: "📐 الفصل ٦: الهندسة",
       homeHref: "../index.html",
       guidePoints: [
-        "المختبر يضم ٤ أدوات هندسية: «الزوايا ومربع الفحص»، «تكوين الأشكال بالقطع»، «شبكة المحيط والمساحة (تدعم أنصاف المربعات)»، و«باني المكعبات 3D لحساب الحجم».",
-        "في التبويب الثاني تجد الدروس الستة بفقرات الكتاب المنهجي مع تحقق فوري.",
-        "في لعبة الفصل جرّب «كاشف الزاوية القائمة» و«مهندس المساحة والمكعبات»."
+        "المختبر يضم ٤ أدوات هندسية: «الزوايا الخمس وطريقة رسمها»، «تكوين الأشكال بالقطع»، «شبكة المحيط والمساحة مع سياج المحيط وأنصاف المربعات»، و«باني المكعبات 3D لحساب الحجم طبقة بطبقة».",
+        "يمكن سحب الشعاع المتحرك مباشرة بإصبعك داخل مختبر الزوايا واستكشاف الزوايا: الصفرية (٠°)، الحادة، القائمة (٩٠°)، المنفرجة، والمستقيمة (١٨٠°).",
+        "في تبويب «للمعلم» توجد ورقة عمل هندسية قابلة للطباعة بالأسود والأبيض عالي التباين."
       ],
       tabs: [
         { id: "lab", icon: "🧪", label: "المختبر" },
@@ -347,7 +813,8 @@
       onTabChange: tab => {
         clearRaceTimer();
         currentTab = tab;
-        if (tab === "drill" && !drillState.currentQ) nextDrillQuestion();
+        if (tab === "drill" && !drillState.currentQ) startDrillSession(drillType);
+        if (tab === "game" && angleGame.score === 0 && !angleGame.answered) nextAngleGameRound(false);
         renderTab();
       }
     });
@@ -379,55 +846,346 @@
     }
 
     /* =========================================================================
-       أدوات الرسم المتجه (SVG): الزوايا، شبكة المساحة/المحيط، المكعبات 3D، والأنماط
+       ١. تصنيف الزوايا الخمس ورسمها الهندسي الدقيق (SVG) وخطوات رسمها
        ========================================================================= */
     function classifyAngle(deg) {
-      if (deg === 90) return { label: "زاوية قائمة", short: "قائمة", cls: "right" };
-      if (deg < 90) return { label: "أصغر من الزاوية القائمة", short: "أصغر من القائمة", cls: "acute" };
-      return { label: "أكبر من الزاوية القائمة", short: "أكبر من القائمة", cls: "obtuse" };
+      const d = Math.max(0, Math.min(180, Math.round(deg)));
+      if (d === 0) {
+        return {
+          key: "zero",
+          name: "زاوية صفرية",
+          short: "صفرية",
+          cls: "zero",
+          color: "#CBD5E1",
+          desc: "الضلعان منطبقان تماماً على بعضهما، ولا يوجد انفراج بينهما (٠°).",
+          squareNote: "الشعاع المتحرك منطبق على أسفل مربع الفحص عند الصفر تماماً."
+        };
+      }
+      if (d < 90) {
+        return {
+          key: "acute",
+          name: "زاوية حادة",
+          short: "حادة",
+          cls: "acute",
+          color: "var(--primary-blue, #3FA9F5)",
+          desc: "أصغر من الزاوية القائمة (أضيق من زاوية المربع)، وقياسها بين ٠° و٩٠°.",
+          squareNote: "الشعاع المتحرك يقع داخل حدود مربع الفحص (أضيق من القائمة)."
+        };
+      }
+      if (d === 90) {
+        return {
+          key: "right",
+          name: "زاوية قائمة",
+          short: "قائمة",
+          cls: "right",
+          color: "var(--success-color, #22C55E)",
+          desc: "تشبه زاوية المربع تماماً، وقياسها يساوي ٩٠°.",
+          squareNote: "الشعاع المتحرك ينطبق تماماً على الضلع العمودي لمربع الفحص."
+        };
+      }
+      if (d < 180) {
+        return {
+          key: "obtuse",
+          name: "زاوية منفرجة",
+          short: "منفرجة",
+          cls: "obtuse",
+          color: "var(--coral-red, #EF4444)",
+          desc: "أكبر من الزاوية القائمة وأصغر من المستقيمة (أوسع من زاوية المربع)، وقياسها بين ٩٠° و١٨٠°.",
+          squareNote: "الشعاع المتحرك يخرج خارج مربع الفحص (أوسع من القائمة)."
+        };
+      }
+      return {
+        key: "straight",
+        name: "زاوية مستقيمة",
+        short: "مستقيمة",
+        cls: "straight",
+        color: "#A78BFA",
+        desc: "تشكل خطاً مستقيماً واحداً، وتساوي زاويتين قائمتين معاً (٩٠° + ٩٠° = ١٨٠°).",
+        squareNote: "تتسع لمربعي فحص قائمين متجاورين تماماً على استقامة واحدة."
+      };
     }
 
+    /* خطوات رسم كل نوع من الزوايا بالمسطرة ورأس المربع */
+    function getAngleDrawSteps(deg) {
+      const info = classifyAngle(deg);
+      let step4 = "";
+      if (info.key === "zero") {
+        step4 = "نرسم الشعاع الثاني منطبقاً تماماً فوق الشعاع الأول بالاتجاه نفسه دون أي انفراج.";
+      } else if (info.key === "acute") {
+        step4 = "نرسم الشعاع الثاني داخل حدود مربع الفحص (أقرب إلى الشعاع الأول) ونضع قوساً صغيراً بين الشعاعين.";
+      } else if (info.key === "right") {
+        step4 = "نرسم الشعاع الثاني بمحاذات الضلع العمودي لمربع الفحص تماماً، ثم نضع رمز المربع الصغير عند الرأس.";
+      } else if (info.key === "obtuse") {
+        step4 = "نرسم الشعاع الثاني خارج حدود مربع الفحص (أوسع من القائمة وقبل أن يصبح خطاً مستقيماً) ونرسم قوساً واسعاً.";
+      } else {
+        step4 = "نمدّ الشعاع الثاني بالمسطرة بالاتجاه المعاكس تماماً على استقامة واحدة مع الشعاع الأول، ونرسم قوس نصف دائرة.";
+      }
+      return [
+        "١) نحدد نقطة على الورقة تمثّل «رأس الزاوية».",
+        "٢) نضع المسطرة عند الرأس ونرسم «الشعاع الأول» ونضع سهماً في نهايته.",
+        "٣) نضع «رأس المربع» (أو مثلث الرسم القائم) عند رأس الزاوية بمحاذات الشعاع الأول كمرجع للقياس.",
+        `٤) ${step4}`
+      ];
+    }
+
+    /* دالة مساعدة لرسم سهم هندسي مضبوط في نهاية كل شعاع */
+    function makeArrowHead(tipX, tipY, ux, uy, fillColor, size = 12) {
+      const bx = tipX - ux * size;
+      const by = tipY - uy * size;
+      const hw = size * 0.48;
+      const lx = bx - uy * hw;
+      const ly = by + ux * hw;
+      const rx = bx + uy * hw;
+      const ry = by - ux * hw;
+      return `<polygon points="${tipX.toFixed(1)},${tipY.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)} ${rx.toFixed(1)},${ry.toFixed(1)}" fill="${fillColor}" />`;
+    }
+
+    /* رسم الزوايا الخمس بدقة هندسية كاملة مع الأسهم ومربع الفحص والمنقلة وخطوات الرسم */
     function renderAngleSVG(deg, opts = {}) {
-      const { showSquare = true, baseRot = 0, monochrome = false } = opts;
-      const cx = 140, cy = 145, len = 96;
+      const {
+        showSquare = true,
+        showProtractor = false,
+        showParts = false,
+        baseRot = 0,
+        monochrome = false,
+        drawStep = 4,
+        interactive = false,
+        compact = false
+      } = opts;
+
+      const d = Math.max(0, Math.min(180, Math.round(deg)));
+      const info = classifyAngle(d);
+      const isRotated = ((baseRot % 360) + 360) % 360 !== 0;
+      const vbW = 320;
+      const vbH = isRotated ? 236 : 214;
+      const cx = 160;
+      const cy = isRotated ? 118 : 154;
+      const len = isRotated ? 84 : 102;
+
       const rad1 = (baseRot) * Math.PI / 180;
-      const rad2 = (baseRot - deg) * Math.PI / 180;
-      const x1 = cx + len * Math.cos(rad1), y1 = cy + len * Math.sin(rad1);
-      const x2 = cx + len * Math.cos(rad2), y2 = cy + len * Math.sin(rad2);
+      const rad2 = (baseRot - d) * Math.PI / 180;
+      const u1x = Math.cos(rad1), u1y = Math.sin(rad1);
+      const u2x = Math.cos(rad2), u2y = Math.sin(rad2);
 
-      /* قوس الزاوية */
-      const ar = 34;
-      const ax1 = cx + ar * Math.cos(rad1), ay1 = cy + ar * Math.sin(rad1);
-      const ax2 = cx + ar * Math.cos(rad2), ay2 = cy + ar * Math.sin(rad2);
-      const arcCol = monochrome ? "#000000" : (deg === 90 ? "var(--success-color)" : (deg < 90 ? "var(--primary-blue)" : "var(--coral-red)"));
+      const x1 = cx + len * u1x, y1 = cy + len * u1y;
+      const x2 = cx + len * u2x, y2 = cy + len * u2y;
 
-      /* مربع الفحص (90 درجة بمحاذاة الضلع الأول) */
+      const mainRayCol = monochrome ? "#000000" : "var(--text-main, #F8FAFC)";
+      const movRayCol = monochrome ? "#000000" : "var(--accent-color, #F59E0B)";
+      const arcCol = monochrome ? "#000000" : info.color;
+      const sqStroke = monochrome ? "#000000" : "var(--gold-color, #F7C948)";
+      const sqFill = monochrome ? "rgba(0,0,0,0.06)" : "rgba(247, 201, 72, 0.22)";
+
+      /* ١. المنقلة الشفافة الإرشادية (٠° إلى ١٨٠°) */
+      let protractorSVG = "";
+      if (showProtractor && !monochrome) {
+        const pr = 84;
+        const pStart = { x: cx + pr * u1x, y: cy + pr * u1y };
+        const radMid = (baseRot - 90) * Math.PI / 180;
+        const pMid = { x: cx + pr * Math.cos(radMid), y: cy + pr * Math.sin(radMid) };
+        const radEnd = (baseRot - 180) * Math.PI / 180;
+        const pEnd = { x: cx + pr * Math.cos(radEnd), y: cy + pr * Math.sin(radEnd) };
+        let ticks = "";
+        for (let a = 0; a <= 180; a += 15) {
+          const ra = (baseRot - a) * Math.PI / 180;
+          const isMajor = a % 30 === 0 || a === 45 || a === 135;
+          const rIn = isMajor ? pr - 10 : pr - 5;
+          const tx1 = cx + rIn * Math.cos(ra), ty1 = cy + rIn * Math.sin(ra);
+          const tx2 = cx + pr * Math.cos(ra), ty2 = cy + pr * Math.sin(ra);
+          ticks += `<line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="rgba(148,163,184,0.65)" stroke-width="${isMajor ? 1.6 : 1}" />`;
+          if (a % 30 === 0 || a === 45 || a === 135) {
+            const lr = pr + 13;
+            const lx = cx + lr * Math.cos(ra), ly = cy + lr * Math.sin(ra);
+            ticks += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="rgba(203,213,225,0.85)">${MC.fmtNum(a)}°</text>`;
+          }
+        }
+        protractorSVG = `
+          <g opacity="0.9">
+            <path d="M ${cx} ${cy} L ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A ${pr} ${pr} 0 0 0 ${pMid.x.toFixed(1)} ${pMid.y.toFixed(1)} A ${pr} ${pr} 0 0 0 ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)} Z"
+              fill="rgba(63,169,245,0.08)" stroke="rgba(148,163,184,0.45)" stroke-width="1.5" />
+            ${ticks}
+          </g>
+        `;
+      }
+
+      /* ٢. مربع الفحص (زاوية المربع ٩٠°)، وعند المستقيمة ١٨٠° يظهر مربعان قائمان متجاوران */
       let squareSVG = "";
-      if (showSquare) {
-        const s = 38;
+      if (showSquare && drawStep >= 3) {
+        const s = compact ? 30 : 42;
         const rad90 = (baseRot - 90) * Math.PI / 180;
         const pA = { x: cx + s * Math.cos(rad1), y: cy + s * Math.sin(rad1) };
         const pC = { x: cx + s * Math.cos(rad90), y: cy + s * Math.sin(rad90) };
         const pB = { x: pA.x + (pC.x - cx), y: pA.y + (pC.y - cy) };
-        squareSVG = `
+        const isExactRight = (d === 90);
+        squareSVG += `
           <polygon points="${cx},${cy} ${pA.x.toFixed(1)},${pA.y.toFixed(1)} ${pB.x.toFixed(1)},${pB.y.toFixed(1)} ${pC.x.toFixed(1)},${pC.y.toFixed(1)}"
-            fill="${monochrome ? "none" : "rgba(247,201,72,0.28)"}" stroke="${monochrome ? "#000000" : "var(--gold-color)"}" stroke-width="2.2" stroke-dasharray="${deg === 90 ? "" : "4 3"}"/>
+            fill="${isExactRight && !monochrome ? "rgba(34,197,94,0.22)" : sqFill}"
+            stroke="${isExactRight && !monochrome ? "var(--success-color, #22C55E)" : sqStroke}"
+            stroke-width="2.2" stroke-dasharray="${isExactRight ? "" : "5 3"}" />
+        `;
+        if (d === 180) {
+          const rad180 = (baseRot - 180) * Math.PI / 180;
+          const pD = { x: cx + s * Math.cos(rad180), y: cy + s * Math.sin(rad180) };
+          const pE = { x: pD.x + (pC.x - cx), y: pD.y + (pC.y - cy) };
+          squareSVG += `
+            <polygon points="${cx},${cy} ${pC.x.toFixed(1)},${pC.y.toFixed(1)} ${pE.x.toFixed(1)},${pE.y.toFixed(1)} ${pD.x.toFixed(1)},${pD.y.toFixed(1)}"
+              fill="${sqFill}" stroke="${sqStroke}" stroke-width="2.2" stroke-dasharray="5 3" />
+          `;
+        }
+      }
+
+      /* ٣. القوس أو رمز القائمة أو علامة الصفرية */
+      let angleMarkSVG = "";
+      if (drawStep >= 4) {
+        if (d === 0) {
+          /* علامة انطباق الشعاعين للزاوية الصفرية */
+          const midX = cx + 44 * u1x, midY = cy + 44 * u1y;
+          const nx = -u1y, ny = u1x;
+          angleMarkSVG = `
+            <circle cx="${midX.toFixed(1)}" cy="${midY.toFixed(1)}" r="7" fill="none" stroke="${arcCol}" stroke-width="2" stroke-dasharray="2 2"/>
+            ${!compact ? `<text x="${(midX + nx * -18).toFixed(1)}" y="${(midY + ny * -18).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="${arcCol}">منطبقان (٠°)</text>` : ""}
+          `;
+        } else if (d === 90) {
+          /* رمز الزاوية القائمة القياسي: مربع صغير داخلي مع نقطة */
+          const rs = compact ? 18 : 24;
+          const qA = { x: cx + rs * u1x, y: cy + rs * u1y };
+          const qC = { x: cx + rs * u2x, y: cy + rs * u2y };
+          const qB = { x: qA.x + (qC.x - cx), y: qA.y + (qC.y - cy) };
+          const dotX = cx + (qB.x - cx) * 0.5;
+          const dotY = cy + (qB.y - cy) * 0.5;
+          angleMarkSVG = `
+            <polygon points="${cx},${cy} ${qA.x.toFixed(1)},${qA.y.toFixed(1)} ${qB.x.toFixed(1)},${qB.y.toFixed(1)} ${qC.x.toFixed(1)},${qC.y.toFixed(1)}"
+              fill="${monochrome ? "rgba(0,0,0,0.08)" : "rgba(34,197,94,0.22)"}" stroke="${arcCol}" stroke-width="2.8" />
+            <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="2.6" fill="${arcCol}" />
+          `;
+        } else if (d === 180) {
+          /* قوس نصف دائري كامل مقسّم لقوسين ٩٠° لضمان الدقة في كل المتصفحات */
+          const ar = compact ? 28 : 38;
+          const ax1 = cx + ar * u1x, ay1 = cy + ar * u1y;
+          const radMid = (baseRot - 90) * Math.PI / 180;
+          const mx = cx + ar * Math.cos(radMid), my = cy + ar * Math.sin(radMid);
+          const ax2 = cx + ar * u2x, ay2 = cy + ar * u2y;
+          angleMarkSVG = `
+            <path d="M ${cx} ${cy} L ${ax1.toFixed(1)} ${ay1.toFixed(1)} A ${ar} ${ar} 0 0 0 ${mx.toFixed(1)} ${my.toFixed(1)} A ${ar} ${ar} 0 0 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)} Z"
+              fill="${monochrome ? "rgba(0,0,0,0.08)" : "rgba(167,139,250,0.20)"}" />
+            <path d="M ${ax1.toFixed(1)} ${ay1.toFixed(1)} A ${ar} ${ar} 0 0 0 ${mx.toFixed(1)} ${my.toFixed(1)} A ${ar} ${ar} 0 0 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)}"
+              fill="none" stroke="${arcCol}" stroke-width="3.2" />
+          `;
+        } else {
+          /* قوس للزاوية الحادة أو المنفرجة مع قطاع خفيف */
+          const ar = compact ? 26 : 36;
+          const ax1 = cx + ar * u1x, ay1 = cy + ar * u1y;
+          const ax2 = cx + ar * u2x, ay2 = cy + ar * u2y;
+          const fillSector = monochrome
+            ? "rgba(0,0,0,0.08)"
+            : (d < 90 ? "rgba(63,169,245,0.20)" : "rgba(239,68,68,0.18)");
+          angleMarkSVG = `
+            <path d="M ${cx} ${cy} L ${ax1.toFixed(1)} ${ay1.toFixed(1)} A ${ar} ${ar} 0 0 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)} Z"
+              fill="${fillSector}" />
+            <path d="M ${ax1.toFixed(1)} ${ay1.toFixed(1)} A ${ar} ${ar} 0 0 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)}"
+              fill="none" stroke="${arcCol}" stroke-width="3.2" />
+          `;
+        }
+      }
+
+      /* ٤. الشعاع الأول (الثابت) والشعاع الثاني (المتحرك) مع رؤوس الأسهم */
+      let raysSVG = "";
+      if (drawStep >= 2) {
+        const lineEnd1X = x1 - u1x * 9, lineEnd1Y = y1 - u1y * 9;
+        raysSVG += `
+          <line x1="${cx}" y1="${cy}" x2="${lineEnd1X.toFixed(1)}" y2="${lineEnd1Y.toFixed(1)}"
+            stroke="${mainRayCol}" stroke-width="${d === 0 ? 6 : 4.5}" stroke-linecap="round" />
+          ${makeArrowHead(x1, y1, u1x, u1y, mainRayCol, 13)}
+        `;
+      }
+      if (drawStep >= 4) {
+        if (d === 0) {
+          /* إظهار الشعاع الثاني منطبقاً فوق الأول بوضوح عبر خط متقطع وسهم ثانٍ متقدم قليلاً */
+          const shortLen = len - 22;
+          const sx2 = cx + shortLen * u2x, sy2 = cy + shortLen * u2y;
+          const sEndX = sx2 - u2x * 8, sEndY = sy2 - u2y * 8;
+          raysSVG += `
+            <line x1="${cx}" y1="${cy}" x2="${sEndX.toFixed(1)}" y2="${sEndY.toFixed(1)}"
+              stroke="${movRayCol}" stroke-width="3.4" stroke-dasharray="7 5" stroke-linecap="round" />
+            ${makeArrowHead(sx2, sy2, u2x, u2y, movRayCol, 12)}
+          `;
+        } else {
+          const lineEnd2X = x2 - u2x * 9, lineEnd2Y = y2 - u2y * 9;
+          raysSVG += `
+            <line x1="${cx}" y1="${cy}" x2="${lineEnd2X.toFixed(1)}" y2="${lineEnd2Y.toFixed(1)}"
+              stroke="${movRayCol}" stroke-width="4.5" stroke-linecap="round" />
+            ${makeArrowHead(x2, y2, u2x, u2y, movRayCol, 13)}
+          `;
+        }
+      }
+
+      /* مقبض سحب بصري في الوضع التفاعلي */
+      const handleSVG = (interactive && drawStep >= 4)
+        ? `<circle cx="${(cx + (len - 16) * u2x).toFixed(1)}" cy="${(cy + (len - 16) * u2y).toFixed(1)}" r="10"
+            fill="rgba(247,201,72,0.28)" stroke="var(--gold-color, #F7C948)" stroke-width="2" />`
+        : "";
+
+      /* تسميات أجزاء الزاوية (رأس الزاوية، الشعاع الأول، الشعاع الثاني) */
+      let partsSVG = "";
+      if (showParts && !compact && !monochrome && !isRotated) {
+        partsSVG = `
+          <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--gold-color, #F7C948)">رأس الزاوية</text>
+          ${drawStep >= 2 ? `<text x="${cx + 66}" y="${cy + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted, #94A3B8)">الشعاع الأول</text>` : ""}
         `;
       }
 
-      const rayCol = monochrome ? "#000000" : "var(--text-main)";
       return `
-        <svg viewBox="0 0 280 210" role="img" aria-label="زاوية هندسية">
+        <svg viewBox="0 0 ${vbW} ${vbH}" data-cx="${cx}" data-cy="${cy}" data-rot="${baseRot}" role="img" aria-label="${info.name} قياسها ${MC.fmtNum(d)} درجة">
+          ${protractorSVG}
           ${squareSVG}
-          <path d="M ${ax1.toFixed(1)} ${ay1.toFixed(1)} A ${ar} ${ar} 0 0 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)}" fill="none" stroke="${arcCol}" stroke-width="3"/>
-          <line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${rayCol}" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${monochrome ? "#000000" : "var(--accent-color)"}" stroke-width="4.5" stroke-linecap="round"/>
-          <circle cx="${cx}" cy="${cy}" r="6" fill="${monochrome ? "#000000" : "var(--gold-color)"}"/>
+          ${angleMarkSVG}
+          ${raysSVG}
+          ${handleSVG}
+          <circle cx="${cx}" cy="${cy}" r="6.5" fill="${monochrome ? "#000000" : "var(--gold-color, #F7C948)"}" stroke="${monochrome ? "#FFFFFF" : "#0D151C"}" stroke-width="2" />
+          ${partsSVG}
         </svg>
       `;
     }
 
-    /* حساب المساحة والمحيط لشبكة 6×6 */
+    /* =========================================================================
+       ٢. أدوات الرسم للمختبرات الأخرى: تكوين الأشكال، الشبكة، المكعبات 3D، والأنماط
+       ========================================================================= */
+    function renderComposeSVG(preset, shownCount, opts = {}) {
+      const { exploded = false, showOutline = true, monochrome = false } = opts;
+      const gcx = 130, gcy = 110;
+      const count = Math.max(1, Math.min(preset.pieces.length, shownCount));
+
+      let piecesSVG = "";
+      for (let i = 0; i < count; i++) {
+        const p = preset.pieces[i];
+        let dx = 0, dy = 0;
+        if (exploded) {
+          dx = (p.cx - gcx) * 0.22;
+          dy = (p.cy - gcy) * 0.22;
+        }
+        const fill = monochrome ? (i % 2 === 0 ? "#E5E7EB" : "#FFFFFF") : p.fill;
+        const stroke = monochrome ? "#000000" : "#0D151C";
+        piecesSVG += `
+          <g transform="translate(${dx.toFixed(1)}, ${dy.toFixed(1)})">
+            <polygon points="${p.pts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round" opacity="0.93" />
+            <text x="${p.cx}" y="${p.cy + 4}" text-anchor="middle" font-size="13" font-weight="900" fill="${monochrome ? "#000000" : "#0B131B"}">${MC.fmtNum(i + 1)}</text>
+          </g>
+        `;
+      }
+
+      const outlineSVG = (showOutline && !exploded && count === preset.pieces.length)
+        ? `<polygon points="${preset.outline}" fill="none" stroke="${monochrome ? "#000000" : "#F7C948"}" stroke-width="3.5" stroke-dasharray="7 4" stroke-linejoin="round" />`
+        : "";
+
+      return `
+        <svg viewBox="0 0 260 205" role="img" aria-label="${preset.title}">
+          ${piecesSVG}
+          ${outlineSVG}
+        </svg>
+      `;
+    }
+
+    /* حساب المساحة والمحيط لشبكة 6×6 مع المعالجة الدقيقة لأنصاف المربعات */
     function analyzeGrid(cells) {
       let fullCount = 0, halfCount = 0, perimeter = 0;
       for (let r = 0; r < 6; r++) {
@@ -435,7 +1193,6 @@
           const v = cells[r * 6 + c];
           if (v === 1) {
             fullCount++;
-            /* عدّ الحواف المكشوفة لحساب المحيط الدقيق لأي مضلع شبكي */
             const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
             dirs.forEach(([dr, dc]) => {
               const nr = r + dr, nc = c + dc;
@@ -456,1204 +1213,1633 @@
       return whole === 0 ? "نصف" : `${MC.fmtNum(whole)} ونصف`;
     }
 
-    /* رسام شبكة مربعات SVG (للأسئلة والطباعة بالأبيض والأسود) */
+    /* رسام شبكة مربعات SVG ثابتة (للدروس والأسئلة والطباعة بالأبيض والأسود) */
     function renderStaticGridSVG(cells, rows = 5, cols = 6, opts = {}) {
-      const { monochrome = false, showDims = null } = opts;
+      const { monochrome = false, showPerimeter = false, showDims = null } = opts;
       const cs = 32;
-      const pad = 20;
+      const pad = 22;
       const w = cols * cs + pad * 2;
       const h = rows * cs + pad * 2;
-      let parts = "";
+
+      const bgFill = monochrome ? "#FFFFFF" : "#111C26";
+      const gridStroke = monochrome ? "#444444" : "#334155";
+      const fullFill = monochrome ? "#B8B8B8" : "#3FA9F5";
+      const halfFill = monochrome ? "#D4D4D4" : "#14B8A6";
+      const perimStroke = monochrome ? "#000000" : "#F7C948";
+
+      let content = `<rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="${bgFill}" />`;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = pad + c * cs, y = pad + r * cs;
-          const v = cells[r * cols + c] || 0;
-          parts += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${v === 1 ? (monochrome ? "#CCCCCC" : "#3FA9F5") : (monochrome ? "#FFFFFF" : "var(--bg-card)")}" stroke="${monochrome ? "#000000" : "var(--border-color)"}" stroke-width="${v === 1 ? 1.8 : 1}"/>`;
-          if (v === 2) {
-            parts += `<polygon points="${x},${y} ${x + cs},${y} ${x},${y + cs}" fill="${monochrome ? "#CCCCCC" : "#2DD4BF"}" stroke="${monochrome ? "#000000" : "#FFFFFF"}" stroke-width="1.2"/>`;
+          const x = pad + c * cs;
+          const y = pad + r * cs;
+          const idx = r * cols + c;
+          const val = cells[idx] || 0;
+
+          content += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${val === 1 ? fullFill : "none"}" stroke="${gridStroke}" stroke-width="1.2" />`;
+
+          if (val === 2) {
+            content += `<polygon points="${x},${y} ${x + cs},${y} ${x},${y + cs}" fill="${halfFill}" stroke="${monochrome ? "#000000" : "#FFFFFF"}" stroke-width="1.4" />`;
+          }
+
+          if (showPerimeter && val === 1) {
+            const up = r === 0 || (cells[(r - 1) * cols + c] || 0) !== 1;
+            const dn = r === rows - 1 || (cells[(r + 1) * cols + c] || 0) !== 1;
+            const lt = c === 0 || (cells[r * cols + (c - 1)] || 0) !== 1;
+            const rt = c === cols - 1 || (cells[r * cols + (c + 1)] || 0) !== 1;
+            if (up) content += `<line x1="${x}" y1="${y}" x2="${x + cs}" y2="${y}" stroke="${perimStroke}" stroke-width="3.6" stroke-linecap="round"/>`;
+            if (dn) content += `<line x1="${x}" y1="${y + cs}" x2="${x + cs}" y2="${y + cs}" stroke="${perimStroke}" stroke-width="3.6" stroke-linecap="round"/>`;
+            if (lt) content += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + cs}" stroke="${perimStroke}" stroke-width="3.6" stroke-linecap="round"/>`;
+            if (rt) content += `<line x1="${x + cs}" y1="${y}" x2="${x + cs}" y2="${y + cs}" stroke="${perimStroke}" stroke-width="3.6" stroke-linecap="round"/>`;
           }
         }
       }
 
       if (showDims) {
-        parts += `<text x="${w / 2}" y="14" text-anchor="middle" fill="${monochrome ? "#000000" : "var(--gold-color)"}" font-size="12" font-weight="900">${MC.fmtNum(showDims.w)} وحدات</text>`;
-        parts += `<text x="10" y="${h / 2 + 4}" text-anchor="middle" fill="${monochrome ? "#000000" : "var(--gold-color)"}" font-size="12" font-weight="900">${MC.fmtNum(showDims.h)}</text>`;
+        const txtCol = monochrome ? "#000000" : "#F7C948";
+        if (showDims.top) {
+          content += `<text x="${w / 2}" y="15" text-anchor="middle" font-size="13" font-weight="900" fill="${txtCol}">${showDims.top}</text>`;
+        }
+        if (showDims.side) {
+          content += `<text x="${w - 8}" y="${h / 2 + 4}" text-anchor="end" font-size="13" font-weight="900" fill="${txtCol}">${showDims.side}</text>`;
+        }
       }
 
-      return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="شبكة مربعات">${parts}</svg>`;
+      return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="شبكة مربعات هندسية">${content}</svg>`;
     }
 
-    /* رسام المكعبات ثلاثية الأبعاد الأيزومترية (SVG 3D) */
-    function renderIsometricCubesSVG(heights, monochrome = false) {
-      const dx = 28, dy = 15, dz = 26;
-      const ox = 150, oy = 158;
-      let svgParts = "";
+    /* حساب الحجم وتفصيل الطبقات لمجسم المكعبات 3×3 */
+    function analyzeVolume(heights) {
       let total = 0;
-
-      /* رسم شبكة القاعدة 3×3 */
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          const bx = ox + (c - r) * dx;
-          const by = oy + (c + r) * dy;
-          svgParts += `<polygon points="${bx},${by} ${bx + dx},${by + dy} ${bx},${by + 2 * dy} ${bx - dx},${by + dy}" fill="${monochrome ? "#F5F5F5" : "rgba(157,180,199,0.12)"}" stroke="${monochrome ? "#777777" : "var(--border-color)"}" stroke-width="1.2"/>`;
-        }
-      }
-
-      /* رسم المكعبات من الخلف للأمام ومن الأسفل للأعلى بترتيب العمق الصحيح */
-      const layerColors = [
-        { top: "#7DD3FC", left: "#38BDF8", right: "#0284C7" },
-        { top: "#86EFAC", left: "#4ADE80", right: "#16A34A" },
-        { top: "#FDE047", left: "#FACC15", right: "#CA8A04" },
-        { top: "#FDBA74", left: "#FB923C", right: "#EA580C" }
-      ];
-
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          const h = heights[r][c] || 0;
-          total += h;
-          for (let z = 0; z < h; z++) {
-            const x = ox + (c - r) * dx;
-            const y = oy + (c + r) * dy - z * dz;
-            const pal = monochrome
-              ? { top: "#FFFFFF", left: "#DDDDDD", right: "#AAAAAA" }
-              : layerColors[z % layerColors.length];
-            const st = monochrome ? "#000000" : "#082032";
-
-            /* الوجه العلوي */
-            svgParts += `<polygon points="${x},${y - dz} ${x + dx},${y + dy - dz} ${x},${y + 2 * dy - dz} ${x - dx},${y + dy - dz}" fill="${pal.top}" stroke="${st}" stroke-width="1.4"/>`;
-            /* الوجه الأيسر */
-            svgParts += `<polygon points="${x - dx},${y + dy - dz} ${x},${y + 2 * dy - dz} ${x},${y + 2 * dy} ${x - dx},${y + dy}" fill="${pal.left}" stroke="${st}" stroke-width="1.4"/>`;
-            /* الوجه الأيمن */
-            svgParts += `<polygon points="${x + dx},${y + dy - dz} ${x},${y + 2 * dy - dz} ${x},${y + 2 * dy} ${x + dx},${y + dy}" fill="${pal.right}" stroke="${st}" stroke-width="1.4"/>`;
-          }
-        }
-      }
-
-      return {
-        total,
-        svg: `<svg viewBox="0 0 300 250" role="img" aria-label="مجسم مكعبات ثلاثي الأبعاد">${svgParts}</svg>`
-      };
-    }
-
-    function countLayers(heights) {
+      let maxH = 0;
       const layers = [0, 0, 0, 0];
       for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 3; c++) {
           const h = heights[r][c] || 0;
+          total += h;
+          if (h > maxH) maxH = h;
           for (let z = 0; z < h; z++) layers[z]++;
         }
       }
-      return layers.filter(x => x > 0);
+      return { total, maxH, layers: layers.slice(0, maxH) };
     }
 
-    /* رسام مثلث النمط الدوراني (صفحة ١٠٨ في الكتاب) */
-    function renderPatternTriangleSVG(shadedIdx, size = 56, monochrome = false) {
-      const cFill = monochrome ? "#555555" : "#3FA9F5";
-      const empty = monochrome ? "#FFFFFF" : "var(--bg-card)";
-      const st = monochrome ? "#000000" : "var(--text-main)";
-      /* مثلث مقسم إلى ٣ مثلثات صغيرة من المركز (30,36) إلى الرؤوس الثلاثة */
-      const polys = [
-        "30,6 54,50 30,36",  /* يمين-أعلى */
-        "54,50 6,50 30,36",  /* أسفل */
-        "6,50 30,6 30,36"    /* يسار-أعلى */
+    /* رسام المجسم الأيزومتري ثلاثي الأبعاد (SVG) بترتيب طبقات خالٍ من التداخل */
+    function renderVolume3DSVG(heights, opts = {}) {
+      const { colorByLayer = true, monochrome = false } = opts;
+      const u = 26;
+      const dx = u * 0.866;
+      const dy = u * 0.5;
+      const ox = 150;
+      const oy = 124;
+
+      const layerPalettes = [
+        { top: "#60A5FA", left: "#2563EB", right: "#3B82F6" },
+        { top: "#4ADE80", left: "#16A34A", right: "#22C55E" },
+        { top: "#FCD34D", left: "#D97706", right: "#F59E0B" },
+        { top: "#F472B6", left: "#BE185D", right: "#EC4899" }
       ];
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 60 60">
-          ${polys.map((pts, i) => `<polygon points="${pts}" fill="${i === shadedIdx ? cFill : empty}" stroke="${st}" stroke-width="2"/>`).join("")}
-        </svg>
-      `;
+      const uniformPalette = { top: "#60A5FA", left: "#1D4ED8", right: "#3B82F6" };
+      const monoPalette = { top: "#FFFFFF", left: "#B0B0B0", right: "#DCDCDC" };
+
+      let svgParts = "";
+
+      /* رسم قاعدة الشبكة 3×3 ليتميّز موضع كل عمود */
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const cx = ox + (c - r) * dx;
+          const cy = oy + (c + r) * dy + u;
+          const pts = `${cx.toFixed(1)},${(cy - dy).toFixed(1)} ${(cx + dx).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + dy).toFixed(1)} ${(cx - dx).toFixed(1)},${cy.toFixed(1)}`;
+          svgParts += `<polygon points="${pts}" fill="${monochrome ? "none" : "rgba(148,163,184,0.08)"}" stroke="${monochrome ? "#666666" : "rgba(148,163,184,0.35)"}" stroke-width="1.2" />`;
+        }
+      }
+
+      /* رسم المكعبات من الخلف للأمام ومن الأسفل للأعلى */
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const h = heights[r][c] || 0;
+          for (let z = 0; z < h; z++) {
+            const cx = ox + (c - r) * dx;
+            const cy = oy + (c + r) * dy - z * u;
+            const pal = monochrome ? monoPalette : (colorByLayer ? layerPalettes[z % layerPalettes.length] : uniformPalette);
+            const stroke = monochrome ? "#000000" : "#0D151C";
+
+            const topN = `${cx.toFixed(1)},${(cy - dy).toFixed(1)}`;
+            const topE = `${(cx + dx).toFixed(1)},${cy.toFixed(1)}`;
+            const topS = `${cx.toFixed(1)},${(cy + dy).toFixed(1)}`;
+            const topW = `${(cx - dx).toFixed(1)},${cy.toFixed(1)}`;
+            const botE = `${(cx + dx).toFixed(1)},${(cy + u).toFixed(1)}`;
+            const botS = `${cx.toFixed(1)},${(cy + dy + u).toFixed(1)}`;
+            const botW = `${(cx - dx).toFixed(1)},${(cy + u).toFixed(1)}`;
+
+            svgParts += `
+              <polygon points="${topN} ${topE} ${topS} ${topW}" fill="${pal.top}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" />
+              <polygon points="${topW} ${topS} ${botS} ${botW}" fill="${pal.left}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" />
+              <polygon points="${topE} ${topS} ${botS} ${botE}" fill="${pal.right}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" />
+            `;
+          }
+        }
+      }
+
+      return `<svg viewBox="0 0 300 232" role="img" aria-label="مجسم ثلاثي الأبعاد من المكعبات">${svgParts}</svg>`;
     }
 
-    function renderTab() {
-      if (currentTab === "lab") renderLabTab();
-      else if (currentTab === "lessons") renderLessonsTab();
-      else if (currentTab === "drill") renderDrillTab();
-      else if (currentTab === "game") renderGameTab();
-      else if (currentTab === "race") renderRaceTab();
-      else if (currentTab === "teacher") renderCh6TeacherTab();
-      MC.updateScrollHelper();
+    /* رسام عنصر نمط هندسي واحد (دائرة، مربع، مثلث، نجمة، أو مربع بمثلث دوار) */
+    function renderPatternTokenSVG(token, opts = {}) {
+      const { monochrome = false } = opts;
+      const fill = monochrome ? (token.monoFill || "#D4D4D4") : token.color;
+      const stroke = monochrome ? "#000000" : "#FFFFFF";
+      let shape = "";
+      if (token.shape === "circle") {
+        shape = `<circle cx="24" cy="24" r="16" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+      } else if (token.shape === "square") {
+        shape = `<rect x="8" y="8" width="32" height="32" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+      } else if (token.shape === "triangle") {
+        shape = `<polygon points="24,6 42,40 6,40" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" />`;
+      } else if (token.shape === "rotSquare") {
+        /* مربع داخله مثلث ملوّن يدور مع عقارب الساعة (مثال هند في الكتاب) */
+        const rot = token.rot || 0;
+        shape = `
+          <rect x="6" y="6" width="36" height="36" rx="4" fill="${monochrome ? "#FFFFFF" : "#1E293B"}" stroke="${stroke}" stroke-width="2" />
+          <g transform="rotate(${rot} 24 24)">
+            <polygon points="8,8 24,8 8,24" fill="${fill}" stroke="${stroke}" stroke-width="1.4" />
+          </g>
+        `;
+      } else {
+        shape = `<text x="24" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="${monochrome ? "#000000" : "#F7C948"}">؟</text>`;
+      }
+      return `<svg viewBox="0 0 48 48" style="width:46px;height:46px;display:inline-block;">${shape}</svg>`;
     }
 
     /* =========================================================================
-       ١. التبويب الأول: المختبر الحر (٤ مختبرات هندسية تفاعلية)
+       ٣. مولّد بنك الأسئلة المتنوع لجميع مهارات الفصل السادس
        ========================================================================= */
-    function renderLabTab() {
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffleArr(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateQuestion(skillFilter = "all") {
+      const skills = ["angles", "compose", "perimeter", "area", "volume", "pattern"];
+      const chosenSkill = (skillFilter === "all" || !skills.includes(skillFilter))
+        ? pickRandom(skills)
+        : skillFilter;
+
+      if (chosenSkill === "angles") {
+        const pool = [0, 30, 45, 65, 90, 120, 145, 180];
+        const deg = pickRandom(pool);
+        const rot = pickRandom([0, 0, 25, -20, 90]);
+        const info = classifyAngle(deg);
+        const allOptions = ["زاوية صفرية", "زاوية حادة", "زاوية قائمة", "زاوية منفرجة", "زاوية مستقيمة"];
+        /* اختيار ٤ خيارات تشمل الإجابة الصحيحة */
+        const others = shuffleArr(allOptions.filter(x => x !== info.name)).slice(0, 3);
+        return {
+          skill: "angles",
+          skillTitle: "الزوايا الخمس",
+          prompt: "ما نوع الزاوية الظاهرة في الشكل المجاور؟",
+          visualHTML: renderAngleSVG(deg, { showSquare: false, baseRot: rot }),
+          options: shuffleArr([info.name, ...others]),
+          answer: info.name,
+          hint: `قياس هذه الزاوية ${MC.fmtNum(deg)}°، و${info.desc}`
+        };
+      }
+
+      if (chosenSkill === "compose") {
+        const preset = pickRandom(COMPOSE_PRESETS);
+        const askCount = Math.random() < 0.5;
+        if (askCount) {
+          const ans = `${MC.fmtNum(preset.maxPieces)} قطع`;
+          const opts = shuffleArr(["٢ قطع", "٣ قطع", "٤ قطع", "٦ قطع"].map(s => s));
+          if (!opts.includes(ans)) opts[0] = ans;
+          return {
+            skill: "compose",
+            skillTitle: "تكوين الأشكال",
+            prompt: `كم قطعة استُعملت لتكوين هذا الشكل (${preset.title.split(" من ")[0]})؟`,
+            visualHTML: renderComposeSVG(preset, preset.maxPieces, { exploded: true, showOutline: false }),
+            options: shuffleArr(Array.from(new Set([ans, ...opts])).slice(0, 4)),
+            answer: ans,
+            hint: preset.desc
+          };
+        } else {
+          const ans = preset.title.split(" من ")[0];
+          const names = Array.from(new Set(COMPOSE_PRESETS.map(p => p.title.split(" من ")[0])));
+          const others = shuffleArr(names.filter(n => n !== ans)).slice(0, 3);
+          return {
+            skill: "compose",
+            skillTitle: "تكوين الأشكال",
+            prompt: "ما الشكل الهندسي الناتج من تجميع هذه القطع معاً؟",
+            visualHTML: renderComposeSVG(preset, preset.maxPieces, { exploded: false, showOutline: true }),
+            options: shuffleArr([ans, ...others]),
+            answer: ans,
+            hint: preset.desc
+          };
+        }
+      }
+
+      if (chosenSkill === "perimeter") {
+        const h = pickRandom([2, 3, 4]);
+        const w = pickRandom([2, 3, 4, 5]);
+        const perim = 2 * (h + w);
+        const cells = Array(30).fill(0);
+        for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) cells[r * 6 + c] = 1;
+        const ans = `${MC.fmtNum(perim)} وحدة`;
+        const distractors = Array.from(new Set([
+          perim + 2,
+          Math.max(4, perim - 2),
+          h * w === perim ? perim + 4 : h * w
+        ])).map(n => `${MC.fmtNum(n)} وحدة`);
+        return {
+          skill: "perimeter",
+          skillTitle: "المحيط",
+          prompt: "ما محيط الشكل المظلل على شبكة المربعات (مجموع أطوال أضلاعه الخارجية)؟",
+          visualHTML: renderStaticGridSVG(cells, 5, 6, {
+            showPerimeter: true,
+            showDims: { top: `الطول ${MC.fmtNum(w)}`, side: `${MC.fmtNum(h)}` }
+          }),
+          options: shuffleArr([ans, ...distractors.slice(0, 3)]),
+          answer: ans,
+          hint: `نجمع أضلاع المستطيل الأربعة: ${MC.fmtNum(w)} + ${MC.fmtNum(h)} + ${MC.fmtNum(w)} + ${MC.fmtNum(h)} = ${MC.fmtNum(perim)} وحدة.`
+        };
+      }
+
+      if (chosenSkill === "area") {
+        const useHalves = Math.random() < 0.45;
+        const cells = Array(30).fill(0);
+        let full = 0, half = 0;
+        if (useHalves) {
+          const w = pickRandom([2, 3, 4]);
+          const h = pickRandom([2, 3]);
+          for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { cells[r * 6 + c] = 1; full++; }
+          /* إضافة نصفي مربع يكملان مربعاً واحداً */
+          cells[0 * 6 + w] = 2;
+          cells[1 * 6 + w] = 2;
+          half = 2;
+        } else {
+          const w = pickRandom([2, 3, 4, 5]);
+          const h = pickRandom([2, 3]);
+          for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { cells[r * 6 + c] = 1; full++; }
+        }
+        const area = full + half * 0.5;
+        const ans = `${MC.fmtNum(area)} وحدة مربعة`;
+        const opts = Array.from(new Set([area, area + 1, area + 2, Math.max(2, area - 1)])).map(n => `${MC.fmtNum(n)} وحدة مربعة`);
+        return {
+          skill: "area",
+          skillTitle: "المساحة",
+          prompt: "ما مساحة الشكل الملوّن بالوحدات المربعة؟ (تذكّر: كل نصفي مربع = ١ مربع كامل)",
+          visualHTML: renderStaticGridSVG(cells, 5, 6, { showPerimeter: false }),
+          options: shuffleArr(opts),
+          answer: ans,
+          hint: useHalves
+            ? `لدينا ${MC.fmtNum(full)} مربعات كاملة + نصفي مربع (= ١ كامل) ← المجموع ${MC.fmtNum(area)} وحدة مربعة.`
+            : `نعدّ جميع المربعات الملوّنة داخل الشكل ← ${MC.fmtNum(area)} وحدة مربعة.`
+        };
+      }
+
+      if (chosenSkill === "volume") {
+        const presets = [
+          [[2, 2, 0], [2, 2, 0], [0, 0, 0]],
+          [[2, 2, 2], [1, 1, 1], [0, 0, 0]],
+          [[3, 2, 1], [1, 1, 0], [0, 0, 0]],
+          [[2, 1, 1], [2, 1, 0], [1, 0, 0]],
+          [[3, 3, 0], [2, 2, 0], [1, 0, 0]]
+        ];
+        const heights = pickRandom(presets);
+        const info = analyzeVolume(heights);
+        const ans = `${MC.fmtNum(info.total)} وحدة مكعبة`;
+        const opts = Array.from(new Set([info.total, info.total + 1, info.total + 2, Math.max(2, info.total - 1)]))
+          .map(n => `${MC.fmtNum(n)} وحدة مكعبة`);
+        const layersDesc = info.layers.map((cnt, idx) => `الطبقة ${MC.fmtNum(idx + 1)}: ${MC.fmtNum(cnt)}`).join(" + ");
+        return {
+          skill: "volume",
+          skillTitle: "الحجم",
+          prompt: "كم عدد الوحدات المكعبة التي تكوّن هذا المجسم (حجمه)؟",
+          visualHTML: renderVolume3DSVG(heights, { colorByLayer: true }),
+          options: shuffleArr(opts),
+          answer: ans,
+          hint: `نجمع مكعبات كل طبقة: (${layersDesc}) = ${MC.fmtNum(info.total)} وحدة مكعبة.`
+        };
+      }
+
+      /* الأنماط الهندسية (الدرس ٦) */
+      const patternCases = [
+        {
+          prompt: "راقب النمط الهندسي التالي: ما الشكل الذي يأتي مكان علامة الاستفهام؟",
+          seq: [
+            { shape: "circle", color: "#3FA9F5" },
+            { shape: "square", color: "#F59E0B" },
+            { shape: "triangle", color: "#22C55E" },
+            { shape: "circle", color: "#3FA9F5" },
+            { shape: "square", color: "#F59E0B" },
+            { shape: "q" }
+          ],
+          options: ["مثلث أخضر", "دائرة زرقاء", "مربع برتقالي", "مربع أزرق"],
+          answer: "مثلث أخضر",
+          hint: "وحدة النمط المتكررة هي: دائرة زرقاء، مربع برتقالي، مثلث أخضر."
+        },
+        {
+          prompt: "يدور المثلث الملوّن داخل المربع باتجاه عقارب الساعة. أين سيكون موقعه في الشكل الخامس؟",
+          seq: [
+            { shape: "rotSquare", color: "#EF4444", rot: 0 },
+            { shape: "rotSquare", color: "#EF4444", rot: 90 },
+            { shape: "rotSquare", color: "#EF4444", rot: 180 },
+            { shape: "rotSquare", color: "#EF4444", rot: 270 },
+            { shape: "q" }
+          ],
+          options: ["الزاوية العليا اليسرى (يعود للبداية)", "الزاوية السفلى اليمنى", "في الوسط تماماً", "الزاوية السفلى اليسرى"],
+          answer: "الزاوية العليا اليسرى (يعود للبداية)",
+          hint: "بعد ٤ خطوات دوران مع عقارب الساعة (٠° ← ٩٠° ← ١٨٠° ← ٢٧٠°) يعود المثلث إلى موضعه الأول."
+        },
+        {
+          prompt: "يصنع تيسير برجاً: القاعدة ١٠ مكعبات، تليها ٨، ثم ٦، ثم ٤. كم مكعباً في الطبقة الخامسة؟",
+          seq: [],
+          options: ["٢ مكعبان", "٣ مكعبات", "١ مكعب", "٥ مكعبات"],
+          answer: "٢ مكعبان",
+          hint: "النمط العددي يتناقص بمقدار ٢ في كل طبقة: ١٠، ٨، ٦، ٤، ٢."
+        }
+      ];
+      const chosen = pickRandom(patternCases);
+      return {
+        skill: "pattern",
+        skillTitle: "الأنماط الهندسية",
+        prompt: chosen.prompt,
+        visualHTML: chosen.seq.length
+          ? `<div class="pattern-row-svg">${chosen.seq.map(t => renderPatternTokenSVG(t)).join("")}</div>`
+          : "",
+        options: shuffleArr(chosen.options),
+        answer: chosen.answer,
+        hint: chosen.hint
+      };
+    }
+
+    /* =========================================================================
+       ٤. واجهة العرض الرئيسية وتوجيه التبويبات الستة
+       ========================================================================= */
+    function renderTab() {
+      if (currentTab === "lab") renderLab();
+      else if (currentTab === "lessons") renderLessons();
+      else if (currentTab === "drill") renderDrill();
+      else if (currentTab === "game") renderGame();
+      else if (currentTab === "race") renderRace();
+      else if (currentTab === "teacher") renderTeacher();
+    }
+
+    /* -------------------------------------------------------------------------
+       التبويب الأول: المختبرات الهندسية الأربعة
+       ------------------------------------------------------------------------- */
+    function renderLab() {
+      const subTabs = [
+        { id: "angles", label: "📐 الزوايا الخمس" },
+        { id: "compose", label: "🧩 تكوين الأشكال" },
+        { id: "grid", label: "🟦 المحيط والمساحة" },
+        { id: "volume", label: "🧊 الحجم 3D" }
+      ];
+
+      let bodyHTML = "";
+      if (labSubTool === "angles") bodyHTML = buildAngleLabHTML();
+      else if (labSubTool === "compose") bodyHTML = buildComposeLabHTML();
+      else if (labSubTool === "grid") bodyHTML = buildGridLabHTML();
+      else bodyHTML = buildVolumeLabHTML();
+
       mainEl.innerHTML = `
-        <div class="panel">
-          <div class="chip-group">
-            <button class="chip ${labSubTool === "angles" ? "active" : ""}" data-sub="angles">📐 الزوايا ومربع الفحص</button>
-            <button class="chip ${labSubTool === "compose" ? "active" : ""}" data-sub="compose">🧩 تكوين الأشكال</button>
-            <button class="chip ${labSubTool === "grid" ? "active" : ""}" data-sub="grid">⬜ المحيط والمساحة</button>
-            <button class="chip ${labSubTool === "volume" ? "active" : ""}" data-sub="volume">🧊 باني المكعبات 3D</button>
+        <div class="ch6-wrap">
+          <div class="ch6-card">
+            <div class="ch6-pills">
+              ${subTabs.map(t => `
+                <button class="ch6-btn ${labSubTool === t.id ? "active" : ""}" onclick="Ch6.setLabTool('${t.id}')">${t.label}</button>
+              `).join("")}
+            </div>
           </div>
+          ${bodyHTML}
         </div>
-        <div id="geoSubHost"></div>
       `;
 
-      document.querySelectorAll("[data-sub]").forEach(b => {
-        b.onclick = () => { labSubTool = b.dataset.sub; MC.playTick(false); renderLabTab(); };
-      });
-
-      const host = document.getElementById("geoSubHost");
-      if (labSubTool === "angles") renderAnglesLab(host);
-      else if (labSubTool === "compose") renderComposeLab(host);
-      else if (labSubTool === "grid") renderGridLab(host);
-      else renderVolumeLab(host);
+      if (labSubTool === "angles") bindAngleDragEvents();
     }
 
-    function renderAnglesLab(host) {
+    /* أ. مختبر الزوايا الخمس + مربع الفحص + المنقلة + طريقة الرسم */
+    function buildAngleLabHTML() {
       const info = classifyAngle(angleLab.deg);
-      host.innerHTML = `
-        <div class="split-layout">
-          <div class="panel">
-            <h3 class="panel-title">📐 مختبر الزوايا ومقارنتها بالزاوية القائمة</h3>
-            <div class="geo-stage">
-              ${renderAngleSVG(angleLab.deg, { showSquare: angleLab.showSquare })}
-              <div class="angle-badge ${angleLab.hideLabel ? "" : info.cls}" id="angleStatusBadge">
-                ${angleLab.hideLabel ? "🙈 النوع مخفي للاختبار الشفهي" : info.label}
+      const steps = getAngleDrawSteps(angleLab.deg);
+      const refAngles = [
+        { deg: 0, title: "صفرية", sub: "٠°" },
+        { deg: 45, title: "حادة", sub: "٤٥°" },
+        { deg: 90, title: "قائمة", sub: "٩٠°" },
+        { deg: 135, title: "منفرجة", sub: "١٣٥°" },
+        { deg: 180, title: "مستقيمة", sub: "١٨٠°" }
+      ];
+
+      return `
+        <div class="ch6-card">
+          <div class="ch6-title">
+            <span>📐 مختبر الزوايا الخمس ومربع الفحص</span>
+            <span class="ch6-muted">اسحب الشعاع البرتقالي بإصبعك أو استعمل الشريط</span>
+          </div>
+
+          <!-- بطاقات الزوايا الخمس المرجعية -->
+          <div class="angle-ref-strip">
+            ${refAngles.map(r => {
+              const isMatch = classifyAngle(angleLab.deg).short === r.title;
+              return `
+                <div class="angle-ref-card ${isMatch ? "active" : ""}" onclick="Ch6.setAngleDeg(${r.deg})">
+                  <div style="height:68px;overflow:hidden;">${renderAngleSVG(r.deg, { showSquare: false, compact: true })}</div>
+                  <div style="font-weight:900;font-size:0.9rem;">${r.title}</div>
+                  <div class="ch6-muted" style="font-size:0.8rem;">${r.sub}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="geo-stage">
+            <div id="angle-drag-zone" class="angle-drag-zone" title="اسحب الشعاع لتغيير قياس الزاوية">
+              <div id="angle-svg-host">
+                ${renderAngleSVG(angleLab.deg, {
+                  showSquare: angleLab.showSquare,
+                  showProtractor: angleLab.showProtractor,
+                  showParts: angleLab.showParts,
+                  baseRot: angleLab.baseRot,
+                  drawStep: angleLab.drawGuideOpen ? angleLab.drawStep : 4,
+                  interactive: true
+                })}
               </div>
+            </div>
+
+            <div id="angle-readout-box" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;">
+              ${angleLab.hideLabel
+                ? `<div class="angle-badge">❓ التسمية مخفية للنقاش الصفي (اضغط إظهار التسمية للتحقق)</div>`
+                : `
+                  <div class="angle-badge ${info.cls}">
+                    <span>${info.name}</span>
+                    <span>•</span>
+                    <span>${MC.fmtNum(angleLab.deg)}°</span>
+                  </div>
+                  <p class="ch6-muted">${info.desc}</p>
+                  ${angleLab.showSquare ? `<p class="ch6-muted" style="color:var(--gold-color,#F7C948);font-weight:700;">🟨 فحص المربع: ${info.squareNote}</p>` : ""}
+                `
+              }
+            </div>
+
+            <input id="angle-range-slider" class="angle-range" type="range" min="0" max="180" step="1"
+              value="${angleLab.deg}" oninput="Ch6.setAngleDeg(Number(this.value), true)" />
+
+            <div class="ch6-pills" style="justify-content:center;">
+              <button class="ch6-btn" onclick="Ch6.stepAngle(-5)">− ٥°</button>
+              <button class="ch6-btn" onclick="Ch6.setAngleDeg(0)">٠° صفرية</button>
+              <button class="ch6-btn" onclick="Ch6.setAngleDeg(30)">٣٠° حادة</button>
+              <button class="ch6-btn" onclick="Ch6.setAngleDeg(60)">٦٠° حادة</button>
+              <button class="ch6-btn success" onclick="Ch6.setAngleDeg(90)">٩٠° قائمة</button>
+              <button class="ch6-btn" onclick="Ch6.setAngleDeg(120)">١٢٠° منفرجة</button>
+              <button class="ch6-btn" onclick="Ch6.setAngleDeg(150)">١٥٠° منفرجة</button>
+              <button class="ch6-btn" onclick="Ch6.setAngleDeg(180)">١٨٠° مستقيمة</button>
+              <button class="ch6-btn" onclick="Ch6.stepAngle(5)">+ ٥°</button>
             </div>
           </div>
 
-          <div class="panel">
-            <div class="mascot-bar">
-              ${MC.renderMascotSVG(angleLab.deg === 90 ? "celebrate" : "happy")}
-              <div class="mascot-text">
-                حرّك الشريط أو اضغط على الزوايا الجاهزة، واستعمل «مربع الفحص الذهبي» لمقارنة الزاوية بالزاوية القائمة!
-              </div>
-            </div>
-
-            <div style="display:flex;align-items:center;gap:10px;">
-              <button class="icon-btn" id="btnAngDec">−${MC.fmtNum(15)}°</button>
-              <input type="range" id="inAngleSlider" min="15" max="165" step="5" value="${angleLab.deg}" style="flex:1;accent-color:var(--accent-color);" />
-              <button class="icon-btn" id="btnAngInc">+${MC.fmtNum(15)}°</button>
-            </div>
-
-            <div class="btn-row-3">
-              <button class="btn btn-secondary" data-preset-ang="45">أصغر من القائمة</button>
-              <button class="btn btn-success" data-preset-ang="90">زاوية قائمة ⬜</button>
-              <button class="btn btn-secondary" data-preset-ang="135">أكبر من القائمة</button>
-            </div>
-
-            <div class="toggle-list">
-              <div class="toggle-item" id="togSqCheck"><span>إظهار مربع الفحص</span><div class="switch ${angleLab.showSquare ? "on" : ""}"></div></div>
-              <div class="toggle-item" id="togHideAng"><span>إخفاء الاسم للاختبار</span><div class="switch ${angleLab.hideLabel ? "on" : ""}"></div></div>
-            </div>
-
-            <button class="btn btn-primary" id="btnSpeakAngle">🔊 اقرأ نوع الزاوية</button>
+          <div class="ch6-pills">
+            <button class="ch6-btn ${angleLab.showSquare ? "gold" : ""}" onclick="Ch6.toggleAngleOpt('showSquare')">
+              🟨 مربع الفحص: ${angleLab.showSquare ? "ظاهر" : "مخفي"}
+            </button>
+            <button class="ch6-btn ${angleLab.showProtractor ? "gold" : ""}" onclick="Ch6.toggleAngleOpt('showProtractor')">
+              📏 المنقلة الإرشادية: ${angleLab.showProtractor ? "ظاهرة" : "مخفية"}
+            </button>
+            <button class="ch6-btn ${angleLab.hideLabel ? "danger" : ""}" onclick="Ch6.toggleAngleOpt('hideLabel')">
+              👁️ ${angleLab.hideLabel ? "إظهار التسمية والقياس" : "إخفاء التسمية (للسبورة)"}
+            </button>
+            <button class="ch6-btn" onclick="Ch6.rotateAngleBase()">
+              🔄 تدوير وضع الزاوية (${MC.fmtNum(angleLab.baseRot)}°)
+            </button>
+            <button class="ch6-btn ${angleLab.drawGuideOpen ? "active" : ""}" onclick="Ch6.toggleDrawGuide()">
+              ✏️ طريقة رسم هذه الزاوية خطوة بخطوة
+            </button>
           </div>
+
+          ${angleLab.drawGuideOpen ? `
+            <div class="draw-steps-box">
+              <div class="ch6-title" style="font-size:1rem;">
+                <span>✏️ خطوات رسم «${info.name}» بالمسطرة ورأس المربع</span>
+                <div class="ch6-pills">
+                  <button class="ch6-btn" onclick="Ch6.setDrawStep(${Math.max(1, angleLab.drawStep - 1)})" ${angleLab.drawStep <= 1 ? "disabled" : ""}>الخطوة السابقة</button>
+                  <button class="ch6-btn primary" onclick="Ch6.setDrawStep(${Math.min(4, angleLab.drawStep + 1)})" ${angleLab.drawStep >= 4 ? "disabled" : ""}>الخطوة التالية</button>
+                  <button class="ch6-btn gold" onclick="Ch6.setDrawStep(1)">إعادة من البداية</button>
+                </div>
+              </div>
+              ${steps.map((txt, idx) => `
+                <div class="draw-step-item ${angleLab.drawStep === idx + 1 ? "current" : ""}" onclick="Ch6.setDrawStep(${idx + 1})" style="cursor:pointer;">
+                  ${txt}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
         </div>
       `;
-
-      document.getElementById("inAngleSlider").oninput = e => { angleLab.deg = Number(e.target.value); renderAnglesLab(host); };
-      document.getElementById("btnAngDec").onclick = () => { angleLab.deg = Math.max(15, angleLab.deg - 15); MC.playTick(false); renderAnglesLab(host); };
-      document.getElementById("btnAngInc").onclick = () => { angleLab.deg = Math.min(165, angleLab.deg + 15); MC.playTick(false); renderAnglesLab(host); };
-      document.querySelectorAll("[data-preset-ang]").forEach(b => {
-        b.onclick = () => { angleLab.deg = Number(b.dataset.presetAng); MC.playTick(true); renderAnglesLab(host); };
-      });
-      document.getElementById("togSqCheck").onclick = () => { angleLab.showSquare = !angleLab.showSquare; renderAnglesLab(host); };
-      document.getElementById("togHideAng").onclick = () => { angleLab.hideLabel = !angleLab.hideLabel; renderAnglesLab(host); };
-      document.getElementById("btnSpeakAngle").onclick = () => MC.speakArabic(`هذه ${info.label}`, document.getElementById("angleStatusBadge"), true);
     }
 
-    function renderComposeLab(host) {
-      const p = COMPOSE_PRESETS[composeLab.presetIdx];
-      const shown = Math.min(composeLab.shownCount, p.maxPieces);
+    /* ربط السحب التفاعلي للشعاع باللمس والفأرة دون فقدان الالتقاط */
+    function bindAngleDragEvents() {
+      const zone = document.getElementById("angle-drag-zone");
+      if (!zone) return;
+      let dragging = false;
 
-      host.innerHTML = `
-        <div class="panel">
-          <h3 class="panel-title">🧩 مختبر تكوين الأشكال الهندسية بالقطع (الدرس ٢)</h3>
-          <div class="chip-group">
-            ${COMPOSE_PRESETS.map((pr, idx) => `
-              <button class="chip ${idx === composeLab.presetIdx ? "active" : ""}" data-cpr="${idx}">${pr.title}</button>
+      function updateFromPointer(e) {
+        const svg = zone.querySelector("svg");
+        if (!svg) return;
+        const rect = svg.getBoundingClientRect();
+        const vb = svg.viewBox.baseVal;
+        const cx = Number(svg.dataset.cx || 160);
+        const cy = Number(svg.dataset.cy || 154);
+        const rot = Number(svg.dataset.rot || 0);
+
+        const px = ((e.clientX - rect.left) / rect.width) * vb.width;
+        const py = ((e.clientY - rect.top) / rect.height) * vb.height;
+        const dx = px - cx;
+        const dy = py - cy;
+        if (Math.hypot(dx, dy) < 12) return;
+
+        let deg = rot - (Math.atan2(dy, dx) * 180 / Math.PI);
+        deg = ((deg % 360) + 360) % 360;
+        if (deg > 270) deg = 0;
+        else if (deg > 180) deg = 180;
+
+        /* جذب لطيف للزوايا الأساسية (٠، ٤٥، ٩٠، ١٣٥، ١٨٠) عند الاقتراب منها */
+        const snaps = [0, 45, 90, 135, 180];
+        for (const s of snaps) {
+          if (Math.abs(deg - s) <= 3) { deg = s; break; }
+        }
+        Ch6.setAngleDeg(Math.round(deg), true);
+      }
+
+      zone.addEventListener("pointerdown", e => {
+        dragging = true;
+        zone.setPointerCapture?.(e.pointerId);
+        updateFromPointer(e);
+      });
+      zone.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        updateFromPointer(e);
+      });
+      zone.addEventListener("pointerup", () => { dragging = false; });
+      zone.addEventListener("pointercancel", () => { dragging = false; });
+    }
+
+    /* تحديث خفيف لمختبر الزوايا أثناء السحب للحفاظ على السلاسة */
+    function refreshAngleLabLive() {
+      const host = document.getElementById("angle-svg-host");
+      const readout = document.getElementById("angle-readout-box");
+      const slider = document.getElementById("angle-range-slider");
+      if (!host || !readout) { renderTab(); return; }
+
+      const info = classifyAngle(angleLab.deg);
+      host.innerHTML = renderAngleSVG(angleLab.deg, {
+        showSquare: angleLab.showSquare,
+        showProtractor: angleLab.showProtractor,
+        showParts: angleLab.showParts,
+        baseRot: angleLab.baseRot,
+        drawStep: angleLab.drawGuideOpen ? angleLab.drawStep : 4,
+        interactive: true
+      });
+      if (slider) slider.value = angleLab.deg;
+      readout.innerHTML = angleLab.hideLabel
+        ? `<div class="angle-badge">❓ التسمية مخفية للنقاش الصفي (اضغط إظهار التسمية للتحقق)</div>`
+        : `
+          <div class="angle-badge ${info.cls}">
+            <span>${info.name}</span>
+            <span>•</span>
+            <span>${MC.fmtNum(angleLab.deg)}°</span>
+          </div>
+          <p class="ch6-muted">${info.desc}</p>
+          ${angleLab.showSquare ? `<p class="ch6-muted" style="color:var(--gold-color,#F7C948);font-weight:700;">🟨 فحص المربع: ${info.squareNote}</p>` : ""}
+        `;
+    }
+
+    /* ب. مختبر تكوين الأشكال الهندسية */
+    function buildComposeLabHTML() {
+      const preset = COMPOSE_PRESETS[composeLab.presetIdx];
+      return `
+        <div class="ch6-card">
+          <div class="ch6-title">
+            <span>🧩 مختبر تكوين الأشكال الهندسية (الدرس ٢)</span>
+            <span class="ch6-muted">القطع المعروضة: ${MC.fmtNum(composeLab.shownCount)} من ${MC.fmtNum(preset.maxPieces)}</span>
+          </div>
+
+          <div class="ch6-pills">
+            ${COMPOSE_PRESETS.map((p, idx) => `
+              <button class="ch6-btn ${composeLab.presetIdx === idx ? "active" : ""}" onclick="Ch6.setComposePreset(${idx})">${p.title}</button>
             `).join("")}
           </div>
 
-          <div class="split-layout">
-            <div class="geo-stage">
-              <svg viewBox="0 0 260 210" role="img" aria-label="${p.title}">
-                ${p.pieces.slice(0, shown).map(pc => `
-                  <polygon points="${pc.pts}" fill="${pc.fill}" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
-                `).join("")}
-                ${p.pieces.slice(shown).map(pc => `
-                  <polygon points="${pc.pts}" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="5 4"/>
-                `).join("")}
-              </svg>
-              <div style="font-weight:900;color:var(--accent-color);">
-                القطع الموضوعة: ${MC.fmtNum(shown)} من ${MC.fmtNum(p.maxPieces)}
-              </div>
-            </div>
+          <div class="geo-stage">
+            ${renderComposeSVG(preset, composeLab.shownCount, {
+              exploded: composeLab.exploded,
+              showOutline: composeLab.showOutline
+            })}
+            <p class="ch6-muted" style="font-weight:700;">${preset.desc}</p>
+          </div>
 
-            <div class="panel">
-              <div class="mascot-bar">
-                ${MC.renderMascotSVG(shown === p.maxPieces ? "celebrate" : "happy")}
-                <div class="mascot-text">
-                  <strong>${p.title}</strong><br />${MC.fmtNum(p.desc)}
-                </div>
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-primary" id="btnAddPiece" ${shown >= p.maxPieces ? "disabled" : ""}>➕ أضف قطعة جديدة</button>
-                <button class="btn btn-secondary" id="btnRemPiece" ${shown <= 1 ? "disabled" : ""}>➖ أزل قطعة</button>
-              </div>
-              <button class="btn btn-success" id="btnShowAllPieces">✨ أكمل الشكل الهندسي</button>
-            </div>
+          <div class="ch6-pills">
+            <button class="ch6-btn" onclick="Ch6.stepCompose(-1)" ${composeLab.shownCount <= 1 ? "disabled" : ""}>➖ إزالة قطعة</button>
+            <button class="ch6-btn primary" onclick="Ch6.stepCompose(1)" ${composeLab.shownCount >= preset.maxPieces ? "disabled" : ""}>➕ إضافة قطعة</button>
+            <button class="ch6-btn gold" onclick="Ch6.showAllCompose()">عرض جميع القطع</button>
+            <button class="ch6-btn ${composeLab.exploded ? "active" : ""}" onclick="Ch6.toggleComposeOpt('exploded')">
+              ${composeLab.exploded ? "🔗 لصق القطع معاً" : "↔️ فصل القطع للملاحظة"}
+            </button>
+            <button class="ch6-btn ${composeLab.showOutline ? "gold" : ""}" onclick="Ch6.toggleComposeOpt('showOutline')">
+              ⬠ حدود الشكل الناتج: ${composeLab.showOutline ? "ظاهرة" : "مخفية"}
+            </button>
           </div>
         </div>
       `;
-
-      document.querySelectorAll("[data-cpr]").forEach(b => {
-        b.onclick = () => {
-          composeLab.presetIdx = Number(b.dataset.cpr);
-          composeLab.shownCount = COMPOSE_PRESETS[composeLab.presetIdx].maxPieces;
-          MC.playTick(true);
-          renderComposeLab(host);
-        };
-      });
-      document.getElementById("btnAddPiece").onclick = () => {
-        composeLab.shownCount = Math.min(p.maxPieces, shown + 1);
-        if (composeLab.shownCount === p.maxPieces) MC.playSuccess(); else MC.playTick(true);
-        renderComposeLab(host);
-      };
-      document.getElementById("btnRemPiece").onclick = () => { composeLab.shownCount = Math.max(1, shown - 1); MC.playTick(false); renderComposeLab(host); };
-      document.getElementById("btnShowAllPieces").onclick = () => { composeLab.shownCount = p.maxPieces; MC.playSuccess(); renderComposeLab(host); };
     }
 
-    function renderGridLab(host) {
+    /* ج. مختبر شبكة المربعات (المحيط والمساحة مع أنصاف المربعات) */
+    function buildGridLabHTML() {
       const m = analyzeGrid(gridLab.cells);
+      const cellsHTML = gridLab.cells.map((v, idx) => {
+        const r = Math.floor(idx / 6), c = idx % 6;
+        let cls = "sq-cell";
+        if (v === 1) {
+          cls += " full";
+          if (gridLab.showPerimeterFence && !m.hasHalves) {
+            if (r === 0 || gridLab.cells[(r - 1) * 6 + c] !== 1) cls += " perim-top";
+            if (r === 5 || gridLab.cells[(r + 1) * 6 + c] !== 1) cls += " perim-bottom";
+            if (c === 0 || gridLab.cells[r * 6 + (c - 1)] !== 1) cls += " perim-right"; /* RTL: العمود ٠ يمين */
+            if (c === 5 || gridLab.cells[r * 6 + (c + 1)] !== 1) cls += " perim-left";
+          }
+        } else if (v === 2) {
+          cls += " half";
+        }
+        return `<div class="${cls}" onclick="Ch6.tapGridCell(${idx})" title="اضغط للتلوين"></div>`;
+      }).join("");
 
-      host.innerHTML = `
-        <div class="split-layout">
-          <div class="panel">
-            <h3 class="panel-title">⬜ شبكة المربعات التفاعلية (المحيط والمساحة)</h3>
-            <div class="chip-group">
-              <button class="chip ${gridLab.paintMode === "cycle" ? "active" : ""}" data-pm="cycle">🔄 تبديل (كامل/نصف/مسح)</button>
-              <button class="chip ${gridLab.paintMode === "full" ? "active" : ""}" data-pm="full">🟦 مربع كامل</button>
-              <button class="chip ${gridLab.paintMode === "half" ? "active" : ""}" data-pm="half">◩ نصف مربع</button>
-              <button class="chip ${gridLab.paintMode === "erase" ? "active" : ""}" data-pm="erase">🧹 مسح</button>
-            </div>
+      return `
+        <div class="ch6-card">
+          <div class="ch6-title">
+            <span>🟦 شبكة المربعات: المحيط والمساحة (الدرسان ٣ و ٤)</span>
+            <span class="ch6-muted">اضغط على المربعات للرسم</span>
+          </div>
 
-            <div class="sq-grid-wrap" id="interactiveSqGrid">
-              ${gridLab.cells.map((v, idx) => `
-                <div class="sq-cell ${v === 1 ? "full" : (v === 2 ? "half" : "")}" data-gidx="${idx}" title="اضغط للتلوين"></div>
+          <div class="ch6-pills">
+            <button class="ch6-btn ${gridLab.paintMode === "cycle" ? "active" : ""}" onclick="Ch6.setGridMode('cycle')">🔁 تبديل (فارغ/كامل/نصف)</button>
+            <button class="ch6-btn ${gridLab.paintMode === "full" ? "active" : ""}" onclick="Ch6.setGridMode('full')">🟦 مربع كامل</button>
+            <button class="ch6-btn ${gridLab.paintMode === "half" ? "active" : ""}" onclick="Ch6.setGridMode('half')">◩ نصف مربع</button>
+            <button class="ch6-btn ${gridLab.paintMode === "erase" ? "danger" : ""}" onclick="Ch6.setGridMode('erase')">🧹 ممحاة</button>
+          </div>
+
+          <div class="geo-stage">
+            <div class="sq-grid-wrap">${cellsHTML}</div>
+
+            ${gridLab.hideMetrics
+              ? `<div class="angle-badge">❓ النتائج مخفية للنقاش الصفي</div>`
+              : `
+                <div class="kpi-grid">
+                  <div class="kpi-box">
+                    <span class="ch6-muted">المساحة (السطح الداخلي)</span>
+                    <span class="kpi-val">${formatAreaText(m.area)} وحدة مربعة</span>
+                    <span class="ch6-muted" style="font-size:0.8rem;">(${MC.fmtNum(m.fullCount)} كامل + ${MC.fmtNum(m.halfCount)} نصف)</span>
+                  </div>
+                  <div class="kpi-box">
+                    <span class="ch6-muted">المحيط (السياج الخارجي)</span>
+                    <span class="kpi-val">${m.hasHalves ? "—" : `${MC.fmtNum(m.perimeter)} وحدة`}</span>
+                    <span class="ch6-muted" style="font-size:0.8rem;">${m.hasHalves ? "للمحيط الشبكي استعمل مربعات كاملة فقط (تجنباً للأضلاع المائلة)" : "طول السياج الأصفر المحيط بالشكل"}</span>
+                  </div>
+                </div>
+              `
+            }
+          </div>
+
+          <div class="ch6-pills">
+            <button class="ch6-btn ${gridLab.showPerimeterFence ? "gold" : ""}" onclick="Ch6.toggleGridOpt('showPerimeterFence')">
+              🟨 سياج المحيط: ${gridLab.showPerimeterFence ? "ظاهر" : "مخفي"}
+            </button>
+            <button class="ch6-btn ${gridLab.hideMetrics ? "danger" : ""}" onclick="Ch6.toggleGridOpt('hideMetrics')">
+              👁️ ${gridLab.hideMetrics ? "إظهار المساحة والمحيط" : "إخفاء النتائج (للسبورة)"}
+            </button>
+            <button class="ch6-btn" onclick="Ch6.loadGridPreset('rect34')">مستطيل ٣×٤</button>
+            <button class="ch6-btn" onclick="Ch6.loadGridPreset('rect16')">مستطيل ١×٦ (مساحة ٦)</button>
+            <button class="ch6-btn" onclick="Ch6.loadGridPreset('rect23')">مستطيل ٢×٣ (مساحة ٦)</button>
+            <button class="ch6-btn" onclick="Ch6.loadGridPreset('halves')">شكل بأنصاف مربعات</button>
+            <button class="ch6-btn danger" onclick="Ch6.loadGridPreset('clear')">مسح الشبكة</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* د. مختبر الحجم ثلاثي الأبعاد (قياس الحجم) */
+    function buildVolumeLabHTML() {
+      const info = analyzeVolume(volLab.heights);
+      const layerText = info.layers.length
+        ? info.layers.map((c, i) => `الطبقة ${MC.fmtNum(i + 1)}: ${MC.fmtNum(c)}`).join(" + ")
+        : "لا توجد مكعبات حالياً";
+
+      let padHTML = "";
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const h = volLab.heights[r][c];
+          padHTML += `
+            <button class="cube-pad-btn ${h > 0 ? "has-cubes" : ""}" onclick="Ch6.tapVolCell(${r},${c})">
+              <span>عمود (${MC.fmtNum(r + 1)}،${MC.fmtNum(c + 1)})</span>
+              <span style="color:var(--gold-color,#F7C948);font-size:1.05rem;">${MC.fmtNum(h)} 🧊</span>
+            </button>
+          `;
+        }
+      }
+
+      return `
+        <div class="ch6-card">
+          <div class="ch6-title">
+            <span>🧊 مختبر قياس الحجم ثلاثي الأبعاد (الدرس ٥)</span>
+            <span class="ch6-muted">انقر على لوحة القاعدة لإضافة أو إزالة مكعبات (حتى ٤ طبقات)</span>
+          </div>
+
+          <div class="ch6-pills">
+            <button class="ch6-btn ${volLab.editMode === "add" ? "success" : ""}" onclick="Ch6.setVolEditMode('add')">➕ وضع إضافة مكعب</button>
+            <button class="ch6-btn ${volLab.editMode === "remove" ? "danger" : ""}" onclick="Ch6.setVolEditMode('remove')">➖ وضع إزالة مكعب</button>
+            <button class="ch6-btn ${volLab.colorByLayer ? "gold" : ""}" onclick="Ch6.toggleVolOpt('colorByLayer')">🎨 تلوين حسب الطبقة: ${volLab.colorByLayer ? "مفعّل" : "موحد"}</button>
+            <button class="ch6-btn ${volLab.hideVol ? "danger" : ""}" onclick="Ch6.toggleVolOpt('hideVol')">👁️ ${volLab.hideVol ? "إظهار الحجم" : "إخفاء الحجم (للسبورة)"}</button>
+          </div>
+
+          <div class="geo-stage">
+            ${renderVolume3DSVG(volLab.heights, { colorByLayer: volLab.colorByLayer })}
+            ${volLab.hideVol
+              ? `<div class="angle-badge">❓ الحجم مخفي للنقاش الصفي</div>`
+              : `
+                <div class="kpi-grid">
+                  <div class="kpi-box">
+                    <span class="ch6-muted">الحجم الكلي للمجسم</span>
+                    <span class="kpi-val">${MC.fmtNum(info.total)} وحدة مكعبة</span>
+                  </div>
+                  <div class="kpi-box">
+                    <span class="ch6-muted">عدّ المكعبات طبقةً بطبقة</span>
+                    <span style="font-weight:800;font-size:0.95rem;">${layerText}</span>
+                  </div>
+                </div>
+              `
+            }
+            <div class="cube-pad-grid">${padHTML}</div>
+          </div>
+
+          <div class="ch6-pills">
+            <button class="ch6-btn" onclick="Ch6.loadVolPreset('farah')">مجسم فرح (١٨ مكعباً)</button>
+            <button class="ch6-btn" onclick="Ch6.loadVolPreset('v16a')">مجسم أ (١٦ مكعباً)</button>
+            <button class="ch6-btn" onclick="Ch6.loadVolPreset('v16b')">مجسم ب (١٦ مكعباً)</button>
+            <button class="ch6-btn" onclick="Ch6.loadVolPreset('stairs')">درج متدرج</button>
+            <button class="ch6-btn danger" onclick="Ch6.loadVolPreset('clear')">مسح المجسم</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       التبويب الثاني: الدروس الستة المنهجية
+       ------------------------------------------------------------------------- */
+    function renderLessonVisual(lessonNum) {
+      if (lessonNum === 1) {
+        return `
+          <div class="angle-ref-strip">
+            ${[
+              { d: 0, n: "صفرية (٠°)" },
+              { d: 45, n: "حادة" },
+              { d: 90, n: "قائمة (٩٠°)" },
+              { d: 135, n: "منفرجة" },
+              { d: 180, n: "مستقيمة (١٨٠°)" }
+            ].map(a => `
+              <div class="angle-ref-card" style="cursor:default;">
+                <div style="height:74px;">${renderAngleSVG(a.d, { showSquare: true, compact: true })}</div>
+                <div style="font-weight:900;font-size:0.88rem;">${a.n}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+      if (lessonNum === 2) {
+        return `<div class="geo-stage">${renderComposeSVG(COMPOSE_PRESETS[0], 3, { showOutline: true })}</div>`;
+      }
+      if (lessonNum === 3) {
+        const g = Array(30).fill(0);
+        for (let r = 1; r <= 3; r++) for (let c = 1; c <= 5; c++) g[r * 6 + c] = 1;
+        return `<div class="geo-stage">${renderStaticGridSVG(g, 5, 6, { showPerimeter: true, showDims: { top: "٥ وحدات", side: "٣" } })}</div>`;
+      }
+      if (lessonNum === 4) {
+        const g = Array(30).fill(0);
+        g[7] = 1; g[8] = 1; g[13] = 1; g[14] = 1; g[9] = 2; g[15] = 2;
+        return `<div class="geo-stage">${renderStaticGridSVG(g, 4, 6, { showPerimeter: false })}</div>`;
+      }
+      if (lessonNum === 5) {
+        return `<div class="geo-stage">${renderVolume3DSVG([[3, 3, 3], [3, 3, 3], [0, 0, 0]], { colorByLayer: true })}</div>`;
+      }
+      return `
+        <div class="pattern-row-svg">
+          ${[0, 90, 180, 270].map(rot => renderPatternTokenSVG({ shape: "rotSquare", color: "#3FA9F5", rot })).join("")}
+          ${renderPatternTokenSVG({ shape: "q" })}
+        </div>
+      `;
+    }
+
+    function renderLessons() {
+      const L = LESSONS[activeLessonIdx];
+      const fb = lessonCheckFeedback[L.n];
+
+      mainEl.innerHTML = `
+        <div class="ch6-wrap">
+          <div class="ch6-card">
+            <div class="ch6-pills">
+              ${LESSONS.map((les, idx) => `
+                <button class="ch6-btn ${idx === activeLessonIdx ? "active" : ""}" onclick="Ch6.setLesson(${idx})">
+                  الدرس ${MC.fmtNum(les.n)}: ${les.title}
+                </button>
               `).join("")}
             </div>
           </div>
 
-          <div class="panel">
-            <div class="stats-grid" id="gridMetricBox">
-              <div class="stat-box">
-                <div class="stat-val" style="color:var(--primary-blue);">${gridLab.hideMetrics ? "؟" : formatAreaText(m.area)}</div>
-                <div class="stat-lbl">المساحة (وحدة مربعة)</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-val" style="color:var(--success-color);">${gridLab.hideMetrics ? "؟" : (m.hasHalves ? "للأشكال الكاملة" : MC.fmtNum(m.perimeter))}</div>
-                <div class="stat-lbl">المحيط (وحدة طول)</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-val">${MC.fmtNum(m.fullCount)}</div>
-                <div class="stat-lbl">مربعات كاملة</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-val" style="color:var(--teal-color);">${MC.fmtNum(m.halfCount)}</div>
-                <div class="stat-lbl">أنصاف مربعات</div>
-              </div>
+          <div class="ch6-card">
+            <div class="ch6-title">
+              <span>📖 الدرس ${MC.fmtNum(L.n)}: ${L.title}</span>
+              <span class="ch6-muted">كتاب الرياضيات — صفحة ${MC.fmtNum(L.page)}</span>
             </div>
 
-            <div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;text-align:center;">
-              كل نصفي مربع (◩ + ◩) يساويان مربعاً كاملاً واحداً (🟦)!
-            </div>
+            ${renderLessonVisual(L.n)}
 
-            <div class="chip-group">
-              <button class="chip" id="btnPreRect">مستطيل ٣×٤</button>
-              <button class="chip" id="btnPreSq">مربع ٣×٣</button>
-              <button class="chip" id="btnPreHalf">شكل الكتاب (٤ + نصفان = ٥)</button>
-              <button class="chip" id="btnPreClear">🧹 تفريغ الشبكة</button>
-            </div>
-
-            <div class="toggle-list">
-              <div class="toggle-item" id="togHideGridM"><span>إخفاء النتائج للاختبار</span><div class="switch ${gridLab.hideMetrics ? "on" : ""}"></div></div>
-            </div>
-
-            <button class="btn btn-primary" id="btnSpeakGrid">🔊 اقرأ المساحة والمحيط</button>
-          </div>
-        </div>
-      `;
-
-      document.querySelectorAll("[data-pm]").forEach(b => {
-        b.onclick = () => { gridLab.paintMode = b.dataset.pm; renderGridLab(host); };
-      });
-      document.querySelectorAll("[data-gidx]").forEach(cell => {
-        cell.onclick = () => {
-          const i = Number(cell.dataset.gidx);
-          if (gridLab.paintMode === "cycle") gridLab.cells[i] = (gridLab.cells[i] + 1) % 3;
-          else if (gridLab.paintMode === "full") gridLab.cells[i] = gridLab.cells[i] === 1 ? 0 : 1;
-          else if (gridLab.paintMode === "half") gridLab.cells[i] = gridLab.cells[i] === 2 ? 0 : 2;
-          else gridLab.cells[i] = 0;
-          MC.playTick(false);
-          renderGridLab(host);
-        };
-      });
-
-      document.getElementById("btnPreRect").onclick = () => {
-        const g = createEmptyGrid();
-        for (let r = 1; r <= 3; r++) for (let c = 1; c <= 4; c++) g[r * 6 + c] = 1;
-        gridLab.cells = g; MC.playTick(true); renderGridLab(host);
-      };
-      document.getElementById("btnPreSq").onclick = () => {
-        const g = createEmptyGrid();
-        for (let r = 1; r <= 3; r++) for (let c = 1; c <= 3; c++) g[r * 6 + c] = 1;
-        gridLab.cells = g; MC.playTick(true); renderGridLab(host);
-      };
-      document.getElementById("btnPreHalf").onclick = () => {
-        const g = createEmptyGrid();
-        g[2 * 6 + 2] = 1; g[2 * 6 + 3] = 1; g[3 * 6 + 2] = 1; g[3 * 6 + 3] = 1;
-        g[1 * 6 + 2] = 2; g[1 * 6 + 3] = 2;
-        gridLab.cells = g; MC.playTick(true); renderGridLab(host);
-      };
-      document.getElementById("btnPreClear").onclick = () => { gridLab.cells = createEmptyGrid(); renderGridLab(host); };
-      document.getElementById("togHideGridM").onclick = () => { gridLab.hideMetrics = !gridLab.hideMetrics; renderGridLab(host); };
-      document.getElementById("btnSpeakGrid").onclick = () => {
-        const msg = `مساحة الشكل تساوي ${formatAreaText(m.area)} وحدات مربعة${!m.hasHalves && m.perimeter > 0 ? `، ومحيطه يساوي ${MC.numberToArabicWords(m.perimeter)} وحدة` : ""}`;
-        MC.speakArabic(msg, document.getElementById("gridMetricBox"), true);
-      };
-    }
-
-    function renderVolumeLab(host) {
-      const iso = renderIsometricCubesSVG(volLab.heights, false);
-      const layers = countLayers(volLab.heights);
-
-      host.innerHTML = `
-        <div class="split-layout">
-          <div class="panel">
-            <h3 class="panel-title">🧊 مختبر الحجم ثلاثي الأبعاد (الوحدات المكعبة)</h3>
-            <div class="geo-stage">
-              ${iso.svg}
-              <div style="font-size:1.15rem;font-weight:900;color:var(--gold-color);" id="volTotalLbl">
-                ${volLab.hideVol ? "🙈 الحجم مخفي للاختبار الشفهي" : `الحجم الكلي = ${MC.fmtNum(iso.total)} وحدة مكعبة`}
-              </div>
-              ${!volLab.hideVol && layers.length ? `
-                <div style="font-size:0.86rem;color:var(--text-muted);font-weight:800;">
-                  حسب الطبقات (من الأسفل للأعلى): ${layers.map((cnt, i) => `الطبقة ${MC.fmtNum(i + 1)}: ${MC.fmtNum(cnt)}`).join(" • ")}
-                </div>
-              ` : ""}
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="mascot-bar">
-              ${MC.renderMascotSVG("happy")}
-              <div class="mascot-text">
-                اضغط على أي مربع في لوحة القاعدة لإضافة مكعب فوقه (حتى ٤ طبقات)، وعند الوصول إلى ٤ يعود لصفر!
-              </div>
-            </div>
-
-            <div class="cube-pad-grid">
-              ${[0, 1, 2].map(r => [0, 1, 2].map(c => `
-                <button class="cube-pad-btn ${volLab.heights[r][c] > 0 ? "has-cubes" : ""}" data-vr="${r}" data-vc="${c}">
-                  <span style="font-size:0.75rem;color:var(--text-muted);">عمود (${MC.fmtNum(r + 1)}،${MC.fmtNum(c + 1)})</span>
-                  <span style="font-size:1.15rem;color:var(--gold-color);">${MC.fmtNum(volLab.heights[r][c])} 🧊</span>
-                </button>
-              `).join("")).join("")}
-            </div>
-
-            <div class="chip-group">
-              <button class="chip" id="btnVolEx1">مثال فرح (٣×٦ = ١٨)</button>
-              <button class="chip" id="btnVolEx2">مثال الكتاب (٤ + ١ = ٥)</button>
-              <button class="chip" id="btnVolClear">🧹 تفريغ القاعدة</button>
-            </div>
-
-            <div class="toggle-list">
-              <div class="toggle-item" id="togHideVol"><span>إخفاء الحجم للاختبار</span><div class="switch ${volLab.hideVol ? "on" : ""}"></div></div>
-            </div>
-
-            <button class="btn btn-primary" id="btnSpeakVol">🔊 اقرأ حجم المجسم</button>
-          </div>
-        </div>
-      `;
-
-      document.querySelectorAll("[data-vr]").forEach(b => {
-        b.onclick = () => {
-          const r = Number(b.dataset.vr), c = Number(b.dataset.vc);
-          volLab.heights[r][c] = (volLab.heights[r][c] + 1) % 5;
-          MC.playTick(true);
-          renderVolumeLab(host);
-        };
-      });
-      document.getElementById("btnVolEx1").onclick = () => {
-        volLab.heights = [[3, 3, 0], [3, 3, 0], [3, 3, 0]];
-        MC.playTick(true); renderVolumeLab(host);
-      };
-      document.getElementById("btnVolEx2").onclick = () => {
-        volLab.heights = [[2, 1, 0], [1, 1, 0], [0, 0, 0]];
-        MC.playTick(true); renderVolumeLab(host);
-      };
-      document.getElementById("btnVolClear").onclick = () => {
-        volLab.heights = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-        renderVolumeLab(host);
-      };
-      document.getElementById("togHideVol").onclick = () => { volLab.hideVol = !volLab.hideVol; renderVolumeLab(host); };
-      document.getElementById("btnSpeakVol").onclick = () => {
-        MC.speakArabic(`حجم المجسم يساوي ${MC.numberToArabicWords(iso.total)} وحدة مكعبة`, document.getElementById("volTotalLbl"), true);
-      };
-    }
-
-    /* =========================================================================
-       ٢. التبويب الثاني: دروس الفصل الستة بفقرات الكتاب المنهجي
-       ========================================================================= */
-    function renderLessonsTab() {
-      const ls = LESSONS[activeLessonIdx];
-      const st = MC.getChapterStats(CHAPTER_ID);
-      const isDone = st.completedLessons.includes(ls.n);
-
-      mainEl.innerHTML = `
-        <div class="panel">
-          <div class="chip-group">
-            ${LESSONS.map((l, i) => `
-              <button class="chip ${i === activeLessonIdx ? "active" : ""}" data-ls-idx="${i}">
-                ${st.completedLessons.includes(l.n) ? "✅ " : ""}${MC.fmtNum(l.n)}
-              </button>
-            `).join("")}
-          </div>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h2 class="panel-title">📖 الدرس ${MC.fmtNum(ls.n)}: ${ls.title}</h2>
-            <span class="brand-pill">صفحة الكتاب: ${MC.fmtNum(ls.page)}</span>
-          </div>
-
-          <div class="lesson-card-box">
-            <span class="stage-badge" style="color:var(--primary-blue);">١. أتعلم</span>
-            <div style="font-weight:700;line-height:1.65;">${MC.fmtNum(ls.learn)}</div>
-            <div style="background:var(--bg-card);padding:9px 12px;border-radius:10px;border-right:4px solid var(--gold-color);font-weight:800;">
-              مثال: ${MC.fmtNum(ls.example)}
-            </div>
-            <button class="icon-btn" id="btnSpeakLesson" style="align-self:flex-start;">🔊 استمع للشرح</button>
-          </div>
-
-          <div class="lesson-card-box">
-            <span class="stage-badge" style="color:var(--success-color);">٢. أتأكد (تطبيق تفاعلي)</span>
-            <div style="font-weight:800;font-size:1rem;">${MC.fmtNum(ls.checkPrompt)}</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input class="math-input" id="inLessonCheck" inputmode="numeric" placeholder="اكتب الإجابة بالأرقام..." style="flex:1;min-width:160px;" />
-              <button class="btn btn-primary" id="btnVerifyLesson">✔️ تحقق</button>
-            </div>
-            <div class="feedback-box ${isDone ? "show ok" : ""}" id="lessonFeedback">
-              <span>${isDone ? "أحسنت! تم إتمام هذا الدرس وإضافة نجمتين لرصيدك." : ""}</span>
-            </div>
-          </div>
-
-          <div class="split-layout">
             <div class="lesson-card-box">
-              <span class="stage-badge" style="color:var(--gold-color);">٣. أتحدث (نقاش صفي)</span>
-              <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.talk)}</div>
+              <strong>📘 أتعلم:</strong>
+              <span>${L.learn}</span>
             </div>
+
             <div class="lesson-card-box">
-              <span class="stage-badge" style="color:var(--coral-red);">٤. أفكر</span>
-              <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.think)}</div>
+              <strong>💡 مثال محلول:</strong>
+              <span>${L.example}</span>
             </div>
-          </div>
 
-          <div class="lesson-card-box">
-            <span class="stage-badge" style="color:var(--purple-color);">٥. أتواصل (نشاط منزلي مع ولي الأمر)</span>
-            <div style="font-weight:700;line-height:1.6;">${MC.fmtNum(ls.family)}</div>
-          </div>
+            <div class="lesson-card-box" style="border-color:var(--primary-blue,#3FA9F5);">
+              <strong>✅ أتأكد (تحقق فوري):</strong>
+              <span>${L.checkPrompt}</span>
+              <div class="ch6-pills">
+                <input id="lesson-check-input" class="ch6-input" type="number" inputmode="numeric" placeholder="أدخل العدد" />
+                <button class="ch6-btn primary" onclick="Ch6.verifyLessonCheck(${L.n})">تحقق من الإجابة</button>
+                <button class="ch6-btn gold" onclick="Ch6.openLabForLesson('${L.labTool}')">🧪 جرّب في المختبر</button>
+              </div>
+              ${fb ? `<div class="feedback-box ${fb.ok ? "ok" : "err"}">${fb.msg}</div>` : ""}
+            </div>
 
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="btnPrevLs" ${activeLessonIdx === 0 ? "disabled" : ""}>الدرس السابق</button>
-            <button class="btn btn-success" id="btnNextLs">${activeLessonIdx < LESSONS.length - 1 ? "الدرس التالي ⬅️" : "انتقل للتمارين 🎯"}</button>
+            <div class="lesson-card-box">
+              <strong>🗣️ ${L.talk}</strong>
+            </div>
+
+            <div class="lesson-card-box">
+              <strong>🧠 ${L.think}</strong>
+            </div>
+
+            <div class="lesson-card-box">
+              <strong>🏠 ${L.family}</strong>
+            </div>
           </div>
         </div>
       `;
-
-      document.querySelectorAll("[data-ls-idx]").forEach(b => {
-        b.onclick = () => { activeLessonIdx = Number(b.dataset.lsIdx); renderLessonsTab(); };
-      });
-      document.getElementById("btnSpeakLesson").onclick = () => MC.speakArabic(`${ls.title}. ${ls.learn}`, null, true);
-      document.getElementById("btnVerifyLesson").onclick = () => {
-        const userAns = MC.parseUserNum(document.getElementById("inLessonCheck").value);
-        const fb = document.getElementById("lessonFeedback");
-        if (userAns === ls.checkAnswer) {
-          MC.markLessonDone(CHAPTER_ID, ls.n);
-          MC.recordAttempt(CHAPTER_ID, ls.title, true, 5);
-          MC.playSuccess();
-          MC.speakArabic("أحسنت! إجابة صحيحة.");
-          renderLessonsTab();
-        } else {
-          MC.recordAttempt(CHAPTER_ID, ls.title, false, 5);
-          MC.playError();
-          fb.className = "feedback-box show hint";
-          fb.innerHTML = `<span>تلميح: ${MC.fmtNum(ls.checkHint)}</span>`;
-        }
-      };
-      document.getElementById("btnPrevLs").onclick = () => { if (activeLessonIdx > 0) { activeLessonIdx--; renderLessonsTab(); } };
-      document.getElementById("btnNextLs").onclick = () => {
-        if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderLessonsTab(); }
-        else { currentTab = "drill"; MC.setActiveNav("drill"); nextDrillQuestion(); renderTab(); }
-      };
     }
 
-    /* =========================================================================
-       ٣. التبويب الثالث: التدرّب والاختبار القبلي واختبار الفصل
-       ========================================================================= */
-    function makeSmallChoices(ans) {
-      const set = new Set([ans]);
-      for (const o of [1, -1, 2, -2, 3, 4]) {
-        if (set.size >= 4) break;
-        if (ans + o > 0) set.add(ans + o);
-      }
-      while (set.size < 4) set.add(ans + set.size + 1);
-      return Array.from(set).sort(() => Math.random() - 0.5).map(String);
-    }
-
-    function generateCh6Question(mode, filter) {
-      if (mode === "pre") {
-        const preQs = [
-          { skill: "اختبار قبلي — خواص الأشكال", prompt: "ما الشكل الهندسي الذي فيه ٣ أضلاع و ٣ رؤوس؟", correct: "المثلث", hint: "المثلث له ٣ أضلاع و٣ رؤوس.", choices: ["المثلث", "المربع", "الدائرة", "المستطيل"] },
-          { skill: "اختبار قبلي — خواص المجسمات", prompt: "ما المجسم الذي له ٦ أوجه مربعة و ٨ رؤوس؟", correct: "المكعب", hint: "المكعب له ٦ أوجه و٨ رؤوس.", choices: ["المكعب", "المخروط", "الكرة", "الأسطوانة"] },
-          { skill: "اختبار قبلي — خواص الأشكال", prompt: "ما الشكل الهندسي الذي له ٠ ضلع و ٠ رأس؟", correct: "الدائرة", hint: "الدائرة ليس لها أضلاع ولا رؤوس.", choices: ["الدائرة", "المربع", "المثلث", "المستطيل"] }
-        ];
-        return { ...preQs[Math.floor(Math.random() * preQs.length)], visualHTML: "" };
-      }
-
-      const pool = filter === "all" ? ["angle", "perim", "area", "volume", "pattern"] : [filter];
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-
-      if (pick === "angle") {
-        const degs = [40, 55, 90, 90, 125, 145];
-        const deg = degs[Math.floor(Math.random() * degs.length)];
-        const rot = [0, -15, 15][Math.floor(Math.random() * 3)];
-        const cls = classifyAngle(deg);
-        return {
-          skill: "تصنيف الزوايا",
-          visualHTML: `<div class="geo-stage">${renderAngleSVG(deg, { showSquare: false, baseRot: rot })}</div>`,
-          prompt: "حدّد نوع الزاوية المرسومة مقارنةً بالزاوية القائمة:",
-          correct: cls.short,
-          hint: "تخيّل وضع رأس مربع في رأس الزاوية: إن طابقته فهي قائمة، وإن كانت أضيق فأصغر، وإن كانت أوسع فأكبر.",
-          choices: ["قائمة", "أصغر من القائمة", "أكبر من القائمة"]
-        };
-      }
-
-      if (pick === "perim") {
-        const rw = 2 + Math.floor(Math.random() * 4);
-        const rh = 2 + Math.floor(Math.random() * 3);
-        const cells = Array(30).fill(0);
-        for (let r = 1; r < 1 + rh; r++) for (let c = 1; c < 1 + rw; c++) cells[r * 6 + c] = 1;
-        const ans = 2 * (rw + rh);
-        return {
-          skill: "حساب المحيط",
-          visualHTML: `<div class="geo-stage">${renderStaticGridSVG(cells, 5, 6, { showDims: { w: rw, h: rh } })}</div>`,
-          prompt: `جد محيط الشكل المظلّل على شبكة المربعات (أضلاعه ${MC.fmtNum(rw)} و ${MC.fmtNum(rh)} وحدات):`,
-          correct: String(ans),
-          hint: `المحيط = مجموع الأضلاع الأربعة = ${MC.fmtNum(rw)} + ${MC.fmtNum(rh)} + ${MC.fmtNum(rw)} + ${MC.fmtNum(rh)}.`,
-          choices: makeSmallChoices(ans)
-        };
-      }
-
-      if (pick === "area") {
-        const rw = 2 + Math.floor(Math.random() * 3);
-        const rh = 2 + Math.floor(Math.random() * 2);
-        const addTwoHalves = Math.random() > 0.45;
-        const cells = Array(30).fill(0);
-        for (let r = 2; r < 2 + rh; r++) for (let c = 1; c < 1 + rw; c++) cells[r * 6 + c] = 1;
-        if (addTwoHalves) {
-          cells[1 * 6 + 1] = 2;
-          cells[1 * 6 + 2] = 2;
-        }
-        const ans = rw * rh + (addTwoHalves ? 1 : 0);
-        return {
-          skill: "قياس المساحة",
-          visualHTML: `<div class="geo-stage">${renderStaticGridSVG(cells, 5, 6)}</div>`,
-          prompt: "ما مساحة الشكل الملوّن بالوحدات المربعة؟ (تذكّر: كل نصفي مربع = ١ مربع كامل)",
-          correct: String(ans),
-          hint: addTwoHalves
-            ? `عدد المربعات الكاملة ${MC.fmtNum(rw * rh)} + نصفي مربع (١ مربع كامل) = ${MC.fmtNum(ans)}.`
-            : `عدّ جميع المربعات الملوّنة داخل الشكل (${MC.fmtNum(ans)} وحدات مربعة).`,
-          choices: makeSmallChoices(ans)
-        };
-      }
-
-      if (pick === "volume") {
-        const presets = [
-          [[2, 1, 0], [1, 1, 0], [0, 0, 0]],
-          [[2, 2, 0], [2, 2, 0], [0, 0, 0]],
-          [[2, 2, 2], [1, 1, 0], [0, 0, 0]],
-          [[3, 2, 1], [1, 1, 0], [0, 0, 0]],
-          [[3, 3, 0], [2, 2, 0], [1, 0, 0]]
-        ];
-        const hts = presets[Math.floor(Math.random() * presets.length)];
-        const iso = renderIsometricCubesSVG(hts, false);
-        const ly = countLayers(hts);
-        return {
-          skill: "قياس الحجم بالمكعبات",
-          visualHTML: `<div class="geo-stage">${iso.svg}</div>`,
-          prompt: "ما حجم المجسم الظاهر بالوحدات المكعبة؟",
-          correct: String(iso.total),
-          hint: `احسب الطبقة السفلية أولاً ثم الطبقات العليا: ${ly.map(MC.fmtNum).join(" + ")} = ${MC.fmtNum(iso.total)}.`,
-          choices: makeSmallChoices(iso.total)
-        };
-      }
-
-      /* النمط الدوراني للمثلث (صفحة ١٠٨) */
-      const start = Math.floor(Math.random() * 3);
-      const seq = [0, 1, 2, 3].map(i => (start + i) % 3);
-      const nextIdx = (start + 4) % 3;
-      const labels = ["الجزء الأيمن", "الجزء السفلي", "الجزء الأيسر"];
-      return {
-        skill: "خطة ابحث عن نمط",
-        visualHTML: `<div class="pattern-row-svg">${seq.map(s => renderPatternTriangleSVG(s, 58)).join("")}<span style="font-size:1.5rem;font-weight:900;color:var(--gold-color);">← ؟</span></div>`,
-        prompt: "يتحرك المثلث الصغير المظلّل باتجاه عقارب الساعة؛ أين سيكون موضعه في الشكل التالي؟",
-        correct: labels[nextIdx],
-        hint: "تابع ترتيب الدوران: يمين ← أسفل ← يسار ← يمين.",
-        choices: labels
+    /* -------------------------------------------------------------------------
+       التبويب الثالث: التدريبات والاختبارات (قبلي / تدريب / اختبار فصل)
+       ------------------------------------------------------------------------- */
+    function startDrillSession(type) {
+      drillType = type;
+      drillState = {
+        qIdx: 0,
+        qTotal: type === "test" ? 8 : 6,
+        stars: 0,
+        wrongTries: 0,
+        answered: false,
+        selectedOpt: null,
+        finished: false,
+        currentQ: generateQuestion(type === "practice" ? drillSkillFilter : "all"),
+        startedAt: Date.now()
       };
+      renderTab();
     }
 
     function nextDrillQuestion() {
-      drillState.wrongTries = 0;
-      drillState.answered = false;
-      drillState.startedAt = Date.now();
-      drillState.currentQ = generateCh6Question(drillType, drillSkillFilter);
+      if (drillState.qIdx + 1 >= drillState.qTotal) {
+        drillState.finished = true;
+      } else {
+        drillState.qIdx++;
+        drillState.answered = false;
+        drillState.selectedOpt = null;
+        drillState.currentQ = generateQuestion(drillType === "practice" ? drillSkillFilter : "all");
+      }
+      renderTab();
     }
 
-    function renderDrillTab() {
-      if (!drillState.currentQ) nextDrillQuestion();
-      const q = drillState.currentQ;
-      const pct = Math.round((drillState.qIdx / drillState.qTotal) * 100);
-
-      mainEl.innerHTML = `
-        <div class="panel">
-          <div class="progress-wrap">
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div class="star-badge">⭐ ${MC.fmtNum(drillState.stars)} / ${MC.fmtNum(drillState.qTotal)}</div>
-          </div>
-
-          <div class="chip-group">
-            <button class="chip ${drillType === "pre" ? "active" : ""}" data-dtype="pre">📋 الاختبار القبلي</button>
-            <button class="chip ${drillType === "practice" ? "active" : ""}" data-dtype="practice">🎯 تدريبات الدروس</button>
-            <button class="chip ${drillType === "test" ? "active" : ""}" data-dtype="test">📝 اختبار الفصل (${MC.fmtNum(10)} أسئلة)</button>
-          </div>
-
-          ${drillType === "practice" ? `
-            <div class="chip-group">
-              ${[
-                ["all", "كل المهارات"],
-                ["angle", "الزوايا"],
-                ["perim", "المحيط"],
-                ["area", "المساحة"],
-                ["volume", "الحجم 3D"],
-                ["pattern", "النمط الهندسي"]
-              ].map(([k, lbl]) => `<button class="chip ${drillSkillFilter === k ? "active" : ""}" data-dskill="${k}">${lbl}</button>`).join("")}
-            </div>
-          ` : ""}
-        </div>
-
-        <div class="split-layout">
-          ${q.visualHTML ? `<div class="panel">${q.visualHTML}</div>` : ""}
-          <div class="panel" style="${!q.visualHTML ? "grid-column:1 / -1;" : ""}">
-            <div class="mascot-bar">
-              ${MC.renderMascotSVG(drillState.answered ? "celebrate" : "thinking")}
-              <div class="mascot-text">
-                <span class="brand-pill">${q.skill}</span>
-                <div style="margin-top:6px;font-size:1.08rem;font-weight:900;">${q.prompt}</div>
-              </div>
-              <button class="icon-btn" id="btnSpeakDrillQ">🔊</button>
-            </div>
-
-            <div class="choice-grid" style="${q.choices.length === 3 ? "grid-template-columns:repeat(3,1fr);" : ""}" id="drillChoices">
-              ${q.choices.map(c => `<button class="choice-btn" data-cval="${c}">${MC.fmtNum(c)}</button>`).join("")}
-            </div>
-
-            <div class="feedback-box" id="drillFb"></div>
-            <button class="btn btn-success hidden" id="btnNextDrill">السؤال التالي ⬅️</button>
-          </div>
-        </div>
-      `;
-
-      document.querySelectorAll("[data-dtype]").forEach(b => {
-        b.onclick = () => {
-          drillType = b.dataset.dtype;
-          drillState.qTotal = drillType === "test" ? 10 : 6;
-          drillState.qIdx = 0; drillState.stars = 0;
-          nextDrillQuestion(); renderDrillTab();
-        };
-      });
-      document.querySelectorAll("[data-dskill]").forEach(b => {
-        b.onclick = () => { drillSkillFilter = b.dataset.dskill; nextDrillQuestion(); renderDrillTab(); };
-      });
-      document.getElementById("btnSpeakDrillQ").onclick = () => MC.speakArabic(q.prompt, null, true);
-
-      document.querySelectorAll("#drillChoices .choice-btn").forEach(btn => {
-        btn.onclick = () => {
-          if (drillState.answered) return;
-          const fb = document.getElementById("drillFb");
-          const sec = (Date.now() - drillState.startedAt) / 1000;
-          if (btn.dataset.cval === q.correct) {
-            btn.classList.add("correct");
-            drillState.answered = true;
-            drillState.stars += 1;
-            drillState.qIdx = Math.min(drillState.qTotal, drillState.qIdx + 1);
-            MC.recordAttempt(CHAPTER_ID, q.skill, true, sec);
-            MC.addStars(CHAPTER_ID, 1);
-            MC.playSuccess();
-            fb.className = "feedback-box show ok";
-            fb.innerHTML = `<span>أحسنت! الإجابة الصحيحة هي (${MC.fmtNum(q.correct)}).</span>`;
-            document.getElementById("btnNextDrill").classList.remove("hidden");
-          } else {
-            btn.classList.add("wrong");
-            drillState.wrongTries += 1;
-            MC.recordAttempt(CHAPTER_ID, q.skill, false, sec);
-            MC.playError();
-            if (drillState.wrongTries >= 2) {
-              fb.className = "feedback-box show hint";
-              fb.innerHTML = `<span>تلميح مساعد: ${MC.fmtNum(q.hint)}</span>`;
-            } else {
-              fb.className = "feedback-box show err";
-              fb.innerHTML = `<span>دقّق في الشكل الهندسي وحاول مرة أخرى!</span>`;
-            }
-          }
-        };
-      });
-
-      document.getElementById("btnNextDrill").onclick = () => {
-        if (drillState.qIdx >= drillState.qTotal) {
-          MC.playFanfare();
-          MC.showToast(`🎉 ممتاز! أنهيت الجولة وحصلت على ${MC.fmtNum(drillState.stars)} نجوم.`);
-          drillState.qIdx = 0; drillState.stars = 0;
-        }
-        nextDrillQuestion(); renderDrillTab();
-      };
-    }
-
-    /* =========================================================================
-       ٤. التبويب الرابع: لعبتا الفصل (كاشف الزاوية القائمة + مهندس المساحة والمكعبات)
-       ========================================================================= */
-    function nextAngleGameRound() {
-      const degs = [35, 50, 65, 90, 90, 115, 135, 150];
-      const deg = degs[Math.floor(Math.random() * degs.length)];
-      const rot = [-20, 0, 20][Math.floor(Math.random() * 3)];
-      angleGame = { deg, rot, ans: classifyAngle(deg).short, showSquare: false, score: angleGame.score, answered: false };
-    }
-
-    function nextBuildGameRound() {
-      const isArea = Math.random() > 0.45;
-      buildGame = {
-        mode: isArea ? "area" : "volume",
-        target: isArea ? (5 + Math.floor(Math.random() * 8)) : (4 + Math.floor(Math.random() * 9)),
-        cells: createEmptyGrid(),
-        heights: [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
-        score: buildGame.score,
-        solved: false,
-        wrong: false
-      };
-    }
-
-    nextAngleGameRound();
-    nextBuildGameRound();
-
-    function renderGameTab() {
-      mainEl.innerHTML = `
-        <div class="panel">
-          <div class="chip-group">
-            <button class="chip ${gameMode === "angleHunt" ? "active" : ""}" id="btnGAng">📐 كاشف الزاوية القائمة</button>
-            <button class="chip ${gameMode === "builder" ? "active" : ""}" id="btnGBuild">🏗️ مهندس المساحة والمكعبات</button>
-          </div>
-        </div>
-        <div id="gameStageHost"></div>
-      `;
-      document.getElementById("btnGAng").onclick = () => { gameMode = "angleHunt"; renderGameTab(); };
-      document.getElementById("btnGBuild").onclick = () => { gameMode = "builder"; renderGameTab(); };
-
-      const host = document.getElementById("gameStageHost");
-      if (gameMode === "angleHunt") renderAngleGame(host);
-      else renderBuildGame(host);
-    }
-
-    function renderAngleGame(host) {
-      host.innerHTML = `
-        <div class="panel">
-          <div class="mascot-bar">
-            ${MC.renderMascotSVG(angleGame.answered ? "celebrate" : "thinking")}
-            <div class="mascot-text">📐 افحص الزاوية المرسومة وحدّد نوعها مقارنةً بالزاوية القائمة!</div>
-            <div class="star-badge">⭐ ${MC.fmtNum(angleGame.score)}</div>
-          </div>
-
-          <div class="geo-stage">
-            ${renderAngleSVG(angleGame.deg, { showSquare: angleGame.showSquare || angleGame.answered, baseRot: angleGame.rot })}
-          </div>
-
-          <div class="btn-row-3" id="agChoices">
-            <button class="choice-btn" data-ag="أصغر من القائمة" ${angleGame.answered ? "disabled" : ""}>أصغر من القائمة</button>
-            <button class="choice-btn" data-ag="قائمة" ${angleGame.answered ? "disabled" : ""}>زاوية قائمة ⬜</button>
-            <button class="choice-btn" data-ag="أكبر من القائمة" ${angleGame.answered ? "disabled" : ""}>أكبر من القائمة</button>
-          </div>
-
-          <div class="feedback-box ${angleGame.answered ? "show ok" : ""}">
-            <span>${angleGame.answered ? `ممتاز! الزاوية هي (${angleGame.ans}).` : ""}</span>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="btnAgSq">💡 ضع مربع الفحص</button>
-            <button class="btn btn-success" id="btnNextAg">زاوية جديدة ⬅️</button>
-          </div>
-        </div>
-      `;
-
-      document.getElementById("btnAgSq").onclick = () => { angleGame.showSquare = !angleGame.showSquare; renderAngleGame(host); };
-      document.getElementById("btnNextAg").onclick = () => { nextAngleGameRound(); renderAngleGame(host); };
-      document.querySelectorAll("[data-ag]").forEach(b => {
-        b.onclick = () => {
-          if (angleGame.answered) return;
-          if (b.dataset.ag === angleGame.ans) {
-            angleGame.answered = true;
-            angleGame.score += 1;
-            MC.addStars(CHAPTER_ID, 1);
-            MC.recordAttempt(CHAPTER_ID, "لعبة كاشف الزاوية", true, 4);
-            MC.playSuccess();
-            renderAngleGame(host);
-          } else {
-            b.classList.add("wrong");
-            angleGame.showSquare = true;
-            MC.recordAttempt(CHAPTER_ID, "لعبة كاشف الزاوية", false, 4);
-            MC.playError();
-            renderAngleGame(host);
-          }
-        };
-      });
-    }
-
-    function renderBuildGame(host) {
-      if (buildGame.mode === "area") {
-        const m = analyzeGrid(buildGame.cells);
-        host.innerHTML = `
-          <div class="panel">
-            <div class="mascot-bar">
-              ${MC.renderMascotSVG(buildGame.solved ? "celebrate" : "happy")}
-              <div class="mascot-text">
-                🏗️ <strong>تحدي المساحة:</strong> لوّن مربعات على الشبكة لتكوين شكل مساحته بالضبط <strong style="color:var(--gold-color);">${MC.fmtNum(buildGame.target)} وحدات مربعة</strong>!
-              </div>
-              <div class="star-badge">⭐ ${MC.fmtNum(buildGame.score)}</div>
-            </div>
-
-            <div style="text-align:center;font-weight:900;color:var(--accent-color);">
-              المساحة الحالية: ${MC.fmtNum(m.fullCount)} / ${MC.fmtNum(buildGame.target)}
-            </div>
-
-            <div class="sq-grid-wrap">
-              ${buildGame.cells.map((v, idx) => `<div class="sq-cell ${v === 1 ? "full" : ""}" data-bgcell="${idx}"></div>`).join("")}
-            </div>
-
-            <div class="feedback-box ${buildGame.solved ? "show ok" : (buildGame.wrong ? "show err" : "")}">
-              <span>${buildGame.solved ? `رائع يا مهندس! مساحتك تساوي ${MC.fmtNum(buildGame.target)} وحدات مربعة بالضبط.` : (buildGame.wrong ? `المساحة الحالية (${MC.fmtNum(m.fullCount)}) لا تساوي (${MC.fmtNum(buildGame.target)})؛ عدّل التلوين وحاول مجدداً!` : "")}</span>
-            </div>
-
-            <div class="btn-row">
-              <button class="btn btn-primary" id="btnCheckBuild" ${buildGame.solved ? "disabled" : ""}>✔️ تحقق من البناء</button>
-              <button class="btn btn-success" id="btnNextBuild">🏗️ مهمة جديدة ⬅️</button>
-            </div>
-          </div>
-        `;
-
-        document.querySelectorAll("[data-bgcell]").forEach(c => {
-          c.onclick = () => {
-            if (buildGame.solved) return;
-            const i = Number(c.dataset.bgcell);
-            buildGame.cells[i] = buildGame.cells[i] === 1 ? 0 : 1;
-            buildGame.wrong = false;
-            MC.playTick(false);
-            renderBuildGame(host);
-          };
-        });
-        document.getElementById("btnCheckBuild").onclick = () => {
-          const cur = analyzeGrid(buildGame.cells).fullCount;
-          if (cur === buildGame.target) {
-            buildGame.solved = true; buildGame.wrong = false; buildGame.score += 1;
-            MC.addStars(CHAPTER_ID, 1);
-            MC.recordAttempt(CHAPTER_ID, "لعبة مهندس المساحة", true, 6);
-            MC.playSuccess();
-          } else {
-            buildGame.wrong = true;
-            MC.recordAttempt(CHAPTER_ID, "لعبة مهندس المساحة", false, 6);
-            MC.playError();
-          }
-          renderBuildGame(host);
-        };
-        document.getElementById("btnNextBuild").onclick = () => { nextBuildGameRound(); renderBuildGame(host); };
+    function renderDrill() {
+      if (!drillState.currentQ && !drillState.finished) {
+        startDrillSession(drillType);
         return;
       }
+      const q = drillState.currentQ;
+      const skills = [
+        { id: "all", label: "الكل" },
+        { id: "angles", label: "الزوايا الخمس" },
+        { id: "compose", label: "تكوين الأشكال" },
+        { id: "perimeter", label: "المحيط" },
+        { id: "area", label: "المساحة" },
+        { id: "volume", label: "الحجم" },
+        { id: "pattern", label: "الأنماط" }
+      ];
 
-      /* مهمة بناء الحجم بالمكعبات ثلاثية الأبعاد */
-      const iso = renderIsometricCubesSVG(buildGame.heights, false);
-      host.innerHTML = `
-        <div class="split-layout">
-          <div class="panel">
-            <div class="mascot-bar">
-              ${MC.renderMascotSVG(buildGame.solved ? "celebrate" : "happy")}
-              <div class="mascot-text">
-                🧊 <strong>تحدي الحجم 3D:</strong> ابنِ مجسماً حجمه بالضبط <strong style="color:var(--gold-color);">${MC.fmtNum(buildGame.target)} وحدات مكعبة</strong>!
+      mainEl.innerHTML = `
+        <div class="ch6-wrap">
+          <div class="ch6-card">
+            <div class="ch6-pills">
+              <button class="ch6-btn ${drillType === "pre" ? "active" : ""}" onclick="Ch6.startDrill('pre')">📋 اختبار قبلي</button>
+              <button class="ch6-btn ${drillType === "practice" ? "active" : ""}" onclick="Ch6.startDrill('practice')">🎯 تدريب موجّه</button>
+              <button class="ch6-btn ${drillType === "test" ? "active" : ""}" onclick="Ch6.startDrill('test')">📝 اختبار الفصل</button>
+            </div>
+            ${drillType === "practice" ? `
+              <div class="ch6-pills">
+                ${skills.map(s => `
+                  <button class="ch6-btn ${drillSkillFilter === s.id ? "gold" : ""}" onclick="Ch6.setDrillSkill('${s.id}')">${s.label}</button>
+                `).join("")}
               </div>
-              <div class="star-badge">⭐ ${MC.fmtNum(buildGame.score)}</div>
-            </div>
-            <div class="geo-stage">
-              ${iso.svg}
-              <div style="font-weight:900;color:var(--gold-color);">الحجم الحالي: ${MC.fmtNum(iso.total)} / ${MC.fmtNum(buildGame.target)}</div>
-            </div>
+            ` : ""}
           </div>
 
-          <div class="panel">
-            <div class="cube-pad-grid">
-              ${[0, 1, 2].map(r => [0, 1, 2].map(c => `
-                <button class="cube-pad-btn ${buildGame.heights[r][c] > 0 ? "has-cubes" : ""}" data-bvr="${r}" data-bvc="${c}">
-                  <span>${MC.fmtNum(buildGame.heights[r][c])} 🧊</span>
-                </button>
-              `).join("")).join("")}
+          ${drillState.finished ? `
+            <div class="ch6-card" style="text-align:center;">
+              <h3 class="ch6-title" style="justify-content:center;">🏁 انتهت الجولة!</h3>
+              <div class="kpi-grid">
+                <div class="kpi-box">
+                  <span class="ch6-muted">الإجابات الصحيحة</span>
+                  <span class="kpi-val">${MC.fmtNum(drillState.stars)} / ${MC.fmtNum(drillState.qTotal)}</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="ch6-muted">الوقت المستغرق</span>
+                  <span class="kpi-val">${MC.fmtNum(Math.max(1, Math.round((Date.now() - drillState.startedAt) / 1000)))} ثانية</span>
+                </div>
+              </div>
+              <div class="ch6-pills" style="justify-content:center;">
+                <button class="ch6-btn primary" onclick="Ch6.startDrill('${drillType}')">🔄 جولة جديدة بأسئلة متجددة</button>
+              </div>
             </div>
+          ` : `
+            <div class="ch6-card">
+              <div class="ch6-title">
+                <span>السؤال ${MC.fmtNum(drillState.qIdx + 1)} من ${MC.fmtNum(drillState.qTotal)} — ${q.skillTitle}</span>
+                <span style="color:var(--gold-color,#F7C948);">⭐ ${MC.fmtNum(drillState.stars)}</span>
+              </div>
 
-            <div class="feedback-box ${buildGame.solved ? "show ok" : (buildGame.wrong ? "show err" : "")}">
-              <span>${buildGame.solved ? `ممتاز يا مهندس! حجم مجسمك يساوي ${MC.fmtNum(buildGame.target)} وحدات مكعبة.` : (buildGame.wrong ? `الحجم الحالي (${MC.fmtNum(iso.total)}) لا يساوي (${MC.fmtNum(buildGame.target)})؛ أضف أو أزل مكعبات وحاول مجدداً.` : "")}</span>
-            </div>
+              <p style="font-weight:800;font-size:1.05rem;margin:0;">${q.prompt}</p>
 
-            <div class="btn-row">
-              <button class="btn btn-primary" id="btnCheckBuild" ${buildGame.solved ? "disabled" : ""}>✔️ تحقق من الحجم</button>
-              <button class="btn btn-success" id="btnNextBuild">🏗️ مهمة جديدة ⬅️</button>
+              ${q.visualHTML ? `<div class="geo-stage">${q.visualHTML}</div>` : ""}
+
+              <div class="opt-grid">
+                ${q.options.map((opt, i) => {
+                  let cls = "opt-btn";
+                  if (drillState.answered) {
+                    if (opt === q.answer) cls += " correct";
+                    else if (opt === drillState.selectedOpt) cls += " wrong";
+                  }
+                  return `<button class="${cls}" onclick="Ch6.answerDrill(${i})" ${drillState.answered ? "disabled" : ""}>${opt}</button>`;
+                }).join("")}
+              </div>
+
+              ${drillState.answered ? `
+                <div class="feedback-box ${drillState.selectedOpt === q.answer ? "ok" : "err"}">
+                  ${drillState.selectedOpt === q.answer
+                    ? `✅ إجابة صحيحة! ${q.hint}`
+                    : `❌ الإجابة الصحيحة هي: «${q.answer}». التوضيح: ${q.hint}`
+                  }
+                </div>
+                <div class="ch6-pills">
+                  <button class="ch6-btn primary" onclick="Ch6.nextDrill()">السؤال التالي ⬅️</button>
+                </div>
+              ` : ""}
             </div>
-          </div>
+          `}
         </div>
       `;
-
-      document.querySelectorAll("[data-bvr]").forEach(b => {
-        b.onclick = () => {
-          if (buildGame.solved) return;
-          const r = Number(b.dataset.bvr), c = Number(b.dataset.bvc);
-          buildGame.heights[r][c] = (buildGame.heights[r][c] + 1) % 4;
-          buildGame.wrong = false;
-          MC.playTick(true);
-          renderBuildGame(host);
-        };
-      });
-      document.getElementById("btnCheckBuild").onclick = () => {
-        const cur = renderIsometricCubesSVG(buildGame.heights).total;
-        if (cur === buildGame.target) {
-          buildGame.solved = true; buildGame.wrong = false; buildGame.score += 1;
-          MC.addStars(CHAPTER_ID, 1);
-          MC.recordAttempt(CHAPTER_ID, "لعبة مهندس المكعبات", true, 6);
-          MC.playSuccess();
-        } else {
-          buildGame.wrong = true;
-          MC.recordAttempt(CHAPTER_ID, "لعبة مهندس المكعبات", false, 6);
-          MC.playError();
-        }
-        renderBuildGame(host);
-      };
-      document.getElementById("btnNextBuild").onclick = () => { nextBuildGameRound(); renderBuildGame(host); };
     }
 
-    /* =========================================================================
-       ٥. التبويب الخامس: المسابقة الصفية الثنائية للشاشة التفاعلية
-       ========================================================================= */
-    function setupRaceRound() {
-      raceState.q = generateCh6Question("practice", "all");
-      raceState.locked = false;
-      raceState.timeLeft = MC.state.raceTimerSec;
+    /* -------------------------------------------------------------------------
+       التبويب الرابع: لعبتا الفصل (كاشف الزوايا الخمس + مهندس المساحة والمكعبات)
+       ------------------------------------------------------------------------- */
+    function nextAngleGameRound(doRender = true) {
+      const deg = pickRandom([0, 25, 45, 65, 90, 90, 115, 145, 180]);
+      const rot = pickRandom([0, 0, 30, -35, 90, 180]);
+      angleGame.deg = deg;
+      angleGame.rot = rot;
+      angleGame.ans = classifyAngle(deg).name;
+      angleGame.showSquare = false;
+      angleGame.answered = false;
+      angleGame.chosen = null;
+      if (doRender) renderTab();
     }
 
-    function renderRaceTab() {
+    function nextBuildGameRound(mode = null) {
+      const m = mode || pickRandom(["area", "perimeter", "volume"]);
+      buildGame.mode = m;
+      buildGame.cells = createEmptyGrid();
+      buildGame.heights = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      buildGame.solved = false;
+      buildGame.wrong = false;
+      if (m === "area") buildGame.target = pickRandom([5, 6, 7, 8, 9, 10, 12]);
+      else if (m === "perimeter") buildGame.target = pickRandom([8, 10, 12, 14, 16]);
+      else buildGame.target = pickRandom([6, 8, 9, 10, 12, 14]);
+      renderTab();
+    }
+
+    function renderGame() {
+      let bodyHTML = "";
+      if (gameMode === "angleHunt") {
+        const opts = ["زاوية صفرية", "زاوية حادة", "زاوية قائمة", "زاوية منفرجة", "زاوية مستقيمة"];
+        bodyHTML = `
+          <div class="ch6-card">
+            <div class="ch6-title">
+              <span>🔍 لعبة كاشف الزوايا الخمس</span>
+              <span style="color:var(--gold-color,#F7C948);">النقاط: ${MC.fmtNum(angleGame.score)} | السلسلة: ${MC.fmtNum(angleGame.streak)} 🔥</span>
+            </div>
+
+            <div class="geo-stage">
+              ${renderAngleSVG(angleGame.deg, { showSquare: angleGame.showSquare, baseRot: angleGame.rot })}
+              <div class="ch6-pills" style="justify-content:center;">
+                <button class="ch6-btn gold" onclick="Ch6.toggleAngleGameSquare()">
+                  🟨 ${angleGame.showSquare ? "إخفاء مربع الفحص" : "استعِن بمربع الفحص"}
+                </button>
+              </div>
+            </div>
+
+            <div class="opt-grid">
+              ${opts.map(o => {
+                let cls = "opt-btn";
+                if (angleGame.answered) {
+                  if (o === angleGame.ans) cls += " correct";
+                  else if (o === angleGame.chosen) cls += " wrong";
+                }
+                return `<button class="${cls}" onclick="Ch6.answerAngleGame('${o}')" ${angleGame.answered ? "disabled" : ""}>${o}</button>`;
+              }).join("")}
+            </div>
+
+            ${angleGame.answered ? `
+              <div class="feedback-box ${angleGame.chosen === angleGame.ans ? "ok" : "err"}">
+                ${angleGame.chosen === angleGame.ans
+                  ? `✅ أحسنت! هذه ${angleGame.ans} (${MC.fmtNum(angleGame.deg)}°).`
+                  : `❌ الإجابة الصحيحة: ${angleGame.ans} (${MC.fmtNum(angleGame.deg)}°). ${classifyAngle(angleGame.deg).desc}`
+                }
+              </div>
+              <button class="ch6-btn primary" onclick="Ch6.nextAngleGame()">زاوية جديدة ⬅️</button>
+            ` : ""}
+          </div>
+        `;
+      } else {
+        const isVol = buildGame.mode === "volume";
+        const gInfo = analyzeGrid(buildGame.cells);
+        const vInfo = analyzeVolume(buildGame.heights);
+        const missionText = buildGame.mode === "area"
+          ? `لوّن شكلاً مساحته بالضبط ${MC.fmtNum(buildGame.target)} وحدات مربعة.`
+          : (buildGame.mode === "perimeter"
+            ? `لوّن شكلاً متصلاً محيطه بالضبط ${MC.fmtNum(buildGame.target)} وحدة.`
+            : `ابنِ مجسماً حجمه بالضبط ${MC.fmtNum(buildGame.target)} وحدة مكعبة.`);
+
+        bodyHTML = `
+          <div class="ch6-card">
+            <div class="ch6-title">
+              <span>🏗️ لعبة مهندس المساحة والمحيط والمكعبات</span>
+              <span style="color:var(--gold-color,#F7C948);">المهام المنجزة: ${MC.fmtNum(buildGame.score)} ⭐</span>
+            </div>
+
+            <div class="ch6-pills">
+              <button class="ch6-btn ${buildGame.mode === "area" ? "gold" : ""}" onclick="Ch6.nextBuildGame('area')">تحدي المساحة</button>
+              <button class="ch6-btn ${buildGame.mode === "perimeter" ? "gold" : ""}" onclick="Ch6.nextBuildGame('perimeter')">تحدي المحيط</button>
+              <button class="ch6-btn ${buildGame.mode === "volume" ? "gold" : ""}" onclick="Ch6.nextBuildGame('volume')">تحدي الحجم 3D</button>
+            </div>
+
+            <div class="feedback-box" style="border-color:var(--gold-color,#F7C948);">🎯 المهمة: ${missionText}</div>
+
+            <div class="geo-stage">
+              ${isVol ? `
+                ${renderVolume3DSVG(buildGame.heights, { colorByLayer: true })}
+                <div class="ch6-pills">
+                  <button class="ch6-btn ${buildGame.editMode === "add" ? "success" : ""}" onclick="Ch6.setBuildVolMode('add')">➕ إضافة</button>
+                  <button class="ch6-btn ${buildGame.editMode === "remove" ? "danger" : ""}" onclick="Ch6.setBuildVolMode('remove')">➖ إزالة</button>
+                </div>
+                <div class="cube-pad-grid">
+                  ${[0, 1, 2].map(r => [0, 1, 2].map(c => `
+                    <button class="cube-pad-btn ${buildGame.heights[r][c] > 0 ? "has-cubes" : ""}" onclick="Ch6.tapBuildVol(${r},${c})">
+                      <span>${MC.fmtNum(buildGame.heights[r][c])} 🧊</span>
+                    </button>
+                  `).join("")).join("")}
+                </div>
+                <p class="ch6-muted">الحجم الحالي: <strong>${MC.fmtNum(vInfo.total)}</strong> وحدة مكعبة</p>
+              ` : `
+                <div class="sq-grid-wrap">
+                  ${buildGame.cells.map((v, idx) => `
+                    <div class="sq-cell ${v === 1 ? "full" : ""}" onclick="Ch6.tapBuildCell(${idx})"></div>
+                  `).join("")}
+                </div>
+                <p class="ch6-muted">
+                  المساحة الحالية: <strong>${MC.fmtNum(gInfo.area)}</strong> | المحيط الحالي: <strong>${MC.fmtNum(gInfo.perimeter)}</strong>
+                </p>
+              `}
+            </div>
+
+            <div class="ch6-pills">
+              <button class="ch6-btn primary" onclick="Ch6.checkBuildGame()">✅ تحقق من البناء</button>
+              <button class="ch6-btn" onclick="Ch6.nextBuildGame('${buildGame.mode}')">🔄 مهمة جديدة</button>
+            </div>
+
+            ${buildGame.solved ? `<div class="feedback-box ok">🎉 عمل متقن! أنجزت المهمة الهندسية بدقة.</div>` : ""}
+            ${buildGame.wrong ? `<div class="feedback-box err">❌ لم يتحقق المطلوب بعد؛ راجع العدد وحاول تعديل الشكل.</div>` : ""}
+          </div>
+        `;
+      }
+
+      mainEl.innerHTML = `
+        <div class="ch6-wrap">
+          <div class="ch6-card">
+            <div class="ch6-pills">
+              <button class="ch6-btn ${gameMode === "angleHunt" ? "active" : ""}" onclick="Ch6.setGameMode('angleHunt')">🔍 كاشف الزوايا الخمس</button>
+              <button class="ch6-btn ${gameMode === "builder" ? "active" : ""}" onclick="Ch6.setGameMode('builder')">🏗️ مهندس المساحة والمكعبات</button>
+            </div>
+          </div>
+          ${bodyHTML}
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       التبويب الخامس: المسابقة الصفية الثنائية (للسبورة التفاعلية)
+       ------------------------------------------------------------------------- */
+    function startRace() {
       clearRaceTimer();
+      raceState.active = true;
+      raceState.finished = false;
+      raceState.round = 1;
+      raceState.scoreA = 0;
+      raceState.scoreB = 0;
+      loadRaceRound();
+    }
+
+    function loadRaceRound() {
+      clearRaceTimer();
+      raceState.q = generateQuestion("all");
+      raceState.locked = false;
+      raceState.roundMsg = "";
+      raceState.timeLeft = raceState.timerSec;
+      renderTab();
+
+      if (raceState.timerSec > 0) {
+        raceState.timerHandle = setInterval(() => {
+          raceState.timeLeft--;
+          const el = document.getElementById("race-timer-badge");
+          if (el) el.textContent = `⏱️ ${MC.fmtNum(raceState.timeLeft)} ث`;
+          if (raceState.timeLeft <= 0) {
+            clearRaceTimer();
+            raceState.locked = true;
+            raceState.roundMsg = `انتهى الوقت! الإجابة الصحيحة: «${raceState.q.answer}».`;
+            renderTab();
+          }
+        }, 1000);
+      }
+    }
+
+    function renderRace() {
       if (!raceState.active) {
         mainEl.innerHTML = `
-          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
-            <div style="font-size:2.4rem;">🏆</div>
-            <h2 style="margin:0;">المسابقة الصفية الثنائية — الفصل ٦ (الهندسة)</h2>
-            <p style="color:var(--text-muted);font-weight:700;line-height:1.6;">
-              يتسابق الفريق الأزرق والفريق البرتقالي في تصنيف الزوايا وحساب المحيط والمساحة والحجم والأنماط الهندسية.
-            </p>
-            <div class="chip-group" style="justify-content:center;">
-              <button class="chip ${raceState.roundsTotal === 5 ? "active" : ""}" data-rr="5">${MC.fmtNum(5)} جولات</button>
-              <button class="chip ${raceState.roundsTotal === 10 ? "active" : ""}" data-rr="10">${MC.fmtNum(10)} جولات</button>
+          <div class="ch6-wrap">
+            <div class="ch6-card">
+              <h3 class="ch6-title">🏆 المسابقة الصفية الثنائية — الهندسة</h3>
+              <p class="ch6-muted">مسابقة تفاعلية لفريقين (أ و ب) على السبورة الذكية أو الجهاز اللوحي؛ الفريق الأسرع في اختيار الإجابة الصحيحة يكسب النقطة.</p>
+
+              <div class="ch6-pills">
+                <span>عدد الجولات:</span>
+                ${[5, 8, 10].map(n => `
+                  <button class="ch6-btn ${raceState.roundsTotal === n ? "active" : ""}" onclick="Ch6.setRaceCfg('roundsTotal', ${n})">${MC.fmtNum(n)} جولات</button>
+                `).join("")}
+              </div>
+
+              <div class="ch6-pills">
+                <span>مؤقت الجولة:</span>
+                ${[15, 20, 0].map(s => `
+                  <button class="ch6-btn ${raceState.timerSec === s ? "gold" : ""}" onclick="Ch6.setRaceCfg('timerSec', ${s})">${s === 0 ? "بدون مؤقت" : `${MC.fmtNum(s)} ثانية`}</button>
+                `).join("")}
+              </div>
+
+              <div>
+                <button class="ch6-btn primary" onclick="Ch6.startRace()">🚀 ابدأ المسابقة</button>
+              </div>
             </div>
-            <div class="chip-group" style="justify-content:center;">
-              <button class="chip ${MC.state.raceTimerSec === 0 ? "active" : ""}" data-rt="0">بلا مؤقت</button>
-              <button class="chip ${MC.state.raceTimerSec === 15 ? "active" : ""}" data-rt="15">${MC.fmtNum(15)} ثانية</button>
-              <button class="chip ${MC.state.raceTimerSec === 30 ? "active" : ""}" data-rt="30">${MC.fmtNum(30)} ثانية</button>
-            </div>
-            <button class="btn btn-primary" id="btnStartRace">🚀 ابدأ المسابقة الآن</button>
           </div>
         `;
-        document.querySelectorAll("[data-rr]").forEach(b => { b.onclick = () => { raceState.roundsTotal = Number(b.dataset.rr); renderRaceTab(); }; });
-        document.querySelectorAll("[data-rt]").forEach(b => { b.onclick = () => { MC.state.raceTimerSec = Number(b.dataset.rt); MC.saveState(); renderRaceTab(); }; });
-        document.getElementById("btnStartRace").onclick = () => {
-          raceState.active = true; raceState.round = 1; raceState.scoreA = 0; raceState.scoreB = 0;
-          setupRaceRound(); renderRaceTab();
-        };
         return;
       }
 
-      if (raceState.round > raceState.roundsTotal) {
-        const win = raceState.scoreA > raceState.scoreB ? "فاز الفريق الأزرق! 🎉" : (raceState.scoreB > raceState.scoreA ? "فاز الفريق البرتقالي! 🎉" : "تعادل رائع بين الفريقين! 🤝");
+      if (raceState.finished) {
+        const winner = raceState.scoreA > raceState.scoreB
+          ? "🏆 فاز الفريق (أ)!"
+          : (raceState.scoreB > raceState.scoreA ? "🏆 فاز الفريق (ب)!" : "🤝 تعادل الفريقان!");
         mainEl.innerHTML = `
-          <div class="panel" style="max-width:680px;margin:0 auto;text-align:center;">
-            <div style="font-size:3rem;">🏆</div>
-            <h2 style="margin:0;color:var(--accent-color);">${win}</h2>
-            <div class="stats-grid">
-              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreA)}</div><div class="stat-lbl">الفريق الأزرق</div></div>
-              <div class="stat-box"><div class="stat-val">${MC.fmtNum(raceState.scoreB)}</div><div class="stat-lbl">الفريق البرتقالي</div></div>
+          <div class="ch6-wrap">
+            <div class="ch6-card" style="text-align:center;">
+              <h3 class="ch6-title" style="justify-content:center;">${winner}</h3>
+              <div class="kpi-grid">
+                <div class="kpi-box"><span class="ch6-muted">الفريق (أ)</span><span class="kpi-val">${MC.fmtNum(raceState.scoreA)}</span></div>
+                <div class="kpi-box"><span class="ch6-muted">الفريق (ب)</span><span class="kpi-val">${MC.fmtNum(raceState.scoreB)}</span></div>
+              </div>
+              <div class="ch6-pills" style="justify-content:center;">
+                <button class="ch6-btn primary" onclick="Ch6.startRace()">🔄 إعادة المسابقة</button>
+                <button class="ch6-btn" onclick="Ch6.exitRace()">⚙️ الإعدادات</button>
+              </div>
             </div>
-            <button class="btn btn-primary" id="btnRaceAgain">🔄 مسابقة جديدة</button>
           </div>
         `;
-        document.getElementById("btnRaceAgain").onclick = () => { raceState.active = false; renderRaceTab(); };
         return;
       }
 
       const q = raceState.q;
-      const optsA = [...q.choices];
-      const optsB = [...q.choices].sort(() => Math.random() - 0.5);
-
       mainEl.innerHTML = `
-        <div class="panel" style="text-align:center;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <strong>الجولة ${MC.fmtNum(raceState.round)} من ${MC.fmtNum(raceState.roundsTotal)}</strong>
-            ${MC.state.raceTimerSec > 0 ? `<strong id="raceTimerLbl" style="color:var(--gold-color);">⏱️ ${MC.fmtNum(raceState.timeLeft)} ث</strong>` : ""}
-            <button class="icon-btn" id="btnStopRace">إنهاء المسابقة</button>
-          </div>
-          ${q.visualHTML ? `<div style="max-width:300px;margin:0 auto;">${q.visualHTML}</div>` : ""}
-          <div style="font-size:1.12rem;font-weight:900;color:var(--accent-color);padding:4px 0;">${q.prompt}</div>
-        </div>
-
-        <div class="versus-grid">
-          <div class="team-card team-a">
-            <div class="team-header"><span style="color:#3FA9F5;">🔵 الفريق الأزرق</span><span>النقاط: ${MC.fmtNum(raceState.scoreA)}</span></div>
-            <div class="choice-grid">
-              ${optsA.map(c => `<button class="choice-btn" data-team="A" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+        <div class="ch6-wrap">
+          <div class="ch6-card">
+            <div class="ch6-title">
+              <span>🏆 الجولة ${MC.fmtNum(raceState.round)} من ${MC.fmtNum(raceState.roundsTotal)}</span>
+              <span id="race-timer-badge" style="color:var(--gold-color,#F7C948);">${raceState.timerSec > 0 ? `⏱️ ${MC.fmtNum(raceState.timeLeft)} ث` : "⏱️ وقت مفتوح"}</span>
+              <button class="ch6-btn danger" onclick="Ch6.exitRace()">إنهاء</button>
             </div>
-          </div>
-          <div class="team-card team-b">
-            <div class="team-header"><span style="color:#F59E0B;">🟠 الفريق البرتقالي</span><span>النقاط: ${MC.fmtNum(raceState.scoreB)}</span></div>
-            <div class="choice-grid">
-              ${optsB.map(c => `<button class="choice-btn" data-team="B" data-val="${c}">${MC.fmtNum(c)}</button>`).join("")}
+
+            <p style="font-weight:900;font-size:1.05rem;margin:0;text-align:center;">${q.prompt}</p>
+            ${q.visualHTML ? `<div class="geo-stage">${q.visualHTML}</div>` : ""}
+
+            ${raceState.roundMsg ? `
+              <div class="feedback-box ok" style="text-align:center;">
+                ${raceState.roundMsg}
+                <div style="margin-top:8px;">
+                  <button class="ch6-btn primary" onclick="Ch6.nextRaceRound()">الجولة التالية ⬅️</button>
+                </div>
+              </div>
+            ` : ""}
+
+            <div class="race-boards">
+              <div class="race-team-box team-a">
+                <div class="ch6-title"><span>🔵 الفريق (أ)</span><span>${MC.fmtNum(raceState.scoreA)} نقطة</span></div>
+                ${q.options.map((opt, idx) => `
+                  <button class="opt-btn" onclick="Ch6.answerRace('A', ${idx})" ${raceState.locked ? "disabled" : ""}>${opt}</button>
+                `).join("")}
+              </div>
+
+              <div class="race-team-box team-b">
+                <div class="ch6-title"><span>🟡 الفريق (ب)</span><span>${MC.fmtNum(raceState.scoreB)} نقطة</span></div>
+                ${q.options.map((opt, idx) => `
+                  <button class="opt-btn" onclick="Ch6.answerRace('B', ${idx})" ${raceState.locked ? "disabled" : ""}>${opt}</button>
+                `).join("")}
+              </div>
             </div>
           </div>
         </div>
       `;
+    }
 
-      document.getElementById("btnStopRace").onclick = () => { clearRaceTimer(); raceState.active = false; renderRaceTab(); };
+    /* -------------------------------------------------------------------------
+       التبويب السادس: لوحة المعلم وورقة العمل القابلة للطباعة (أبيض وأسود)
+       ------------------------------------------------------------------------- */
+    function buildPrintableWorksheetHTML() {
+      const angleSet = worksheetSeed % 2 === 1
+        ? [0, 40, 90, 130, 180]
+        : [180, 55, 0, 140, 90];
 
-      if (MC.state.raceTimerSec > 0) {
-        raceState.timerHandle = setInterval(() => {
-          if (raceState.locked) return;
-          raceState.timeLeft -= 1;
-          const lbl = document.getElementById("raceTimerLbl");
-          if (lbl) lbl.textContent = `⏱️ ${MC.fmtNum(Math.max(0, raceState.timeLeft))} ث`;
-          if (raceState.timeLeft <= 0) {
-            clearRaceTimer(); MC.playError(); raceState.round += 1;
-            if (raceState.round <= raceState.roundsTotal) setupRaceRound();
-            renderRaceTab();
-          }
-        }, 1000);
+      const gArea = Array(24).fill(0);
+      if (worksheetSeed % 2 === 1) {
+        gArea[7] = 1; gArea[8] = 1; gArea[9] = 1; gArea[13] = 1; gArea[14] = 1; gArea[15] = 1; gArea[10] = 2; gArea[16] = 2;
+      } else {
+        gArea[1] = 1; gArea[2] = 1; gArea[7] = 1; gArea[8] = 1; gArea[9] = 1; gArea[13] = 1; gArea[14] = 1; gArea[15] = 2; gArea[3] = 2;
       }
 
-      document.querySelectorAll("[data-team]").forEach(b => {
-        b.onclick = () => {
-          if (raceState.locked) return;
-          if (b.dataset.val === q.correct) {
-            raceState.locked = true;
-            clearRaceTimer();
-            b.classList.add("correct");
-            if (b.dataset.team === "A") raceState.scoreA += 1; else raceState.scoreB += 1;
-            MC.playSuccess();
-            setTimeout(() => {
-              raceState.round += 1;
-              if (raceState.round <= raceState.roundsTotal) setupRaceRound();
-              renderRaceTab();
-            }, 850);
-          } else {
-            b.classList.add("wrong");
-            MC.playError();
-          }
-        };
-      });
+      const gPerim = Array(24).fill(0);
+      const pw = worksheetSeed % 2 === 1 ? 4 : 3;
+      const ph = worksheetSeed % 2 === 1 ? 2 : 3;
+      for (let r = 1; r <= ph; r++) for (let c = 1; c <= pw; c++) gPerim[r * 6 + c] = 1;
+
+      const volMat = worksheetSeed % 2 === 1
+        ? [[2, 2, 1], [2, 1, 0], [0, 0, 0]]
+        : [[3, 2, 0], [2, 1, 0], [1, 0, 0]];
+
+      return `
+        <div class="print-sheet">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="margin:0;font-size:1.15rem;">ورقة عمل — الفصل السادس: الهندسة (الصف الثالث الابتدائي)</h3>
+              <p style="margin:4px 0 0;font-size:0.9rem;">الاسم: ......................................... &nbsp;&nbsp; الشعبة: .............. &nbsp;&nbsp; التاريخ: .... / .... / ٢٠٢٦</p>
+            </div>
+            <div style="border:1.5px solid #000;padding:6px 12px;border-radius:6px;font-weight:900;">الدرجة: &nbsp;&nbsp;&nbsp;&nbsp; / ١٠</div>
+          </div>
+
+          <div>
+            <h4 style="margin:0 0 8px;">السؤال الأول: صنّف كل زاوية مما يأتي (صفرية، حادة، قائمة، منفرجة، مستقيمة):</h4>
+            <div class="print-q-grid">
+              ${angleSet.map((d, i) => `
+                <div class="print-q-box">
+                  <div style="font-weight:900;font-size:0.9rem;">(${MC.fmtNum(i + 1)})</div>
+                  <div style="max-width:165px;margin:0 auto;">${renderAngleSVG(d, { showSquare: false, monochrome: true, compact: true })}</div>
+                  <div style="font-size:0.85rem;">نوع الزاوية: .......................</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="print-q-grid">
+            <div class="print-q-box">
+              <h4 style="margin:0 0 6px;font-size:0.95rem;">السؤال الثاني: احسب محيط الشكل المظلل:</h4>
+              ${renderStaticGridSVG(gPerim, 4, 6, { monochrome: true, showPerimeter: true })}
+              <div style="margin-top:6px;font-size:0.9rem;">المحيط = ................ وحدة</div>
+            </div>
+
+            <div class="print-q-box">
+              <h4 style="margin:0 0 6px;font-size:0.95rem;">السؤال الثالث: احسب مساحة الشكل المظلل:</h4>
+              ${renderStaticGridSVG(gArea, 4, 6, { monochrome: true, showPerimeter: false })}
+              <div style="margin-top:6px;font-size:0.9rem;">المساحة = ................ وحدة مربعة</div>
+            </div>
+
+            <div class="print-q-box">
+              <h4 style="margin:0 0 6px;font-size:0.95rem;">السؤال الرابع: احسب حجم المجسم بالوحدات المكعبة:</h4>
+              <div style="max-width:190px;margin:0 auto;">${renderVolume3DSVG(volMat, { monochrome: true })}</div>
+              <div style="margin-top:6px;font-size:0.9rem;">الحجم = ................ وحدة مكعبة</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeacher() {
+      const acc = chStats.drillSolved > 0
+        ? Math.round((chStats.drillCorrect / chStats.drillSolved) * 100)
+        : 0;
+
+      mainEl.innerHTML = `
+        <div class="ch6-wrap">
+          <div class="ch6-card no-print">
+            <h3 class="ch6-title">👨‍🏫 لوحة المعلم وإحصاءات الفصل السادس</h3>
+            <div class="kpi-grid">
+              <div class="kpi-box"><span class="ch6-muted">أسئلة التدريب المحلولة</span><span class="kpi-val">${MC.fmtNum(chStats.drillSolved)}</span></div>
+              <div class="kpi-box"><span class="ch6-muted">نسبة الدقة</span><span class="kpi-val">${MC.fmtNum(acc)}٪</span></div>
+              <div class="kpi-box"><span class="ch6-muted">أعلى نقاط كاشف الزوايا</span><span class="kpi-val">${MC.fmtNum(chStats.angleGameBest)}</span></div>
+              <div class="kpi-box"><span class="ch6-muted">مهام مهندس البناء</span><span class="kpi-val">${MC.fmtNum(chStats.buildGameBest)}</span></div>
+            </div>
+
+            <div class="ch6-pills">
+              <button class="ch6-btn primary" onclick="window.print()">🖨️ طباعة ورقة العمل (أبيض وأسود)</button>
+              <button class="ch6-btn gold" onclick="Ch6.regenWorksheet()">🔄 توليد نسخة أسئلة أخرى</button>
+              <button class="ch6-btn danger" onclick="Ch6.resetStats()">🗑️ تصفير الإحصاءات</button>
+            </div>
+          </div>
+
+          <div class="ch6-card">
+            ${buildPrintableWorksheetHTML()}
+          </div>
+        </div>
+      `;
     }
 
     /* =========================================================================
-       ٦. التبويب السادس: لوحة المعلم ومولّد ورقة العمل A4 للفصل السادس
+       ٥. واجهة الأحداث الموحدة (window.Ch6)
        ========================================================================= */
-    function renderCh6TeacherTab() {
-      MC.renderTeacherPanel(mainEl, {
-        chapterId: CHAPTER_ID,
-        worksheetSectionHTML: `
-          <h3 class="panel-title">٥. مولّد ورقة عمل الفصل السادس (أبيض وأسود نقي A4)</h3>
-          <div style="font-size:0.86rem;color:var(--text-muted);font-weight:700;">
-            تولّد ورقة عمل هندسية مصوّرة برسوم SVG نظيفة (تصنيف زاويتين، حساب محيط، حساب مساحة مع أنصاف مربعات، وحساب حجم مجسم مكعبات ثلاثي الأبعاد).
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-success" id="btnPrintCh6Student">🖨️ طباعة نسخة التلميذ</button>
-            <button class="btn btn-secondary" id="btnPrintCh6Key">🗝️ طباعة نموذج الحلول</button>
-          </div>
-        `,
-        onWorksheetMount: () => {
-          function printCh6(withKey) {
-            const ang1 = [50, 90, 130][Math.floor(Math.random() * 3)];
-            const ang2 = ang1 === 90 ? 135 : 90;
+    window.Ch6 = {
+      /* مختبرات */
+      setLabTool(id) { labSubTool = id; renderTab(); },
+      setAngleDeg(deg, live = false) {
+        angleLab.deg = Math.max(0, Math.min(180, Math.round(deg)));
+        if (live) refreshAngleLabLive();
+        else renderTab();
+      },
+      stepAngle(delta) {
+        angleLab.deg = Math.max(0, Math.min(180, angleLab.deg + delta));
+        renderTab();
+      },
+      toggleAngleOpt(key) {
+        angleLab[key] = !angleLab[key];
+        renderTab();
+      },
+      rotateAngleBase() {
+        const rots = [0, 30, 90, 180, -45];
+        const nextIdx = (rots.indexOf(angleLab.baseRot) + 1) % rots.length;
+        angleLab.baseRot = rots[nextIdx];
+        renderTab();
+      },
+      toggleDrawGuide() {
+        angleLab.drawGuideOpen = !angleLab.drawGuideOpen;
+        if (angleLab.drawGuideOpen) angleLab.drawStep = 1;
+        else angleLab.drawStep = 4;
+        renderTab();
+      },
+      setDrawStep(step) {
+        angleLab.drawStep = Math.max(1, Math.min(4, step));
+        renderTab();
+      },
 
-            const pCells = Array(24).fill(0);
-            for (let r = 1; r <= 2; r++) for (let c = 1; c <= 4; c++) pCells[r * 6 + c] = 1;
+      setComposePreset(idx) {
+        composeLab.presetIdx = idx;
+        composeLab.shownCount = COMPOSE_PRESETS[idx].maxPieces;
+        renderTab();
+      },
+      stepCompose(delta) {
+        const max = COMPOSE_PRESETS[composeLab.presetIdx].maxPieces;
+        composeLab.shownCount = Math.max(1, Math.min(max, composeLab.shownCount + delta));
+        renderTab();
+      },
+      showAllCompose() {
+        composeLab.shownCount = COMPOSE_PRESETS[composeLab.presetIdx].maxPieces;
+        renderTab();
+      },
+      toggleComposeOpt(key) {
+        composeLab[key] = !composeLab[key];
+        renderTab();
+      },
 
-            const aCells = Array(24).fill(0);
-            for (let r = 2; r <= 3; r++) for (let c = 1; c <= 3; c++) aCells[r * 6 + c] = 1;
-            aCells[1 * 6 + 1] = 2; aCells[1 * 6 + 2] = 2; /* 6 + 1 = 7 */
-
-            const vHts = [[2, 2, 0], [2, 1, 0], [1, 0, 0]];
-            const vIso = renderIsometricCubesSVG(vHts, true);
-
-            const itemsHTML = `
-              <div class="print-item" style="text-align:center;">
-                <div style="font-weight:bold;">(${MC.fmtNum(1)}) حدّد نوع الزاوية (قائمة / أصغر / أكبر):</div>
-                <div style="width:165px;margin:0 auto;">${renderAngleSVG(ang1, { showSquare: false, monochrome: true })}</div>
-                <div class="print-answer">${withKey ? classifyAngle(ang1).label : "........................................"}</div>
-              </div>
-              <div class="print-item" style="text-align:center;">
-                <div style="font-weight:bold;">(${MC.fmtNum(2)}) حدّد نوع الزاوية (قائمة / أصغر / أكبر):</div>
-                <div style="width:165px;margin:0 auto;">${renderAngleSVG(ang2, { showSquare: false, monochrome: true })}</div>
-                <div class="print-answer">${withKey ? classifyAngle(ang2).label : "........................................"}</div>
-              </div>
-              <div class="print-item" style="text-align:center;">
-                <div style="font-weight:bold;">(${MC.fmtNum(3)}) جد محيط الشكل المظلّل (٤ وحدات × ٢ وحدتان):</div>
-                <div style="width:185px;margin:4px auto;">${renderStaticGridSVG(pCells, 4, 6, { monochrome: true, showDims: { w: 4, h: 2 } })}</div>
-                <div class="print-answer">${withKey ? `${MC.fmtNum(12)} وحدة` : "المحيط = .................... وحدة"}</div>
-              </div>
-              <div class="print-item" style="text-align:center;">
-                <div style="font-weight:bold;">(${MC.fmtNum(4)}) جد مساحة الشكل المظلّل بالوحدات المربعة:</div>
-                <div style="width:185px;margin:4px auto;">${renderStaticGridSVG(aCells, 4, 6, { monochrome: true })}</div>
-                <div class="print-answer">${withKey ? `${MC.fmtNum(7)} وحدات مربعة (٦ كاملة + نصفان)` : "المساحة = .................... وحدة مربعة"}</div>
-              </div>
-              <div class="print-item" style="text-align:center;">
-                <div style="font-weight:bold;">(${MC.fmtNum(5)}) جد حجم المجسم بالوحدات المكعبة:</div>
-                <div style="width:165px;margin:0 auto;">${vIso.svg}</div>
-                <div class="print-answer">${withKey ? `${MC.fmtNum(vIso.total)} وحدات مكعبة` : "الحجم = .................... وحدة مكعبة"}</div>
-              </div>
-              <div class="print-item" style="text-align:center;">
-                <div style="font-weight:bold;">(${MC.fmtNum(6)}) أكمل النمط الدوراني للمثلث المظلّل:</div>
-                <div style="display:flex;justify-content:center;gap:6px;margin:10px 0;">
-                  ${renderPatternTriangleSVG(0, 48, true)}${renderPatternTriangleSVG(1, 48, true)}${renderPatternTriangleSVG(2, 48, true)}
-                </div>
-                <div class="print-answer">${withKey ? "الشكل التالي يُظلّل فيه الجزء الأيمن" : "موضع التظليل التالي: ......................"}</div>
-              </div>
-            `;
-
-            MC.printWorksheet(
-              withKey ? "نموذج الإجابة — الفصل ٦: الهندسة" : "ورقة عمل الفصل ٦: الهندسة",
-              itemsHTML
-            );
-          }
-          document.getElementById("btnPrintCh6Student").onclick = () => printCh6(false);
-          document.getElementById("btnPrintCh6Key").onclick = () => printCh6(true);
+      setGridMode(mode) { gridLab.paintMode = mode; renderTab(); },
+      toggleGridOpt(key) { gridLab[key] = !gridLab[key]; renderTab(); },
+      tapGridCell(idx) {
+        if (gridLab.paintMode === "cycle") gridLab.cells[idx] = (gridLab.cells[idx] + 1) % 3;
+        else if (gridLab.paintMode === "full") gridLab.cells[idx] = 1;
+        else if (gridLab.paintMode === "half") gridLab.cells[idx] = 2;
+        else gridLab.cells[idx] = 0;
+        renderTab();
+      },
+      loadGridPreset(name) {
+        const g = createEmptyGrid();
+        if (name === "rect34") {
+          for (let r = 1; r <= 3; r++) for (let c = 1; c <= 4; c++) g[r * 6 + c] = 1;
+        } else if (name === "rect16") {
+          for (let c = 0; c < 6; c++) g[2 * 6 + c] = 1;
+        } else if (name === "rect23") {
+          for (let r = 2; r <= 3; r++) for (let c = 1; c <= 3; c++) g[r * 6 + c] = 1;
+        } else if (name === "halves") {
+          g[7] = 1; g[8] = 1; g[13] = 1; g[14] = 1; g[9] = 2; g[15] = 2;
         }
-      });
-    }
+        gridLab.cells = g;
+        renderTab();
+      },
 
+      setVolEditMode(mode) { volLab.editMode = mode; renderTab(); },
+      toggleVolOpt(key) { volLab[key] = !volLab[key]; renderTab(); },
+      tapVolCell(r, c) {
+        const cur = volLab.heights[r][c];
+        if (volLab.editMode === "add") volLab.heights[r][c] = Math.min(4, cur + 1);
+        else volLab.heights[r][c] = Math.max(0, cur - 1);
+        renderTab();
+      },
+      loadVolPreset(name) {
+        if (name === "farah") volLab.heights = [[3, 3, 3], [3, 3, 3], [0, 0, 0]];
+        else if (name === "v16a") volLab.heights = [[4, 4, 0], [4, 4, 0], [0, 0, 0]];
+        else if (name === "v16b") volLab.heights = [[2, 2, 2], [2, 2, 2], [2, 2, 0]];
+        else if (name === "stairs") volLab.heights = [[3, 2, 1], [2, 1, 0], [1, 0, 0]];
+        else volLab.heights = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        renderTab();
+      },
+
+      /* الدروس */
+      setLesson(idx) { activeLessonIdx = idx; renderTab(); },
+      openLabForLesson(tool) {
+        labSubTool = tool;
+        currentTab = "lab";
+        MC.setActiveNav("lab");
+        renderTab();
+      },
+      verifyLessonCheck(lessonNum) {
+        const L = LESSONS.find(x => x.n === lessonNum);
+        const inp = document.getElementById("lesson-check-input");
+        if (!L || !inp) return;
+        const val = Number(inp.value);
+        const ok = (inp.value.trim() !== "" && val === L.checkAnswer);
+        playTone(ok);
+        if (ok) {
+          chStats.lessonsChecked[lessonNum] = true;
+          saveStats();
+        }
+        lessonCheckFeedback[lessonNum] = {
+          ok,
+          msg: ok ? `✅ إجابة صحيحة! ${L.checkHint}` : `❌ حاول مجدداً. تلميح: ${L.checkHint}`
+        };
+        renderTab();
+      },
+
+      /* التدريب */
+      startDrill(type) { startDrillSession(type); },
+      setDrillSkill(skill) { drillSkillFilter = skill; startDrillSession("practice"); },
+      answerDrill(optIdx) {
+        if (drillState.answered || !drillState.currentQ) return;
+        const chosen = drillState.currentQ.options[optIdx];
+        const ok = (chosen === drillState.currentQ.answer);
+        drillState.answered = true;
+        drillState.selectedOpt = chosen;
+        chStats.drillSolved++;
+        if (ok) { drillState.stars++; chStats.drillCorrect++; }
+        else { drillState.wrongTries++; }
+        saveStats();
+        playTone(ok);
+        renderTab();
+      },
+      nextDrill() { nextDrillQuestion(); },
+
+      /* الألعاب */
+      setGameMode(mode) { gameMode = mode; renderTab(); },
+      toggleAngleGameSquare() { angleGame.showSquare = !angleGame.showSquare; renderTab(); },
+      answerAngleGame(choice) {
+        if (angleGame.answered) return;
+        angleGame.answered = true;
+        angleGame.chosen = choice;
+        const ok = (choice === angleGame.ans);
+        if (ok) {
+          angleGame.score++;
+          angleGame.streak++;
+          if (angleGame.score > chStats.angleGameBest) {
+            chStats.angleGameBest = angleGame.score;
+            saveStats();
+          }
+        } else {
+          angleGame.streak = 0;
+        }
+        playTone(ok);
+        renderTab();
+      },
+      nextAngleGame() { nextAngleGameRound(true); },
+
+      nextBuildGame(mode) { nextBuildGameRound(mode); },
+      setBuildVolMode(m) { buildGame.editMode = m; renderTab(); },
+      tapBuildCell(idx) {
+        buildGame.cells[idx] = buildGame.cells[idx] === 1 ? 0 : 1;
+        buildGame.wrong = false;
+        buildGame.solved = false;
+        renderTab();
+      },
+      tapBuildVol(r, c) {
+        const cur = buildGame.heights[r][c];
+        buildGame.heights[r][c] = buildGame.editMode === "add" ? Math.min(4, cur + 1) : Math.max(0, cur - 1);
+        buildGame.wrong = false;
+        buildGame.solved = false;
+        renderTab();
+      },
+      checkBuildGame() {
+        let ok = false;
+        if (buildGame.mode === "area") {
+          ok = (analyzeGrid(buildGame.cells).area === buildGame.target);
+        } else if (buildGame.mode === "perimeter") {
+          const info = analyzeGrid(buildGame.cells);
+          ok = (info.area > 0 && info.perimeter === buildGame.target);
+        } else {
+          ok = (analyzeVolume(buildGame.heights).total === buildGame.target);
+        }
+        buildGame.solved = ok;
+        buildGame.wrong = !ok;
+        if (ok) {
+          buildGame.score++;
+          if (buildGame.score > chStats.buildGameBest) {
+            chStats.buildGameBest = buildGame.score;
+            saveStats();
+          }
+        }
+        playTone(ok);
+        renderTab();
+      },
+
+      /* المسابقة الصفية */
+      setRaceCfg(key, val) { raceState[key] = val; renderTab(); },
+      startRace() { startRace(); },
+      exitRace() { clearRaceTimer(); raceState.active = false; renderTab(); },
+      answerRace(team, optIdx) {
+        if (raceState.locked || !raceState.q) return;
+        const chosen = raceState.q.options[optIdx];
+        const ok = (chosen === raceState.q.answer);
+        if (ok) {
+          clearRaceTimer();
+          raceState.locked = true;
+          if (team === "A") raceState.scoreA++;
+          else raceState.scoreB++;
+          raceState.roundMsg = `🎉 أحسنت يا الفريق (${team === "A" ? "أ" : "ب"})! الإجابة الصحيحة: «${raceState.q.answer}».`;
+          playTone(true);
+          renderTab();
+        } else {
+          playTone(false);
+        }
+      },
+      nextRaceRound() {
+        if (raceState.round >= raceState.roundsTotal) {
+          clearRaceTimer();
+          raceState.finished = true;
+          renderTab();
+        } else {
+          raceState.round++;
+          loadRaceRound();
+        }
+      },
+
+      /* المعلم */
+      regenWorksheet() { worksheetSeed++; renderTab(); },
+      resetStats() {
+        chStats = { drillSolved: 0, drillCorrect: 0, angleGameBest: 0, buildGameBest: 0, lessonsChecked: {} };
+        saveStats();
+        renderTab();
+      }
+    };
+
+    /* التشغيل الأولي للواجهة */
+    nextAngleGameRound(false);
     renderTab();
-    console.log("تم تحميل مختبر الفصل السادس (الهندسة) بنجاح.");
   </script>
 </body>
 </html>
