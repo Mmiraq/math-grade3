@@ -699,39 +699,28 @@
   let shellOptions = {};
 
   function initDynamicPWA() {
-    try {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0D151C"/><circle cx="96" cy="96" r="74" fill="#3FA9F5"/><text x="96" y="114" text-anchor="middle" fill="#FFFFFF" font-size="64" font-weight="900" font-family="Arial">٣</text></svg>`;
-      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-      const linkIcon = document.createElement("link");
-      linkIcon.rel = "icon";
-      linkIcon.href = iconUrl;
-      document.head.appendChild(linkIcon);
+  // إذا كان ملف manifest الحقيقي مربوطاً مسبقاً، لا تفعل شيئاً
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const isSubDir = /\/(chapters|arcade)\//.test(window.location.pathname);
+    const basePath = isSubDir ? '../' : './';
 
-      const appleIcon = document.createElement("link");
-      appleIcon.rel = "apple-touch-icon";
-      appleIcon.href = iconUrl;
-      document.head.appendChild(appleIcon);
-
-      const manifestData = {
-        name: "منصة رياضيات الصف الثالث الابتدائي — محمد مهدي",
-        short_name: "رياضيات الثالث ج",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#0D151C",
-        theme_color: "#0D151C",
-        lang: "ar",
-        dir: "rtl",
-        icons: [{ src: iconUrl, sizes: "192x192 512x512", type: "image/svg+xml", purpose: "any" }]
-      };
-      const blob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
-      const manifestLink = document.createElement("link");
-      manifestLink.rel = "manifest";
-      manifestLink.href = URL.createObjectURL(blob);
-      document.head.appendChild(manifestLink);
-    } catch (err) {
-      console.warn("تعذر تهيئة بيانات التطبيق التقدمي.", err);
-    }
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = basePath + 'manifest.json';
+    document.head.appendChild(manifestLink);
   }
+
+  // تحميل ملف pwa-install.js إذا لم يكن محملاً
+  if (!document.querySelector('script[src*="pwa-install.js"]')) {
+    const isSubDir = /\/(chapters|arcade)\//.test(window.location.pathname);
+    const basePath = isSubDir ? '../' : './';
+
+    const pwaScript = document.createElement('script');
+    pwaScript.src = basePath + 'shared/pwa-install.js';
+    pwaScript.defer = true;
+    document.head.appendChild(pwaScript);
+  }
+}
 
   function isLikelyEmbeddedWebView() {
     const ua = navigator.userAgent || "";
